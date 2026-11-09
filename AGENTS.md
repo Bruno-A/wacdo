@@ -1,0 +1,209 @@
+# AGENTS.md — WacDO
+
+Educational project: a Spring Boot application to manage WacDO restaurant staff and their
+assignments. Built for a jury, deployed at `wacdo.exitvert.net`.
+
+Root package: `net.exitvert.wacdo` · Java 21 · Gradle 9.8.2 · Spring Boot 4.1.2.
+
+## Reference material (read before designing anything)
+
+`documentation/reference/` holds the specification. It is **input, not output** — do not edit it.
+
+| File | What it defines |
+|---|---|
+| `wacdo_presentation.md` | The brief: entities, features, security expectations, evaluation criteria |
+| `backlog.html` | 19 user stories with acceptance criteria. Acceptance criteria are the contract — implement them literally |
+| `wacdo.puml` | **Authoritative class diagram.** Mirrors the JPA model in `net.exitvert.wacdo.model` |
+| `wacdo_interface_example.html` | UI mockup: layout, colours, and French wording to reuse |
+
+Generated documentation goes in `documentation/`, **not** in `documentation/reference/`.
+
+### The model must stay in sync with the UML
+
+`wacdo.puml` is the source of truth for the data model. When you add, rename or remove a
+field, an entity or a relation:
+
+1. Update `documentation/reference/wacdo.puml`.
+2. Add a new Flyway migration — never edit an existing one.
+3. Update the JPA class so `spring.jpa.hibernate.ddl-auto=validate` still passes.
+
+The PNG next to the `.puml` is generated. PlantUML is not installed; fetch the jar once and
+regenerate it:
+
+```bash
+curl -sSLo /tmp/plantuml.jar https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml/1.2024.7/plantuml-1.2024.7.jar
+java -jar /tmp/plantuml.jar -tpng -o documentation/reference documentation/reference/wacdo.puml
+```
+
+## Commands
+
+Use `./gradlew`, never the system `gradle` (it is 4.4.1 and cannot build this project).
+
+```bash
+./gradlew bootRun              # run on http://localhost:8081
+./gradlew test                 # run the test suite
+./gradlew build                # compile + test
+./gradlew bootJar              # executable jar in build/libs/
+```
+
+Single test: `./gradlew test --tests "net.exitvert.wacdo.RestaurantRepositoryTests"`.
+
+The dev server runs on **port 8081**, not 8080. `bootRun` with devtools restarts on classpath
+changes; logs show `restartedMain`.
+
+### Running against PostgreSQL
+
+```bash
+DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacdo \
+  ./gradlew bootRun --args='--spring.profiles.active=prod'
+```
+
+## Spring Boot 4 — do not write Boot 3 code
+
+This is Boot **4.1.2**. Boot 4 moved packages and deleted APIs. Boot-3 snippets found online
+will not compile.
+
+| What you want | Boot 4 location |
+|---|---|
+| `@DataJpaTest` | `org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest` |
+| `@WebMvcTest` | `org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest` |
+| `@AutoConfigureMockMvc` | `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc` |
+| Mocking a bean | `@MockitoBean` — `org.springframework.test.context.bean.override.mockito.MockitoBean` |
+
+- **`@MockBean` was deleted.** Use `@MockitoBean`. It ships in `spring-test`, not `spring-boot-test`.
+- The old paths `org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest` and
+  `...autoconfigure.web.servlet.WebMvcTest` **no longer exist** in any Boot 4 jar.
+- JSON uses **Jackson 3** (`tools.jackson.*`), not Jackson 2 (`com.fasterxml.jackson.databind`).
+- Starter names changed: `spring-boot-starter-webmvc` (not `-web`), `spring-boot-h2console`
+  (not `-h2-console`).
+- `spring-boot-starter-test` is **not** a direct dependency. The split starters
+  (`-data-jpa-test`, `-webmvc-test`) pull it in transitively.
+
+Check any unfamiliar API against the actual jar rather than trusting memory:
+
+```bash
+unzip -l $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-data-jpa-test -name '*.jar') | grep DataJpaTest
+```
+
+## Security is deliberately not wired up yet
+
+`spring-security-crypto` is present **only** for `BCryptPasswordEncoder` (password hashing).
+`spring-boot-starter-security` is **not** a dependency, so **no filter chain exists and every
+page is publicly reachable.** This is intentional for now: the app is usable immediately, and
+authentication is a later step.
+
+When adding security (backlog stories 1 and 2):
+
+- Add `spring-boot-starter-security` and `spring-boot-starter-security-test`.
+- A `UserDetailsService` reads `email` + BCrypt `password` from `employee`; `deleted_at IS NULL`
+  and `password IS NOT NULL` decide who may log in.
+- Authorize with `ROLE_ADMIN` from `is_admin`; admins reach the four menu sections, collaborators
+  only reach their own assignments ("Mes affectations").
+- Redirect after login: admins to the admin space, collaborators to "Mes affectations".
+- **The H2 console is reachable without security.** Once security lands, permit `/h2-console`
+  explicitly in dev only, and keep `spring.h2.console.enabled=false` in the prod profile.
+
+## Database
+
+The schema is owned by **Flyway** (`src/main/resources/db/migration/`). Hibernate never creates
+tables — both profiles use `spring.jpa.hibernate.ddl-auto=validate`, so a mismatch between the
+entities and the migrations fails the boot instead of silently corrupting data.
+
+- Add a migration for every schema change; never edit an applied one.
+- `V1__baseline.sql` creates `employee`, `restaurant`, `job_position`, `assignment`.
+- `spring.jpa.open-in-view=false` — **lazy loading is not available in templates.** Fetch what a
+  page needs explicitly (join fetch, or a projection). Avoid N+1 queries.
+- `created_at` / `updated_at` are filled by Hibernate (`@CreationTimestamp` / `@UpdateTimestamp`);
+  `deleted_at` is set manually on soft delete.
+
+### Column naming
+
+Spring Boot's default `CamelCaseToUnderscoresNamingStrategy` maps `lastName` → `last_name`,
+`isAdmin` → `is_admin`, `deletedAt` → `deleted_at`, `endDate` → `end_date`. These already match
+the column names the backlog assumes (`deleted_at IS NULL`, `is_admin`). **Do not add `@Column`
+just to rename a column** — that is how the two drift apart.
+
+### Portable filters — use Specifications
+
+Do **not** write JPQL with nullable parameters like `(:name is null or r.name like :name)`.
+Hibernate binds an untyped null as `bytea` on PostgreSQL and the query dies with
+`function lower(bytea) does not exist`. Use `RestaurantSpecifications` (see
+`repository/RestaurantSpecifications.java`), which skips empty filters in Java.
+
+### The `isAdmin` trap
+
+Lombok's `@Getter`/`@Setter` on `private boolean isAdmin` generates `isAdmin()` and
+**`setAdmin(boolean)`** — *not* `setIsAdmin`. Writing `setIsAdmin(...)` by hand is a compile
+error. The entity therefore declares its accessors explicitly. SpEL resolves both `isAdmin` and
+`admin`, so `th:text="${employee.isAdmin}"` is fine.
+
+## Demo data (dev only)
+
+`src/main/resources/data-dev.sql` holds a small French demo set (3 restaurants, 3 job positions,
+4 collaborators, 4 assignments). It is loaded because `application-dev.properties` points
+`spring.sql.init.data-locations` at it.
+
+**It is never loaded in production**: `application-prod.properties` sets
+`spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with
+0 rows. To disable it in dev, set `spring.sql.init.mode=never` in `application-dev.properties`.
+
+Demo credentials (BCrypt hashes of `wacdo` / `collaborateur`):
+
+| Collaborateur | Email | Mot de passe | Rôle |
+|---|---|---|---|
+| Ronald McRoy | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
+| Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
+| Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
+
+## Profiles
+
+| Profile | Database | Schema | Demo data | H2 console |
+|---|---|---|---|---|
+| `dev` (default) | H2 in-memory `jdbc:h2:mem:testdb` | Flyway | yes | enabled |
+| `prod` | PostgreSQL via `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | Flyway | no | disabled |
+
+`application.properties` sets `spring.profiles.active=dev`. Override with
+`SPRING_PROFILES_ACTIVE=prod` for stage/production. Credentials come from the environment and
+are never committed.
+
+Because the dev database is in-memory, **all data is lost on restart**. That is what makes the
+demo set reappear automatically.
+
+## Language rules
+
+- **Code** — identifiers, comments, method names, commit messages: **English**.
+- **Javadoc / source documentation**: French is allowed.
+- **User interface**: **always French** — every label, message and validation error, including
+  `th:` text. Reuse the wording from `wacdo_interface_example.html` and the backlog.
+- Dates to the user: `dd/MM/yyyy`.
+
+## UI conventions
+
+The mockup defines the look: Tailwind via CDN, and the `wacdo` colour palette
+(`red #C8281E`, `redDark #9E1B12`, `yellow #F5A623`, `yellowLight #FFD166`, `bg #FFF8EC`,
+`surface #FFFFFF`, `dark #2B1810`, `muted #6E5A4F`, `success #4A8B2C`, `danger #D9381E`) with
+the `cartoon-border` / `cartoon-shadow` / `cartoon-button` utilities. The Tailwind config and the
+CSS live in `templates/fragments/layout.html`; every page reuses that fragment.
+
+The application must stay **fast**. Keep pages small and the data exchanged minimal:
+
+- Paginate every list (see `RestaurantController`: `PageRequest` with `PAGE_SIZE = 10`).
+- Filter in the database, never in memory, and never load a whole table to count it.
+- Fetch only the columns a page displays.
+
+## Testing
+
+`@SpringBootTest` loads the real context, so Flyway migrates and the demo data is seeded during
+tests. `RestaurantRepositoryTests` asserts the seed and the three filters.
+
+Add a test next to the class it covers. Use `@MockitoBean` for collaborators (see the Boot 4
+table above). Integration tests need no external service: H2 is embedded.
+
+## Git
+
+The repository was initialised with `git init`. Use semantic commit prefixes
+(`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) — for example
+`feat: add collaborator list with filters`. **Never push to `main`**; branch first and open a
+merge request.
+
+`build/` and `.gradle/` are ignored and must stay that way.
