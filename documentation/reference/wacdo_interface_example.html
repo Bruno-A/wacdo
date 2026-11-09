@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WacDO - Tableau de Bord RH & Affectations</title>
+    <!-- Tailwind CSS CDN pour le prototypage -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wacdo: {
+                            red: '#C8281E',       // Rouge Ketchup
+                            redDark: '#9E1B12',   // Rouge Grillé (Hover)
+                            yellow: '#F5A623',    // Jaune Cheddar
+                            yellowLight: '#FFD166',
+                            bg: '#FFF8EC',        // Blanc Sésame (Fond)
+                            surface: '#FFFFFF',   // Blanc Pur (Cartes)
+                            dark: '#2B1810',      // Brun Steak (Texte)
+                            muted: '#6E5A4F',     // Brun Clair
+                            success: '#4A8B2C',   // Vert Laitue (Actif)
+                            danger: '#D9381E',    // Rouge Piment (Soft-delete / Alerte)
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Contours rétro/pop style cartoon */
+        .cartoon-border {
+            border: 3px solid #2B1810;
+        }
+        .cartoon-shadow {
+            box-shadow: 4px 4px 0px 0px #2B1810;
+        }
+        .cartoon-shadow-sm {
+            box-shadow: 2px 2px 0px 0px #2B1810;
+        }
+        .cartoon-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px #2B1810;
+        }
+    </style>
+</head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+    <!-- BARRE DE NAVIGATION (NAVBAR) -->
+    <header class="bg-wacdo-red border-b-4 border-wacdo-dark sticky top-0 z-50 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Logo & Brand -->
+            <a href="#" class="flex items-center gap-3 group">
+                <!-- Favicon parodique "W" -->
+                <div class="bg-wacdo-yellow cartoon-border rounded-xl p-1.5 cartoon-shadow-sm transition-transform group-hover:scale-105">
+                    <span class="brand-font text-wacdo-dark text-2xl font-bold px-1.5">W</span>
+                </div>
+                <div>
+                    <span class="brand-font text-3xl font-bold text-white tracking-wide">Wac<span class="text-wacdo-yellow">DO</span></span>
+                    <p class="text-white text-xs font-semibold opacity-90 tracking-wider uppercase">C'est tout ce que j'affecte</p>
+                </div>
+            </a>
+
+            <!-- Menu Principal -->
+            <nav class="flex flex-wrap items-center gap-2 sm:gap-4">
+                <a href="#" class="bg-wacdo-yellow text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all">
+                    🍟 Restaurants
+                </a>
+                <a href="#" class="bg-white text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all hover:bg-orange-50">
+                    🍔 Collaborateurs
+                </a>
+                <a href="#" class="bg-white text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all hover:bg-orange-50">
+                    🎩 Fonctions
+                </a>
+                <a href="#" class="bg-white text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all hover:bg-orange-50">
+                    📋 Affectations
+                </a>
+            </nav>
+
+            <!-- Profil connecté (Admin) -->
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden md:block">
+                    <p class="font-bold text-white text-sm">McRoy Administrateur</p>
+                    <span class="bg-wacdo-yellow text-wacdo-dark text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-dark">ADMIN</span>
+                </div>
+                <button class="bg-wacdo-dark hover:bg-wacdo-muted text-white font-bold p-2.5 rounded-xl border border-white/20 transition-all" title="Se déconnecter">
+                    📥
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ZONE HERO / BANNIÈRE PARODIQUE -->
+    <section class="max-w-7xl mx-auto w-full px-4 lg:px-8 mt-6">
+        <div class="bg-gradient-to-r from-red-600 via-wacdo-red to-orange-500 rounded-2xl cartoon-border cartoon-shadow p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div class="z-10 text-white max-w-lg">
+                <span class="bg-wacdo-yellow text-wacdo-dark brand-font text-xs font-bold px-3 py-1.5 rounded-full border-2 border-wacdo-dark uppercase tracking-wider">Interface Interne RH</span>
+                <h1 class="brand-font text-4xl sm:text-5xl font-bold mt-4 leading-tight drop-shadow">
+                    Wac<span class="text-wacdo-yellow">DO</span> Manager v1.0
+                </h1>
+                <p class="mt-2 text-sm sm:text-base font-medium opacity-90">
+                    Planifiez, affectez et pilotez vos équipiers dans tout le réseau en un clic. "Le burger à l'envers, la gestion à l'endroit !"
+                </p>
+                <div class="flex flex-wrap gap-3 mt-6">
+                    <button class="bg-wacdo-yellow hover:bg-yellow-400 text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                        ➕ Nouveau Collaborateur
+                    </button>
+                    <button class="bg-wacdo-dark hover:bg-stone-800 text-white font-bold px-5 py-2.5 rounded-xl border-2 border-white/20 transition-all text-sm">
+                        🍟 Ajouter un Resto
+                    </button>
+                </div>
+            </div>
+            <!-- Illustration mascotte parodique et frites -->
+            <div class="hidden md:flex items-center gap-4 z-10 shrink-0">
+                <span class="text-7xl">🍟</span>
+                <span class="text-8xl">🍔</span>
+                <span class="text-7xl">🥤</span>
+            </div>
+            <!-- Éléments décoratifs en arrière-plan -->
+            <div class="absolute right-0 bottom-0 opacity-10 translate-x-20 translate-y-20 select-none pointer-events-none">
+                <span class="brand-font text-[240px] font-black text-white">W</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANNEAU DE RECHERCHE & GESTION DES COLLABORATEURS -->
+    <main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-8 flex-1 flex flex-col lg:flex-row gap-8">
+        
+        <!-- COLONNE DE GAUCHE : FILTRES & STATISTIQUES -->
+        <aside class="w-full lg:w-80 flex flex-col gap-6 shrink-0">
+            <!-- Formulaire de recherche -->
+            <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
+                <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    🔍 Filtrer l'Équipe
+                </h2>
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Recherche globale</label>
+                        <input type="text" placeholder="Nom, prénom, email..." class="w-full cartoon-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Statut d'affectation</label>
+                        <select class="w-full cartoon-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg font-medium">
+                            <option>Tous les collaborateurs</option>
+                            <option>Affectation en cours 🟢</option>
+                            <option>Non affecté / Dispo 🟡</option>
+                            <option>Historique / Ancien 🔴</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Droit d'accès</label>
+                        <div class="flex items-center gap-4 mt-2">
+                            <label class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer">
+                                <input type="checkbox" class="accent-wacdo-red w-4 h-4 rounded"> Administrateurs
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm mt-2">
+                        Appliquer les Filtres
+                    </button>
+                </form>
+            </div>
+
+            <!-- Stats Express -->
+            <div class="bg-wacdo-yellowLight/40 rounded-2xl cartoon-border cartoon-shadow p-5">
+                <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+                    📊 Stats de l'Enseigne
+                </h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-3 rounded-xl border-2 border-wacdo-dark">
+                        <span class="text-xs text-wacdo-muted font-bold block">Actifs</span>
+                        <span class="text-2xl font-bold text-wacdo-dark">184</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border-2 border-wacdo-dark">
+                        <span class="text-xs text-wacdo-muted font-bold block">Non affectés</span>
+                        <span class="text-2xl font-bold text-amber-600">12</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border-2 border-wacdo-dark col-span-2">
+                        <span class="text-xs text-wacdo-muted font-bold block">Restaurants WacDO</span>
+                        <span class="text-xl font-bold text-wacdo-red">24 établissements</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ZONE DE DROITE : LISTE ET ACTIONS -->
+        <section class="flex-1 flex flex-col gap-6">
+            <!-- En-tête de section -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="brand-font text-2xl font-bold text-wacdo-dark">🍔 Gestion des Collaborateurs</h2>
+                    <p class="text-sm text-wacdo-muted font-medium mt-0.5">Aperçu des collaborateurs enregistrés et de leurs affectations</p>
+                </div>
+                <!-- Filtre rapide -->
+                <div class="flex gap-2">
+                    <button class="bg-wacdo-yellow text-wacdo-dark font-bold px-4 py-2 rounded-xl text-xs border-2 border-wacdo-dark cartoon-shadow-sm cursor-pointer">
+                        Tous (196)
+                    </button>
+                    <button class="bg-white hover:bg-stone-50 text-wacdo-dark font-bold px-4 py-2 rounded-xl text-xs border-2 border-wacdo-dark cartoon-shadow-sm cursor-pointer transition-all">
+                        Non affectés (12)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste des Collaborateurs (Style Cartes) -->
+            <div class="flex flex-col gap-4">
+                
+                <!-- CARD 1 : COLLABORATEUR ACTIF (ADMIN) -->
+                <article class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:scale-[1.01] transition-transform">
+                    <div class="flex items-center gap-4">
+                        <!-- Avatar placeholder style vintage -->
+                        <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0">
+                            👨‍🍳
+                        </div>
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <h3 class="font-bold text-lg">McRoy Ronald</h3>
+                                <span class="bg-red-100 text-wacdo-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-red">ADMIN</span>
+                                <span class="bg-green-100 text-wacdo-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-success flex items-center gap-1">🟢 Actif</span>
+                            </div>
+                            <p class="text-sm text-wacdo-muted font-medium">ronald.mcroy@wacdo.fr • Embauché le 12/03/2019</p>
+                            <!-- Infos affectation -->
+                            <div class="mt-2 flex items-center gap-2 flex-wrap">
+                                <span class="text-xs bg-wacdo-bg border border-wacdo-dark font-bold px-2.5 py-1 rounded-lg">
+                                    🏢 WacDO Paris - Bastille
+                                </span>
+                                <span class="text-xs bg-orange-100 text-orange-800 font-bold px-2.5 py-1 rounded-lg">
+                                    👑 Manager de Restaurant
+                                </span>
+                                <span class="text-xs text-wacdo-muted font-semibold">
+                                    (depuis le 01/01/2024)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Actions -->
+                    <div class="flex gap-2 w-full md:w-auto justify-end pt-4 md:pt-0 border-t md:border-t-0 border-stone-100">
+                        <button class="bg-white hover:bg-stone-50 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button p-2 rounded-xl transition-all" title="Voir l'historique">
+                            📅
+                        </button>
+                        <button class="bg-wacdo-yellow hover:bg-yellow-400 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold px-3 py-2 rounded-xl transition-all">
+                            Modifier
+                        </button>
+                        <button class="bg-white hover:bg-wacdo-danger hover:text-white border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold p-2 rounded-xl transition-all" title="Suppression logique">
+                            🗑️
+                        </button>
+                    </div>
+                </article>
+
+                <!-- CARD 2 : COLLABORATEUR ACTIF (STANDARD) -->
+                <article class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:scale-[1.01] transition-transform">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-blue-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0">
+                            👩‍🍳
+                        </div>
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <h3 class="font-bold text-lg">Laitue Alice</h3>
+                                <span class="bg-green-100 text-wacdo-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-success flex items-center gap-1">🟢 Active</span>
+                            </div>
+                            <p class="text-sm text-wacdo-muted font-medium">alice.laitue@wacdo.fr • Embauchée le 05/11/2023</p>
+                            <div class="mt-2 flex items-center gap-2 flex-wrap">
+                                <span class="text-xs bg-wacdo-bg border border-wacdo-dark font-bold px-2.5 py-1 rounded-lg">
+                                    🏢 WacDO Bordeaux - Lac
+                                </span>
+                                <span class="text-xs bg-amber-100 text-amber-800 font-bold px-2.5 py-1 rounded-lg">
+                                    🍔 Équipier Polyvalent
+                                </span>
+                                <span class="text-xs text-wacdo-muted font-semibold">
+                                    (depuis le 01/02/2025)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto justify-end pt-4 md:pt-0 border-t md:border-t-0 border-stone-100">
+                        <button class="bg-white hover:bg-stone-50 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button p-2 rounded-xl transition-all" title="Voir l'historique">
+                            📅
+                        </button>
+                        <button class="bg-wacdo-yellow hover:bg-yellow-400 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold px-3 py-2 rounded-xl transition-all">
+                            Modifier
+                        </button>
+                        <button class="bg-white hover:bg-wacdo-danger hover:text-white border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold p-2 rounded-xl transition-all" title="Suppression logique">
+                            🗑️
+                        </button>
+                    </div>
+                </article>
+
+                <!-- CARD 3 : COLLABORATEUR NON AFFECTÉ (DISPO) -->
+                <article class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:scale-[1.01] transition-transform">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-yellow-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0">
+                            🙋‍♂️
+                        </div>
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <h3 class="font-bold text-lg">Patate Pierre</h3>
+                                <span class="bg-amber-100 text-amber-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400 flex items-center gap-1">🟡 Non affecté</span>
+                            </div>
+                            <p class="text-sm text-wacdo-muted font-medium">pierre.patate@wacdo.fr • Embauché le 10/01/2026</p>
+                            <div class="mt-2">
+                                <span class="text-xs text-amber-600 bg-amber-50 font-bold px-3 py-1.5 rounded-lg border border-dashed border-amber-400 inline-block">
+                                    ⏳ Aucune affectation active - Disponible
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto justify-end pt-4 md:pt-0 border-t md:border-t-0 border-stone-100">
+                        <button class="bg-white hover:bg-stone-50 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button p-2 rounded-xl transition-all" title="Voir l'historique">
+                            📅
+                        </button>
+                        <button class="bg-wacdo-yellow hover:bg-yellow-400 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold px-3 py-2 rounded-xl transition-all">
+                            Affecter
+                        </button>
+                        <button class="bg-white hover:bg-wacdo-danger hover:text-white border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold p-2 rounded-xl transition-all" title="Suppression logique">
+                            🗑️
+                        </button>
+                    </div>
+                </article>
+
+                <!-- CARD 4 : COLLABORATEUR AVEC SUPPRESSION LOGIQUE (SOFT DELETABLE) -->
+                <article class="bg-stone-100 rounded-2xl border-2 border-dashed border-stone-400 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 opacity-75">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-stone-200 rounded-full w-14 h-14 border-2 border-dashed border-stone-500 flex items-center justify-center text-2xl shrink-0 grayscale">
+                            💀
+                        </div>
+                        <div>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <h3 class="font-bold text-lg text-stone-500 line-through">Nugget Kevin</h3>
+                                <span class="bg-stone-200 text-stone-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-stone-400 flex items-center gap-1">🔴 Supprimé (Soft)</span>
+                            </div>
+                            <p class="text-sm text-stone-500 font-medium">Ancien équipier • Supprimé le 01/10/2026</p>
+                            <div class="mt-2">
+                                <span class="text-xs text-stone-500 bg-stone-200/50 font-semibold px-2 py-1 rounded">
+                                    🔒 Historique préservé
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto justify-end pt-4 md:pt-0 border-t md:border-t-0 border-stone-100">
+                        <button class="bg-white hover:bg-stone-200 border border-stone-400 text-xs font-bold px-3 py-1.5 rounded-lg transition-all" title="Restaurer le collaborateur">
+                            🔄 Restaurer
+                        </button>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Boutons de navigation (Pagination) -->
+            <div class="flex items-center justify-between mt-4">
+                <p class="text-xs text-wacdo-muted font-semibold">Affichage de 3 actifs sur 196 collaborateurs</p>
+                <div class="flex gap-1.5">
+                    <button class="bg-white border-2 border-wacdo-dark cartoon-shadow-sm px-3 py-1.5 rounded-lg text-xs font-bold opacity-50 cursor-not-allowed">◀ Précédent</button>
+                    <button class="bg-wacdo-yellow border-2 border-wacdo-dark cartoon-shadow-sm px-3.5 py-1.5 rounded-lg text-xs font-bold cartoon-button">1</button>
+                    <button class="bg-white hover:bg-stone-50 border-2 border-wacdo-dark cartoon-shadow-sm px-3.5 py-1.5 rounded-lg text-xs font-bold cartoon-button">2</button>
+                    <button class="bg-white hover:bg-stone-50 border-2 border-wacdo-dark cartoon-shadow-sm px-3 py-1.5 rounded-lg text-xs font-bold cartoon-button">Suivant ▶</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE (FOOTER) -->
+    <footer class="bg-wacdo-dark border-t-4 border-wacdo-dark text-white py-6 mt-12 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div>
+                <p class="brand-font text-lg font-bold">Wac<span class="text-wacdo-yellow">DO</span> parodique SA 🍔</p>
+                <p class="text-xs text-stone-400 mt-1">
+                    Projet de validation & gestion du personnel • Réalisé dans le respect de l'humour gras et des frites croustillantes.
+                </p>
+            </div>
+            <div class="flex flex-col items-center md:items-end gap-1.5">
+                <span class="text-xs text-stone-300 font-medium">Droit d'accès & Affectations • Administré en session sécurisée</span>
+                <p class="text-[10px] text-stone-500 font-mono">2026 WacDO Corp. Slogan, logo et concept parodiques à usage académique.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

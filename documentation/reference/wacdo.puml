@@ -1,0 +1,76 @@
+@startuml WacDO_Model_Diagram
+
+' Pour éviter les cadres imbriqués
+set namespaceSeparator none
+
+' Pour masquer le compartiment vide des méthodes
+hide empty methods
+
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    HeaderBackgroundColor #E2E8F0
+    FontColor #0F172A
+    AttributeFontColor #1E293B
+    StereotypeFontColor #334155
+}
+
+title Diagramme de Classes - Projet WacDO
+
+package "net.exitvert.wacdo.model" {
+
+    abstract class BaseEntity <<MappedSuperclass>> {
+        - id : Long
+        - createdAt : LocalDateTime
+        - updatedAt : LocalDateTime
+    }
+
+    abstract class SoftDeletableEntity <<MappedSuperclass>> {
+        - deletedAt : LocalDateTime
+    }
+
+    class Employee <<Entity>> {
+        - lastName : String
+        - firstName : String
+        - email : String
+        - hireDate : LocalDate
+        - isAdmin : boolean = false
+        - password : String
+    }
+
+    class Restaurant <<Entity>> {
+        - name : String
+        - address : String
+        - postalCode : String
+        - city : String
+    }
+
+    class JobPosition <<Entity>> {
+        - title : String
+    }
+
+    class Assignment <<Entity>> {
+        - startDate : LocalDate
+        - endDate : LocalDate
+    }
+
+    BaseEntity <|-- SoftDeletableEntity
+    BaseEntity <|-- JobPosition
+    BaseEntity <|-- Assignment
+
+    SoftDeletableEntity <|-- Employee
+    SoftDeletableEntity <|-- Restaurant
+
+    ' Relations JPA
+    Employee "1" <--> "0..*" Assignment 
+    Restaurant "1" <--> "0..*" Assignment 
+    JobPosition "1" <-- "0..*" Assignment 
+}
+
+@enduml

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' - WacDO'">WacDO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        wacdo: {
+                            red: '#C8281E', redDark: '#9E1B12', yellow: '#F5A623', yellowLight: '#FFD166',
+                            bg: '#FFF8EC', surface: '#FFFFFF', dark: '#2B1810', muted: '#6E5A4F',
+                            success: '#4A8B2C', danger: '#D9381E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .brand-font { font-family: 'Fredoka', sans-serif; }
+        .cartoon-border { border: 3px solid #2B1810; }
+        .cartoon-shadow { box-shadow: 4px 4px 0px 0px #2B1810; }
+        .cartoon-shadow-sm { box-shadow: 2px 2px 0px 0px #2B1810; }
+        .cartoon-button:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px 0px #2B1810; }
+    </style>
+</head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:fragment="navbar" class="bg-wacdo-red border-b-4 border-wacdo-dark sticky top-0 z-50 px-4 lg:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <a th:href="@{/}" class="flex items-center gap-3 group">
+            <div class="bg-wacdo-yellow cartoon-border rounded-xl p-1.5 cartoon-shadow-sm transition-transform group-hover:scale-105">
+                <span class="brand-font text-wacdo-dark text-2xl font-bold px-1.5">W</span>
+            </div>
+            <div>
+                <span class="brand-font text-3xl font-bold text-white tracking-wide">Wac<span class="text-wacdo-yellow">DO</span></span>
+                <p class="text-white text-xs font-semibold opacity-90 tracking-wider uppercase">C'est tout ce que j'affecte</p>
+            </div>
+        </a>
+        <nav class="flex flex-wrap items-center gap-2 sm:gap-4">
+            <a th:href="@{/restaurants}"
+               class="bg-wacdo-yellow text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all">
+                Restaurants
+            </a>
+            <a href="#"
+               class="bg-white text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all hover:bg-orange-50">
+                Collaborateurs
+            </a>
+            <a href="#"
+               class="bg-white text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all hover:bg-orange-50">
+                Fonctions
+            </a>
+            <a href="#"
+               class="bg-white text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all hover:bg-orange-50">
+                Affectations
+            </a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="bg-wacdo-dark border-t-4 border-wacdo-dark text-white py-6 mt-12 px-4">
+    <div class="max-w-7xl mx-auto text-center">
+        <p class="brand-font text-lg font-bold">Wac<span class="text-wacdo-yellow">DO</span> parodique SA</p>
+        <p class="text-xs text-stone-400 mt-1">Projet de validation &amp; gestion du personnel</p>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accueil')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
+    <div class="bg-gradient-to-r from-red-600 via-wacdo-red to-orange-500 rounded-2xl cartoon-border cartoon-shadow p-6 sm:p-8">
+        <span class="bg-wacdo-yellow text-wacdo-dark brand-font text-xs font-bold px-3 py-1.5 rounded-full border-2 border-wacdo-dark uppercase tracking-wider">
+            Interface Interne RH
+        </span>
+        <h1 class="brand-font text-4xl sm:text-5xl font-bold mt-4 leading-tight text-white">
+            Wac<span class="text-wacdo-yellow">DO</span> Manager
+        </h1>
+        <p class="mt-2 text-sm sm:text-base font-medium text-white opacity-90">
+            Planifiez, affectez et pilotez vos équipiers dans tout le réseau en un clic.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-6">
+            <a th:href="@{/restaurants}"
+               class="bg-wacdo-yellow hover:bg-yellow-400 text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                Restaurants
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
