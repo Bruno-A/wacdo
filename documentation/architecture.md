@@ -49,7 +49,7 @@ package is plural — `models`, `repositories`, `services`, `controllers`, `view
 
 | Package | Annotation | Responsibility |
 |---|---|---|
-| `net.exitvert.wacdo.models` | `@Entity` | The data model, mirroring `wacdo.puml` |
+| `net.exitvert.wacdo.models` | `@Entity` | The data model, mirroring `wacdo.puml`, plus the derived accessors that restate its state (`isActive()`, `isDeleted()`) |
 | `net.exitvert.wacdo.repositories` | Spring Data interfaces | Talk to the database |
 | `net.exitvert.wacdo.services` | `@Service` | **The business logic** |
 | `net.exitvert.wacdo.controllers` | `@Controller` | HTTP: read the request, call the service, choose the view |
@@ -188,11 +188,22 @@ the database, which is what makes the assignment history possible. A row is *act
 `deleted_at IS NULL` — the exact wording of the backlog's acceptance criteria.
 
 ### Column naming
-Spring Boot's default `CamelCaseToUnderscoresNamingStrategy` turns `lastName` into `last_name`,
-`isAdmin` into `is_admin`, `deletedAt` into `deleted_at` and `endDate` into `end_date`. These
-are precisely the column names the backlog writes in its SQL snippets (`deleted_at IS NULL`,
-`is_admin = true`). No `@Column` annotation is needed, and adding one "to be explicit" would
-only create a second source of truth.
+The entities carry an **explicit `@Column(name = …)` mapping**, one annotation per field. It is
+deliberate: the column a field maps to is written next to the field, so a reader of the class
+sees it without having to know the naming strategy, and the entity and the Flyway migration can
+be compared line by line.
+
+For the record, Boot 4.1.2's default physical naming strategy is Hibernate's
+`PhysicalNamingStrategySnakeCaseImpl`, which turns `lastName` into `last_name`, `isAdmin` into
+`is_admin`, `deletedAt` into `deleted_at` and `endDate` into `end_date` — precisely the column
+names the backlog writes in its SQL snippets (`deleted_at IS NULL`, `is_admin = true`). The
+annotations are therefore not load-bearing, but they are the project's convention.
+
+The rule that goes with it: **the annotation and the migration must always agree.** When a field
+is added, renamed or removed, the `@Column` and a new Flyway migration change together. Hibernate
+runs with `ddl-auto=validate`, so a drift between the two fails the boot instead of reaching the
+production database. The same applies to `unique = true`: it mirrors the `uk_…` constraint of the
+migration, it does not create it.
 
 ### Soft delete
 The rules from the backlog:
@@ -335,7 +346,8 @@ docker compose up --build
   `/actuator/health`.
 - `docker-compose.yml`: a `db` service (PostgreSQL 16, with a health check and a named
   volume) and an `app` service that waits for the database to be healthy before starting.
-- `.dockerignore` keeps the build context small.
+- `.dockerignore` excludes the build output and the Git directory from the build context; the
+  Dockerfile only copies the wrapper, the Gradle files and `src`.
 
 The Compose file is a **reference**: it uses `wacdo`/`wacdo` as credentials, which is fine
 locally but must be replaced by real secrets on the target server.
