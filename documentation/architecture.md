@@ -260,6 +260,25 @@ banner and the footer. Adding a page means reusing the fragment, not copying the
 
 **All interface text is French**, reusing the wording of the mockup and the backlog.
 
+#### The filter panels
+
+The listing screens filter through a `FilterPanel`, built by the controller and rendered by the
+`fragments/filter-field.html` fragment. Each criterion shows a `✕` that removes it while keeping
+the others, and the panel offers a global "Réinitialiser".
+
+These actions are **plain links**: the application contains no JavaScript. `FilterPanel` builds
+the URLs because a template cannot express "every criterion except this one" as a query string.
+
+#### Accessibility of the form fields
+
+An `<input>` nested inside another element **loses its `textbox` role in the accessibility
+tree**: a screen reader stops announcing it as a field. The label, the input and the reset link
+are therefore siblings inside a single positioned container.
+
+This failure is silent. axe-core and Lighthouse both keep passing, because they read the DOM
+rather than the accessibility tree. Only a snapshot of the accessibility tree reveals it, which
+is why `RestaurantControllerTests` asserts the structure directly.
+
 ### Performance
 The application must be quick to use, so:
 

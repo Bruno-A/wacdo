@@ -66,8 +66,9 @@ Acceptance criteria:
 - *Formulaire fonctionnel permettant de filtrer par nom, code postal et/ou ville* — done, the
   three filters combine, are case-insensitive for the text ones, and are applied in the
   database.
-- Beyond the criteria: the list is paginated (10 rows per page) and the count comes from the
-  same query rather than from a second count over the whole table.
+- Beyond the criteria: the list is paginated (10 rows per page), the count comes from the
+  same query rather than from a second count over the whole table, and each criterion can be
+  removed on its own with a `✕` link, plus a global "Réinitialiser".
 
 ### 4. Créer un restaurant — Todo
 
@@ -168,6 +169,7 @@ Beyond the screens, these support almost every story and are already done:
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `RestaurantSpecifications` | The pattern to copy for the filters of stories 10 and 16 |
+| `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, to copy for stories 10 and 16 |
 | The three-layer split (`web` → `service` → `repository`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `RestaurantSummary` | The pattern to copy for every other screen: a service returning a read model |
 | Pagination on the restaurant list | The pattern to copy for every other list |

@@ -40,7 +40,8 @@ public class RestaurantService {
 	 * @param name        searched in the restaurant name, ignored when blank
 	 * @param postalCode  searched in the postal code, ignored when blank
 	 * @param city        searched in the city, ignored when blank
-	 * @param pageNumber  zero-based index of the requested page
+	 * @param pageNumber  zero-based index of the requested page, negative values are read as the
+	 *                    first page
 	 */
 	public Page<RestaurantSummary> search(String name, String postalCode, String city, int pageNumber) {
 		Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
@@ -48,7 +49,7 @@ public class RestaurantService {
 				.and(RestaurantSpecifications.postalCodeContains(postalCode))
 				.and(RestaurantSpecifications.cityContains(city));
 
-		PageRequest pageRequest = PageRequest.of(pageNumber, PAGE_SIZE, Sort.by("name").ascending());
+		PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE, Sort.by("name").ascending());
 
 		return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
 	}

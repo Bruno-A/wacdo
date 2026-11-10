@@ -56,6 +56,16 @@ Single test: `./gradlew test --tests "net.exitvert.wacdo.RestaurantRepositoryTes
 The dev server runs on **port 8081**, not 8080. `bootRun` with devtools restarts on classpath
 changes; logs show `restartedMain`.
 
+### Port 8081 is reserved for the user
+
+**Do not start the application on port 8081.** Bruno runs it himself when he needs it.
+
+If port 8081 is already busy during your own checks, **stop and ask him to free it** — do not
+kill his process and do not silently move to another port without telling him. To verify
+something without touching 8081, use a `@WebMvcTest` (MockMvc, no server) or a
+`@DataJpaTest`; both run entirely in-process. If you do need a real server, run it on an
+unused port and say which one you used.
+
 ### Docker
 
 ```bash
@@ -248,6 +258,30 @@ The mockup defines the look: Tailwind via CDN, and the `wacdo` colour palette
 `surface #FFFFFF`, `dark #2B1810`, `muted #6E5A4F`, `success #4A8B2C`, `danger #D9381E`) with
 the `cartoon-border` / `cartoon-shadow` / `cartoon-button` utilities. The Tailwind config and the
 CSS live in `templates/fragments/layout.html`; every page reuses that fragment.
+
+### Filter panels
+
+A filter panel is a `FilterPanel` (built by the controller in `web/`) plus the
+`fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
+Reuse them for the collaborator and assignment screens (stories 10 and 16).
+
+**The reset actions are plain links — the application has no JavaScript.** Each field shows a
+`✕` only when its criterion is applied; clicking it drops that single criterion and keeps the
+others. The panel also offers a global "Réinitialiser" link. `FilterPanel` builds those URLs,
+because a template cannot express "every criterion except this one" as a query string.
+
+### Never nest an input inside another element
+
+An `<input>` wrapped in a `<div>` **loses its `textbox` role in the accessibility tree**: screen
+readers stop announcing it as a field. This is silent — axe-core and Lighthouse still pass,
+because they read the DOM rather than the AX tree. To see it, snapshot the page and look for
+`[textbox]`.
+
+So the label, the input and the reset link must be **siblings** inside a single positioned
+container. `fragments/filter-field.html` shows the correct structure, and
+`RestaurantControllerTests.keepsTheInputOutOfAnyWrapperElement` fails if the input is nested.
+
+### Performance
 
 The application must stay **fast**. Keep pages small and the data exchanged minimal:
 
