@@ -1,24 +1,3 @@
-# Build artefacts
 build/
 .gradle/
-
-# IDE
-.idea/
-*.iml
-nbproject/
-nbactions.xml
-.vscode/
-
-# Git
 .git/
-.gitignore
-
-# Docs and local tooling
-documentation/
-*.md
-!AGENTS.md
-HELP.md
-
-# OS
-.DS_Store
-Thumbs.db
