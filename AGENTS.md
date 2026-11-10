@@ -124,7 +124,7 @@ controllers (@Controller)  →  services (@Service)  →  repositories (Spring D
 
 | Package | Holds | Never holds |
 |---|---|---|
-| `net.exitvert.wacdo.models` | `@Entity` classes | behaviour, HTTP |
+| `net.exitvert.wacdo.models` | `@Entity` classes, and the derived accessors that restate their own state (`isActive()`, `isDeleted()`) | business rules, HTTP |
 | `net.exitvert.wacdo.repositories` | Spring Data interfaces, `Specification` classes | business rules |
 | `net.exitvert.wacdo.services` | `@Service` classes — **the business logic** | HTTP concerns |
 | `net.exitvert.wacdo.controllers` | `@Controller` classes | business rules, repositories |
@@ -132,6 +132,11 @@ controllers (@Controller)  →  services (@Service)  →  repositories (Spring D
 
 `models` and `views` are helper packages, not layers: `models` holds the data the three layers
 manipulate, and `views` holds the helpers a controller uses to fill its view.
+
+A **derived accessor** — `Assignment.isActive()`, `SoftDeletableEntity.isDeleted()` — restates the
+state of the row it belongs to; it is not a business rule. The *decision* taken from it (does this
+assignment block the deletion of the restaurant? does this collaborator count as "non affecté"?)
+belongs in `services`.
 
 ### Every leaf package is plural
 
@@ -211,10 +216,21 @@ entities and the migrations fails the boot instead of silently corrupting data.
 
 ### Column naming
 
-Spring Boot's default `CamelCaseToUnderscoresNamingStrategy` maps `lastName` → `last_name`,
-`isAdmin` → `is_admin`, `deletedAt` → `deleted_at`, `endDate` → `end_date`. These already match
-the column names the backlog assumes (`deleted_at IS NULL`, `is_admin`). **Do not add `@Column`
-just to rename a column** — that is how the two drift apart.
+The entities carry an **explicit `@Column(name = …)` mapping**. It is deliberate: the column a
+field maps to is written next to the field, so a reader of the class sees it without having to
+know the naming strategy, and the entity and the Flyway migration can be compared line by line.
+
+For the record, Boot 4.1.2's default physical naming strategy is Hibernate's
+`PhysicalNamingStrategySnakeCaseImpl`, which maps `lastName` → `last_name`, `isAdmin` →
+`is_admin`, `deletedAt` → `deleted_at`, `endDate` → `end_date` — exactly the names the
+annotations carry, and exactly the column names the backlog assumes (`deleted_at IS NULL`,
+`is_admin`). The annotations are therefore not load-bearing, but they are the project's chosen
+convention.
+
+**The rule:** the `@Column(name = …)` and the migration must always agree. When you add, rename
+or remove a field, update the annotation **and** add a migration. `spring.jpa.hibernate.ddl-auto=validate`
+fails the boot if the two drift apart. The same goes for `unique = true`: it mirrors the
+`uk_…` constraint of the migration, it does not create it.
 
 ### Portable filters — use Specifications
 
@@ -226,9 +242,14 @@ Hibernate binds an untyped null as `bytea` on PostgreSQL and the query dies with
 ### The `isAdmin` trap
 
 Lombok's `@Getter`/`@Setter` on `private boolean isAdmin` generates `isAdmin()` and
-**`setAdmin(boolean)`** — *not* `setIsAdmin`. Writing `setIsAdmin(...)` by hand is a compile
-error. The entity therefore declares its accessors explicitly. SpEL resolves both `isAdmin` and
-`admin`, so `th:text="${employee.isAdmin}"` is fine.
+**`setAdmin(boolean)`** — *not* `setIsAdmin`. The entity declares those two accessors
+explicitly and must keep exactly these names: `isAdmin()` and `setAdmin(boolean)`. SpEL resolves
+both `isAdmin` and `admin`, so `th:text="${employee.isAdmin}"` is fine.
+
+One caveat for the forms of stories 12 and 14: Spring's **form binder** knows the property as
+`admin`, not `isAdmin`. A field bound with `th:field="*{admin}"` binds correctly, while
+`th:field="*{isAdmin}"` fails with `NotWritablePropertyException`. The label and the checkbox
+can still say "Administrateur".
 
 ## Demo data (dev only)
 
@@ -252,6 +273,7 @@ Demo credentials (BCrypt hashes of `wacdo` / `collaborateur`):
 | Ronald McRoy | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
 | Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
 | Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
+| Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
 ## Profiles
 

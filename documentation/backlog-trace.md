@@ -9,7 +9,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 |---|---|---|---|---|
 | 1 | Must Have | Se connecter avec email et mot de passe | Todo | — |
 | 2 | Must Have | Menu principal de navigation | Partial | `templates/fragments/layout.html` |
-| 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java` |
+| 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` |
 | 4 | Must Have | Créer un restaurant | Todo | — |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
@@ -57,15 +57,15 @@ and only the Restaurants link points to a real page.
 
 ### 3. Liste des restaurants filtrable — Done
 
-`controllers/RestaurantController.java` and `templates/restaurants/list.html`.
+`controllers/RestaurantController.java`, `services/RestaurantService.java`,
+`repositories/RestaurantSpecifications.java` and `templates/restaurants/list.html`.
 
 Acceptance criteria:
 
 - *Affichage par défaut des restaurants actifs (`deleted_at IS NULL`)* — done, the
   `notDeleted()` specification is always applied.
 - *Formulaire fonctionnel permettant de filtrer par nom, code postal et/ou ville* — done, the
-  three filters combine, are case-insensitive for the text ones, and are applied in the
-  database.
+  three filters combine, are case-insensitive, and are applied in the database.
 - Beyond the criteria: the list is paginated (10 rows per page), the count comes from the
   same query rather than from a second count over the whole table, and each criterion can be
   removed on its own with a `✕` link, plus a global "Réinitialiser".
