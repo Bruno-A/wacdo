@@ -20,7 +20,7 @@ class RestaurantRepositoryTests {
 
 	@Test
 	void demoDataIsSeededInDevelopment() {
-		assertThat(restaurantRepository.count()).isEqualTo(3);
+		assertThat(restaurantRepository.count()).isEqualTo(24);
 	}
 
 	@Test

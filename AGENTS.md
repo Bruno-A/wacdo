@@ -213,9 +213,14 @@ error. The entity therefore declares its accessors explicitly. SpEL resolves bot
 
 ## Demo data (dev only)
 
-`src/main/resources/data-dev.sql` holds a small French demo set (3 restaurants, 3 job positions,
+`src/main/resources/data-dev.sql` holds a French demo set (24 restaurants, 3 job positions,
 4 collaborators, 4 assignments). It is loaded because `application-dev.properties` points
 `spring.sql.init.data-locations` at it.
+
+The 24 restaurants are deliberate: the lists are paginated 10 rows per page, so the dataset has
+to span several pages for the pagination to be exercised. The three first restaurants are the
+historical demo set and the assignments refer to them by id (1, 2, 3), so **they must keep their
+position** when the dataset grows.
 
 **It is never loaded in production**: `application-prod.properties` sets
 `spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with
