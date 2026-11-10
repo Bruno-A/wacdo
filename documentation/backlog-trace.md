@@ -9,7 +9,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 |---|---|---|---|---|
 | 1 | Must Have | Se connecter avec email et mot de passe | Todo | — |
 | 2 | Must Have | Menu principal de navigation | Partial | `templates/fragments/layout.html` |
-| 3 | Must Have | Liste des restaurants filtrable | **Done** | `web/RestaurantController.java` |
+| 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java` |
 | 4 | Must Have | Créer un restaurant | Todo | — |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
@@ -57,7 +57,7 @@ and only the Restaurants link points to a real page.
 
 ### 3. Liste des restaurants filtrable — Done
 
-`web/RestaurantController.java` and `templates/restaurants/list.html`.
+`controllers/RestaurantController.java` and `templates/restaurants/list.html`.
 
 Acceptance criteria:
 
@@ -172,7 +172,7 @@ Beyond the screens, these support almost every story and are already done:
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `RestaurantSpecifications` | The pattern to copy for the filters of stories 10 and 16 |
 | `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, to copy for stories 10 and 16 |
-| The three-layer split (`web` → `service` → `repository`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
+| The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `RestaurantSummary` | The pattern to copy for every other screen: a service returning a read model |
 | Pagination on the restaurant list | The pattern to copy for every other list |
 | French interface and Tailwind layout fragment | The look to reuse on every new screen |

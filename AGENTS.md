@@ -13,7 +13,7 @@ Root package: `net.exitvert.wacdo` · Java 21 · Gradle 9.8.2 · Spring Boot 4.1
 |---|---|
 | `wacdo_presentation.md` | The brief: entities, features, security expectations, evaluation criteria |
 | `backlog.html` | 19 user stories with acceptance criteria. Acceptance criteria are the contract — implement them literally |
-| `wacdo.puml` | **Authoritative class diagram.** Mirrors the JPA model in `net.exitvert.wacdo.model` |
+| `wacdo.puml` | **Authoritative class diagram.** Mirrors the JPA model in `net.exitvert.wacdo.models` |
 | `wacdo_interface_example.html` | UI mockup: layout, colours, and French wording to reuse |
 
 Generated documentation goes in `documentation/`, **not** in `documentation/reference/`.
@@ -37,8 +37,13 @@ regenerate it:
 
 ```bash
 curl -sSLo /tmp/plantuml.jar https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml/1.2024.7/plantuml-1.2024.7.jar
-java -jar /tmp/plantuml.jar -tpng -o documentation/reference documentation/reference/wacdo.puml
+java -jar /tmp/plantuml.jar -tpng documentation/reference/wacdo.puml
+mv documentation/reference/WacDO_Model_Diagram.png documentation/reference/wacdo_class_diagram.png
 ```
+
+Do **not** pass `-o documentation/reference`: PlantUML resolves that path relative to the source
+file, which creates a nested `documentation/reference/documentation/reference/` directory.
+PlantUML names the output after the `@startuml` diagram, hence the `mv`.
 
 ## Commands
 
@@ -114,15 +119,28 @@ unzip -l $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot/sp
 ## Layering — the three layers are not optional
 
 ```
-web (@Controller)  →  service (@Service)  →  repository (Spring Data)  →  database
+controllers (@Controller)  →  services (@Service)  →  repositories (Spring Data)  →  database
 ```
 
 | Package | Holds | Never holds |
 |---|---|---|
-| `net.exitvert.wacdo.model` | `@Entity` classes | behaviour, HTTP |
-| `net.exitvert.wacdo.repository` | Spring Data interfaces, `Specification` classes | business rules |
-| `net.exitvert.wacdo.service` | `@Service` classes — **the business logic** | HTTP concerns |
-| `net.exitvert.wacdo.web` | `@Controller` classes | business rules, repositories |
+| `net.exitvert.wacdo.models` | `@Entity` classes | behaviour, HTTP |
+| `net.exitvert.wacdo.repositories` | Spring Data interfaces, `Specification` classes | business rules |
+| `net.exitvert.wacdo.services` | `@Service` classes — **the business logic** | HTTP concerns |
+| `net.exitvert.wacdo.controllers` | `@Controller` classes | business rules, repositories |
+| `net.exitvert.wacdo.views` | view helpers (`FilterPanel`) | business rules, repositories |
+
+`models` and `views` are helper packages, not layers: `models` holds the data the three layers
+manipulate, and `views` holds the helpers a controller uses to fill its view.
+
+### Every leaf package is plural
+
+A leaf package — a folder that holds classes and no sub-package — must have a **plural** name:
+`models`, `repositories`, `services`, `controllers`, `views`. The root `net.exitvert.wacdo` is
+the only exception: it holds sub-packages, so it is not a leaf, and it stays singular.
+
+This is a naming convention, not a machine-checked rule. Nothing in the build fails when a
+singular package appears — it is on every reviewer to hold the line.
 
 **The business rules live in the service layer and nowhere else.** A controller must never
 touch a repository — it reads the request, calls one service method, fills the model, returns
@@ -135,11 +153,12 @@ entity with a lazy association cannot be rendered as-is.
 
 Typical new-screen recipe:
 
-1. `model/` — nothing to do, the entity usually exists.
-2. `repository/` — a Spring Data interface, plus a `Specification` if the screen filters.
-3. `service/` — a `@Service` holding the rules, returning a read model.
-4. `web/` — a `@Controller` calling the service.
-5. `templates/` — the view, in French.
+1. `models/` — nothing to do, the entity usually exists.
+2. `repositories/` — a Spring Data interface, plus a `Specification` if the screen filters.
+3. `services/` — a `@Service` holding the rules, returning a read model.
+4. `controllers/` — a `@Controller` calling the service.
+5. `views/` — a helper building the view URLs, if the screen needs one.
+6. `templates/` — the view, in French.
 
 ## Where the project stands
 
@@ -202,7 +221,7 @@ just to rename a column** — that is how the two drift apart.
 Do **not** write JPQL with nullable parameters like `(:name is null or r.name like :name)`.
 Hibernate binds an untyped null as `bytea` on PostgreSQL and the query dies with
 `function lower(bytea) does not exist`. Use `RestaurantSpecifications` (see
-`repository/RestaurantSpecifications.java`), which skips empty filters in Java.
+`repositories/RestaurantSpecifications.java`), which skips empty filters in Java.
 
 ### The `isAdmin` trap
 
@@ -266,7 +285,7 @@ CSS live in `templates/fragments/layout.html`; every page reuses that fragment.
 
 ### Filter panels
 
-A filter panel is a `FilterPanel` (built by the controller in `web/`) plus the
+A filter panel is a `FilterPanel` (in the `views/` package, built by the controller) plus the
 `fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
 Reuse them for the collaborator and assignment screens (stories 10 and 16).
 

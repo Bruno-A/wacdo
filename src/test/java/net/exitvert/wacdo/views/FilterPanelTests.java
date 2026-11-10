@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.web;
+package net.exitvert.wacdo.views;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

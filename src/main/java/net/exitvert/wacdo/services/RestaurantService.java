@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.service;
+package net.exitvert.wacdo.services;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -7,9 +7,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import net.exitvert.wacdo.model.Restaurant;
-import net.exitvert.wacdo.repository.RestaurantRepository;
-import net.exitvert.wacdo.repository.RestaurantSpecifications;
+import net.exitvert.wacdo.models.Restaurant;
+import net.exitvert.wacdo.repositories.RestaurantRepository;
+import net.exitvert.wacdo.repositories.RestaurantSpecifications;
 
 /**
  * Business logic of the restaurants.

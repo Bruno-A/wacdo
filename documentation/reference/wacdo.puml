@@ -23,7 +23,7 @@ skinparam class {
 
 title Diagramme de Classes - Projet WacDO
 
-package "net.exitvert.wacdo.model" {
+package "net.exitvert.wacdo.models" {
 
     abstract class BaseEntity <<MappedSuperclass>> {
         - id : Long

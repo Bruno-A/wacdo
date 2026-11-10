@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.model;
+package net.exitvert.wacdo.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

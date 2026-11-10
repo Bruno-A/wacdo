@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.web;
+package net.exitvert.wacdo.controllers;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

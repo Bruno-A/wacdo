@@ -28,25 +28,32 @@ dependency was chosen, and how it is meant to be deployed.
 ```
 net.exitvert.wacdo
 ├── WacdoApplication          entry point, @SpringBootApplication
-├── model                     JPA entities (mirror of wacdo.puml)
-├── repository                Spring Data repositories + Specifications
-├── service                   @Service classes: the business logic
-└── web                       @Controller classes, one per screen
+├── models                    JPA entities (mirror of wacdo.puml)
+├── repositories              Spring Data repositories + Specifications
+├── services                  @Service classes: the business logic
+├── controllers               @Controller classes, one per screen
+└── views                     helpers building the view URLs (FilterPanel)
 ```
 
 The application is split into three layers, and the dependency between them only ever goes one
 way:
 
 ```
-web (Controller)  →  service (@Service)  →  repository (Spring Data)  →  database
+controllers (Controller)  →  services (@Service)  →  repositories (Spring Data)  →  database
 ```
+
+`models` and `views` are helper packages rather than layers: `models` holds the data the three
+layers manipulate, `views` holds the helpers a controller uses to fill its view. Every leaf
+package is plural — `models`, `repositories`, `services`, `controllers`, `views` — the root
+`net.exitvert.wacdo` being the only exception, since it holds sub-packages.
 
 | Package | Annotation | Responsibility |
 |---|---|---|
-| `net.exitvert.wacdo.model` | `@Entity` | The data model, mirroring `wacdo.puml` |
-| `net.exitvert.wacdo.repository` | Spring Data interfaces | Talk to the database |
-| `net.exitvert.wacdo.service` | `@Service` | **The business logic** |
-| `net.exitvert.wacdo.web` | `@Controller` | HTTP: read the request, call the service, choose the view |
+| `net.exitvert.wacdo.models` | `@Entity` | The data model, mirroring `wacdo.puml` |
+| `net.exitvert.wacdo.repositories` | Spring Data interfaces | Talk to the database |
+| `net.exitvert.wacdo.services` | `@Service` | **The business logic** |
+| `net.exitvert.wacdo.controllers` | `@Controller` | HTTP: read the request, call the service, choose the view |
+| `net.exitvert.wacdo.views` | — | Build the view URLs (filter panel) |
 
 **The business rules live in the service layer, and nowhere else.** A controller never queries
 a repository, and a repository never decides what is visible. Concretely:
@@ -61,7 +68,7 @@ a repository, and a repository never decides what is visible. Concretely:
 This is what makes the rules testable without HTTP and reusable across screens. The rules the
 backlog describes — a restaurant with an active assignment cannot be deleted, an assignment is
 active while `end_date IS NULL`, only the active restaurants are listed — belong in
-`service/`.
+`services/`.
 
 The service returns **read models** (`RestaurantSummary`) rather than JPA entities, so the
 templates never depend on the persistence model and only the data actually displayed is
@@ -212,7 +219,7 @@ nullable parameters.
 > Specification skips the empty filters in Java, so the generated SQL always has the right types.
 
 A Specification describes *how* to build a predicate — that is a persistence concern, so it
-lives in the `repository` package. The *decision* to apply it, and which criteria to combine,
+lives in the `repositories` package. The *decision* to apply it, and which criteria to combine,
 is a business rule: it lives in the service, which composes the specifications. For example
 `RestaurantService.search` always adds `notDeleted()` and ignores the criteria that are blank.
 

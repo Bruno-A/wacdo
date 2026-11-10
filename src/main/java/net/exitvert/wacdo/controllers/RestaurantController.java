@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.web;
+package net.exitvert.wacdo.controllers;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -9,8 +9,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import net.exitvert.wacdo.service.RestaurantService;
-import net.exitvert.wacdo.service.RestaurantSummary;
+import net.exitvert.wacdo.services.RestaurantService;
+import net.exitvert.wacdo.services.RestaurantSummary;
+import net.exitvert.wacdo.views.FilterPanel;
 
 /**
  * HTTP entry points of the restaurant screens.

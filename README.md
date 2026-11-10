@@ -96,10 +96,11 @@ est chargé. Aucun service externe n'est requis.
 ```
 src/main/java/net/exitvert/wacdo/
 ├── WacdoApplication.java     point d'entrée
-├── model/                    entités JPA (Employee, Restaurant, JobPosition, Assignment)
-├── repository/               repositories Spring Data + Specifications
-├── service/                  couche métier (@Service)
-└── web/                      contrôleurs MVC (@Controller)
+├── models/                   entités JPA (Employee, Restaurant, JobPosition, Assignment)
+├── repositories/             repositories Spring Data + Specifications
+├── services/                 couche métier (@Service)
+├── controllers/              contrôleurs MVC (@Controller)
+└── views/                    aides à la construction des vues (FilterPanel)
 
 src/main/resources/
 ├── application.properties            configuration commune
@@ -112,17 +113,23 @@ src/main/resources/
 documentation/
 ├── architecture.md          architecture et justification des dépendances
 ├── backlog-trace.md         état d'avancement des 19 user stories
-└── reference/               spécification d'origine (non modifiable)
+└── reference/               spécification d'origine (seul le diagramme de classes est mis à jour)
 ```
 
 L'application suit un découpage en trois couches, où les dépendances ne vont que dans un seul
 sens :
 
 ```
-web (@Controller)  →  service (@Service)  →  repository (Spring Data)  →  base de données
+controllers (@Controller)  →  services (@Service)  →  repositories (Spring Data)  →  base de données
 ```
 
-**La logique métier est dans la couche `service`.** Un contrôleur ne fait que lire la requête,
+`models` et `views` sont des paquets d'appui, pas des couches : `models` porte les données que
+les trois couches manipulent, `views` porte les aides dont un contrôleur a besoin pour remplir
+sa vue. **Chaque paquet feuille est au pluriel** (`models`, `repositories`, `services`,
+`controllers`, `views`) ; seul le paquet racine `net.exitvert.wacdo` reste au singulier, car il
+contient des sous-paquets.
+
+**La logique métier est dans la couche `services`.** Un contrôleur ne fait que lire la requête,
 appeler un service et choisir la vue ; une règle métier (par exemple « un restaurant qui a une
 affectation en cours ne peut pas être supprimé ») ne s'écrit jamais dans un contrôleur. Les
 services renvoient des modèles de lecture (`RestaurantSummary`) et non les entités JPA, afin que
