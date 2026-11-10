@@ -29,7 +29,7 @@ public final class RestaurantSpecifications {
 			if (!StringUtils.hasText(postalCode)) {
 				return builder.conjunction();
 			}
-			return builder.like(root.get("postalCode"), "%" + postalCode + "%");
+			return builder.like(builder.lower(root.get("postalCode")), "%" + postalCode.toLowerCase() + "%");
 		};
 	}
 
