@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.transaction.annotation.Transactional;
 
 import net.exitvert.wacdo.models.Restaurant;
 
@@ -38,5 +39,25 @@ class RestaurantRepositoryTests {
 
 		assertThat(restaurantRepository.findAll(byName, PageRequest.of(0, 10))).hasSize(1);
 		assertThat(restaurantRepository.findAll(byPostalCode, PageRequest.of(0, 10))).hasSize(1);
+	}
+
+	/**
+	 * The postal code filter ignores the case, like the name and the city ones. The demo set only
+	 * holds numeric postal codes, so the case is exercised on a row created by the test itself.
+	 */
+	@Test
+	@Transactional
+	void filtersOnPostalCodeIgnoringTheCase() {
+		Restaurant restaurant = new Restaurant();
+		restaurant.setName("WacDO Test - Cas");
+		restaurant.setAddress("1 Rue du Test");
+		restaurant.setPostalCode("AbC12");
+		restaurant.setCity("Testville");
+		restaurantRepository.saveAndFlush(restaurant);
+
+		Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+				.and(RestaurantSpecifications.postalCodeContains("abc12"));
+
+		assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
 	}
 }
