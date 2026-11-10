@@ -8,12 +8,39 @@ INSERT INTO job_position (title) VALUES ('Manager de Restaurant');
 INSERT INTO job_position (title) VALUES ('Responsable de Quart');
 
 -- Restaurants
+--
+-- The three first ones are the historical demo set: the assignments below refer to them by
+-- id (1, 2 and 3), so they must keep their position.
 INSERT INTO restaurant (name, address, postal_code, city)
 VALUES ('WacDO Paris - Bastille', '12 Rue de la Roquette', '75011', 'Paris');
 INSERT INTO restaurant (name, address, postal_code, city)
 VALUES ('WacDO Bordeaux - Lac', '5 Quai des Chartrons', '33000', 'Bordeaux');
 INSERT INTO restaurant (name, address, postal_code, city)
 VALUES ('WacDO Lille - Vieux-Lille', '3 Place du Général de Gaulle', '59000', 'Lille');
+
+-- The rest of the network, to give the listings enough rows to paginate.
+INSERT INTO restaurant (name, address, postal_code, city) VALUES
+    ('WacDO Aix-en-Provence - Cours Mirabeau', '40 Cours Mirabeau', '13100', 'Aix-en-Provence'),
+    ('WacDO Amiens - Saint-Leu', '14 Rue de la République', '80000', 'Amiens'),
+    ('WacDO Angers - Château', '5 Place Michel Debré', '49000', 'Angers'),
+    ('WacDO Brest - Recouvrance', '11 Rue du Commandant Drogou', '29200', 'Brest'),
+    ('WacDO Caen - Saint-Pierre', '12 Rue Saint-Pierre', '14000', 'Caen'),
+    ('WacDO Dijon - Darcy', '8 Place Darcy', '21000', 'Dijon'),
+    ('WacDO Le Havre - Vieux-Port', '3 Quai de Southampton', '76600', 'Le Havre'),
+    ('WacDO Limoges - Halles', '6 Place Saint-Pierre', '87000', 'Limoges'),
+    ('WacDO Lyon - Presqu''Île', '4 Place Bellecour', '69002', 'Lyon'),
+    ('WacDO Marseille - Vieux-Port', '18 Quai des Belges', '13001', 'Marseille'),
+    ('WacDO Montpellier - Écusson', '5 Place de la Comédie', '34000', 'Montpellier'),
+    ('WacDO Nantes - Graslin', '2 Place du Graslin', '44000', 'Nantes'),
+    ('WacDO Nice - Promenade', '45 Avenue Jean Médecin', '06000', 'Nice'),
+    ('WacDO Orléans - Cathédrale', '3 Place de la République', '45000', 'Orléans'),
+    ('WacDO Perpignan - Saint-Jacques', '18 Rue de la République', '66000', 'Perpignan'),
+    ('WacDO Reims - Cathédrale', '12 Place du Cardinal Luçon', '51100', 'Reims'),
+    ('WacDO Rennes - Thabor', '20 Rue Le Bastard', '35000', 'Rennes'),
+    ('WacDO Rouen - Vieux-Marché', '30 Place du Vieux Marché', '76000', 'Rouen'),
+    ('WacDO Strasbourg - Grande Île', '9 Place du Marché aux Cochons de Lait', '67000', 'Strasbourg'),
+    ('WacDO Toulouse - Capitole', '7 Place du Capitole', '31000', 'Toulouse'),
+    ('WacDO Tours - Plumereau', '9 Place Plumereau', '37000', 'Tours');
 
 -- Collaborators. Passwords are BCrypt hashes of "wacdo" / "collaborateur".
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)

@@ -361,9 +361,10 @@ the tests exercise the schema and the data as they will be in production. H2 is 
 **no external service is required to run the tests**.
 
 `RestaurantServiceTests` covers the business rules of the service layer: which restaurants are
-visible, how the criteria combine, and how a soft deletion removes a restaurant from the list.
-`RestaurantRepositoryTests` covers the seed and the filters at the persistence level. Each new
-service should come with its own test, and each new screen with a `@WebMvcTest`.
+visible, how the criteria combine, how a soft deletion removes a restaurant from the list, and
+how the results are split across pages. `RestaurantRepositoryTests` covers the seed and the
+filters at the persistence level. Each new service should come with its own test, and each new
+screen with a `@WebMvcTest`.
 
 ---
 

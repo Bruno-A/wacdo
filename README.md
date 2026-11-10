@@ -65,8 +65,11 @@ démonstration est rechargé automatiquement.
 | Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
 | Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
-3 restaurants, 3 fonctions et 4 affectations (3 en cours, 1 dans l'historique) sont insérés
+24 restaurants, 3 fonctions et 4 affectations (3 en cours, 1 dans l'historique) sont insérés
 par `src/main/resources/data-dev.sql`.
+
+Les 24 restaurants ne sont pas un hasard : les listes sont paginées par 10, il faut donc
+plusieurs pages pour que la pagination soit visible et testable.
 
 ### Console H2
 

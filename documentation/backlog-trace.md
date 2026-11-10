@@ -69,6 +69,8 @@ Acceptance criteria:
 - Beyond the criteria: the list is paginated (10 rows per page), the count comes from the
   same query rather than from a second count over the whole table, and each criterion can be
   removed on its own with a `✕` link, plus a global "Réinitialiser".
+  The demo set holds 24 restaurants, so the listing spans three pages and the pagination is
+  exercised rather than merely implemented.
 
 ### 4. Créer un restaurant — Todo
 
