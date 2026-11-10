@@ -57,4 +57,12 @@ class RestaurantServiceTests {
 		assertThat(results.getTotalElements()).isEqualTo(2);
 		assertThat(results.getContent()).extracting(RestaurantSummary::name).doesNotContain(deleted.getName());
 	}
+
+	@Test
+	void readsANegativePageNumberAsTheFirstPage() {
+		Page<RestaurantSummary> results = restaurantService.search(null, null, null, -1);
+
+		assertThat(results.getNumber()).isZero();
+		assertThat(results.getContent()).hasSize(3);
+	}
 }

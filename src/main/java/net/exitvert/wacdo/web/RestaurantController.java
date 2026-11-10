@@ -1,5 +1,8 @@
 package net.exitvert.wacdo.web;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -36,9 +39,16 @@ public class RestaurantController {
 		model.addAttribute("page", results.getNumber());
 		model.addAttribute("totalPages", results.getTotalPages());
 		model.addAttribute("totalElements", results.getTotalElements());
-		model.addAttribute("name", name);
-		model.addAttribute("postalCode", postalCode);
-		model.addAttribute("city", city);
+		model.addAttribute("panel", filterPanel(name, postalCode, city));
 		return "restaurants/list";
+	}
+
+	/** Builds the filter panel from the criteria currently applied to the listing. */
+	private FilterPanel filterPanel(String name, String postalCode, String city) {
+		Map<String, String> criteria = new LinkedHashMap<>();
+		criteria.put("name", name);
+		criteria.put("postalCode", postalCode);
+		criteria.put("city", city);
+		return new FilterPanel("/restaurants", criteria);
 	}
 }
