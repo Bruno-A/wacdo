@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.web;
+package net.exitvert.wacdo.views;
 
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;

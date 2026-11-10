@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.web;
+package net.exitvert.wacdo.controllers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -22,8 +22,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import net.exitvert.wacdo.service.RestaurantService;
-import net.exitvert.wacdo.service.RestaurantSummary;
+import net.exitvert.wacdo.services.RestaurantService;
+import net.exitvert.wacdo.services.RestaurantSummary;
 
 @WebMvcTest
 @AutoConfigureMockMvc

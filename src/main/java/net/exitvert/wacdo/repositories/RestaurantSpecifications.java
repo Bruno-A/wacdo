@@ -1,9 +1,9 @@
-package net.exitvert.wacdo.repository;
+package net.exitvert.wacdo.repositories;
 
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
-import net.exitvert.wacdo.model.Restaurant;
+import net.exitvert.wacdo.models.Restaurant;
 
 public final class RestaurantSpecifications {
 

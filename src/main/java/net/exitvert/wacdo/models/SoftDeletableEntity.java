@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.model;
+package net.exitvert.wacdo.models;
 
 import java.time.LocalDateTime;
 

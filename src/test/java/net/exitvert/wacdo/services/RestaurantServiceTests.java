@@ -1,4 +1,4 @@
-package net.exitvert.wacdo.service;
+package net.exitvert.wacdo.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -12,8 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 
-import net.exitvert.wacdo.model.Restaurant;
-import net.exitvert.wacdo.repository.RestaurantRepository;
+import net.exitvert.wacdo.models.Restaurant;
+import net.exitvert.wacdo.repositories.RestaurantRepository;
 
 @SpringBootTest
 @Transactional

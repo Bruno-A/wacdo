@@ -1,4 +1,4 @@
-package net.exitvert.wacdo;
+package net.exitvert.wacdo.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -8,9 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 
-import net.exitvert.wacdo.model.Restaurant;
-import net.exitvert.wacdo.repository.RestaurantRepository;
-import net.exitvert.wacdo.repository.RestaurantSpecifications;
+import net.exitvert.wacdo.models.Restaurant;
 
 @SpringBootTest
 class RestaurantRepositoryTests {

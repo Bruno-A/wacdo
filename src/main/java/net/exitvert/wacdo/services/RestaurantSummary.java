@@ -1,6 +1,6 @@
-package net.exitvert.wacdo.service;
+package net.exitvert.wacdo.services;
 
-import net.exitvert.wacdo.model.Restaurant;
+import net.exitvert.wacdo.models.Restaurant;
 
 /**
  * Lightweight view of a restaurant handed over to the controllers.
