@@ -71,11 +71,11 @@ public class Employee extends SoftDeletableEntity {
 		this.hireDate = hireDate;
 	}
 
-	public boolean getIsAdmin() {
+	public boolean isAdmin() {
 		return isAdmin;
 	}
 
-	public void setIsAdmin(boolean isAdmin) {
+	public void setAdmin(boolean isAdmin) {
 		this.isAdmin = isAdmin;
 	}
 
