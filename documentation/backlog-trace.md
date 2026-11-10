@@ -132,6 +132,12 @@ expressed by `Assignment.isActive()`.
 Needs a dedicated page with the combinable filters: job position, start and end date period,
 city and restaurant.
 
+This is the first screen that combines several entities, so it is also the first one that
+needs a **join**: the filters span the assignment, the restaurant, the job position and the
+employee. The service layer will either use a specification joining the four tables, or a
+projection returning a flat read model. Rendering the entities directly would drag the lazy
+associations into the template, which `spring.jpa.open-in-view=false` forbids.
+
 ### 17. Mes affectations — Todo
 
 Blocked by story 1: it depends on knowing who is logged in.
@@ -162,6 +168,8 @@ Beyond the screens, these support almost every story and are already done:
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `RestaurantSpecifications` | The pattern to copy for the filters of stories 10 and 16 |
+| The three-layer split (`web` → `service` → `repository`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
+| `RestaurantService` / `RestaurantSummary` | The pattern to copy for every other screen: a service returning a read model |
 | Pagination on the restaurant list | The pattern to copy for every other list |
 | French interface and Tailwind layout fragment | The look to reuse on every new screen |
 | Docker Compose reference | The deployment path, already tested |

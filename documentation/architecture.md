@@ -30,16 +30,42 @@ net.exitvert.wacdo
 ├── WacdoApplication          entry point, @SpringBootApplication
 ├── model                     JPA entities (mirror of wacdo.puml)
 ├── repository                Spring Data repositories + Specifications
+├── service                   @Service classes: the business logic
 └── web                       @Controller classes, one per screen
 ```
 
-The classic Spring MVC layering is kept deliberately simple: a controller reads the request,
-delegates to a repository, and puts the result in the model. There is no service layer yet —
-it will be introduced when a screen needs to combine several repositories or hold business
-rules (for example the "no active assignment" rule that blocks a deletion).
+The application is split into three layers, and the dependency between them only ever goes one
+way:
 
-**Why no service layer now?** A layer that only forwards calls adds indirection without value.
-The backlog rules about blocking deletions and closing assignments will justify it.
+```
+web (Controller)  →  service (@Service)  →  repository (Spring Data)  →  database
+```
+
+| Package | Annotation | Responsibility |
+|---|---|---|
+| `net.exitvert.wacdo.model` | `@Entity` | The data model, mirroring `wacdo.puml` |
+| `net.exitvert.wacdo.repository` | Spring Data interfaces | Talk to the database |
+| `net.exitvert.wacdo.service` | `@Service` | **The business logic** |
+| `net.exitvert.wacdo.web` | `@Controller` | HTTP: read the request, call the service, choose the view |
+
+**The business rules live in the service layer, and nowhere else.** A controller never queries
+a repository, and a repository never decides what is visible. Concretely:
+
+- A controller reads the request parameters, calls one method of the service, puts the result
+  in the model and returns the name of the view. It contains no rule.
+- A service decides *what* the rules are: which rows are visible, how the criteria combine,
+  how the results are paginated, and what a deletion is allowed to do. It is annotated
+  `@Transactional` and orchestrates the repositories.
+- A repository only executes the query and maps the rows.
+
+This is what makes the rules testable without HTTP and reusable across screens. The rules the
+backlog describes — a restaurant with an active assignment cannot be deleted, an assignment is
+active while `end_date IS NULL`, only the active restaurants are listed — belong in
+`service/`.
+
+The service returns **read models** (`RestaurantSummary`) rather than JPA entities, so the
+templates never depend on the persistence model and only the data actually displayed is
+loaded.
 
 ---
 
@@ -185,6 +211,11 @@ nullable parameters.
 > `function lower(bytea) does not exist`: Hibernate binds the untyped null as `bytea`. A
 > Specification skips the empty filters in Java, so the generated SQL always has the right types.
 
+A Specification describes *how* to build a predicate — that is a persistence concern, so it
+lives in the `repository` package. The *decision* to apply it, and which criteria to combine,
+is a business rule: it lives in the service, which composes the specifications. For example
+`RestaurantService.search` always adds `notDeleted()` and ignores the criteria that are blank.
+
 ### Lazy loading
 `spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
 that keeps a session open during rendering hides N+1 query problems until they reach production.
@@ -310,8 +341,10 @@ application.
 the tests exercise the schema and the data as they will be in production. H2 is embedded, so
 **no external service is required to run the tests**.
 
-`RestaurantRepositoryTests` covers the seed and the three filters. Each new screen should come
-with its own test.
+`RestaurantServiceTests` covers the business rules of the service layer: which restaurants are
+visible, how the criteria combine, and how a soft deletion removes a restaurant from the list.
+`RestaurantRepositoryTests` covers the seed and the filters at the persistence level. Each new
+service should come with its own test, and each new screen with a `@WebMvcTest`.
 
 ---
 
@@ -322,7 +355,6 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No authentication | Every page is public | 1, 2 |
-| No service layer | Business rules will need one | 4, 6, 18, 19 |
 | Only the restaurant list is implemented | The other screens do not exist yet | 5 to 17 |
 | No validation on the forms yet | The mandatory-field rules are not applied | 4, 12, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |
