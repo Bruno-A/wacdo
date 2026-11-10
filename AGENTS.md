@@ -18,6 +18,11 @@ Root package: `net.exitvert.wacdo` · Java 21 · Gradle 9.8.2 · Spring Boot 4.1
 
 Generated documentation goes in `documentation/`, **not** in `documentation/reference/`.
 
+| Generated file | What it holds |
+|---|---|
+| `documentation/architecture.md` | Architecture, dependency rationale, deployment notes. **Update it when the architecture changes** — it is the jury's defence sheet |
+| `documentation/backlog-trace.md` | Status of the 19 user stories. **Update the table and the detail section after every story** |
+
 ### The model must stay in sync with the UML
 
 `wacdo.puml` is the source of truth for the data model. When you add, rename or remove a
@@ -50,6 +55,17 @@ Single test: `./gradlew test --tests "net.exitvert.wacdo.RestaurantRepositoryTes
 
 The dev server runs on **port 8081**, not 8080. `bootRun` with devtools restarts on classpath
 changes; logs show `restartedMain`.
+
+### Docker
+
+```bash
+docker build -t wacdo .            # multi-stage: JDK build -> JRE runtime, non-root user
+docker compose up --build          # app + PostgreSQL 16
+```
+
+Both are verified to work: the container migrates PostgreSQL and serves the application.
+`docker-compose.yml` uses `wacdo`/`wacdo` as credentials — **replace them with real secrets**
+before using it anywhere but locally.
 
 ### Running against PostgreSQL
 
@@ -84,6 +100,24 @@ Check any unfamiliar API against the actual jar rather than trusting memory:
 ```bash
 unzip -l $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-data-jpa-test -name '*.jar') | grep DataJpaTest
 ```
+
+## Where the project stands
+
+Story 3 (restaurant list with filters) is **done**; story 2 (main menu) is **partial**. Every
+other story is todo. `documentation/backlog-trace.md` holds the per-story detail and must be
+kept in sync.
+
+**Agreed next work: stories 8, 9 and 16** — the job position list (8), its creation and
+editing (9), and the cross-network assignment search (16). The groundwork is already there:
+`JobPosition` and `JobPositionRepository` exist, `uk_job_position_title` enforces uniqueness,
+and `RestaurantSpecifications` is the pattern to copy for the filters.
+
+Note that story 16 needs a **service layer** (or a specification joining four tables) — it is
+the first story that combines several entities. Expect to introduce `service/` and a DTO layer
+rather than rendering entities directly.
+
+Authentication (stories 1 and 2) remains the item that **blocks any public deployment**, since
+the application is currently reachable without any authentication.
 
 ## Security is deliberately not wired up yet
 

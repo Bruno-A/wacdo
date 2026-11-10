@@ -1,0 +1,156 @@
+# WacDO
+
+Application de gestion du personnel et des affectations de la enseigne de restauration
+WacDO. Projet de validation Spring Boot.
+
+- **Démonstration** : <https://wacdo.exitvert.net>
+- **Documentation technique** : [`documentation/architecture.md`](documentation/architecture.md)
+- **Suivi du backlog** : [`documentation/backlog-trace.md`](documentation/backlog-trace.md)
+- **Consignes pour les agents** : [`AGENTS.md`](AGENTS.md)
+
+---
+
+## Fonctionnalités
+
+| Module | Description |
+|---|---|
+| Restaurants | Liste paginée, filtrable par nom, code postal et ville |
+| Collaborateurs | Collaborateurs, droits d'administration et mot de passe |
+| Fonctions | Intitulés des postes occupés dans l'enseigne |
+| Affectations | Affectation d'un collaborateur sur un poste et un restaurant, de sa date de début à sa date de fin |
+
+Les données ne sont jamais supprimées physiquement : une ligne porte un `deleted_at` et reste
+visible dans l'historique des affectations.
+
+---
+
+## Stack technique
+
+| Élément | Choix | Raison |
+|---|---|---|
+| Framework | Spring Boot 4.1.2 (Java 21) | Spring MVC, Thymeleaf et Spring Data JPA |
+| Base de données | H2 (dev) / PostgreSQL 16 (prod) | Un seul schéma SQL pour les deux environnements |
+| Persistance | Spring Data JPA + Hibernate 7 | Repositories et requêtes de pagination générées |
+| Schéma | Flyway 12 | Le schéma est versionné en SQL, jamais créé par l'ORM |
+| Interface | Thymeleaf + Tailwind (CDN) | Pages HTML rendues côté serveur, sans JavaScript métier |
+| Sécurité | BCrypt (`spring-security-crypto`) | Hachage des mots de passe, en attente du module d'authentification |
+| Supervision | Spring Boot Actuator | Endpoint `/actuator/health` pour le conteneur et le reverse proxy |
+| Build | Gradle 9.8.2 | Wrapper fourni, build reproductible |
+
+Le détail des choix et leur justification se trouvent dans
+[`documentation/architecture.md`](documentation/architecture.md).
+
+---
+
+## Démarrage en local
+
+Prérequis : un JDK 21. Rien d'autre — ni PostgreSQL, ni serveur web externe.
+
+```bash
+./gradlew bootRun
+```
+
+L'application est disponible sur **http://localhost:8081** (le port 8081 est défini dans
+`application-dev.properties`).
+
+La base H2 est **en mémoire** : les données sont perdues à chaque redémarrage, et le jeu de
+démonstration est rechargé automatiquement.
+
+### Jeu de démonstration
+
+| Collaborateur | Email | Mot de passe | Rôle |
+|---|---|---|---|
+| Ronald McRoy | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
+| Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
+| Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
+| Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
+
+3 restaurants, 3 fonctions et 4 affectations (3 en cours, 1 dans l'historique) sont insérés
+par `src/main/resources/data-dev.sql`.
+
+### Console H2
+
+Disponible sur <http://localhost:8081/h2-console> en développement uniquement.
+
+- URL JDBC : `jdbc:h2:mem:testdb`
+- Utilisateur : `sa` — mot de passe vide
+
+---
+
+## Tests
+
+```bash
+./gradlew test
+```
+
+Les tests sont autonomes : H2 est embarqué, Flyway migre le schéma et le jeu de démonstration
+est chargé. Aucun service externe n'est requis.
+
+---
+
+## Structure du projet
+
+```
+src/main/java/net/exitvert/wacdo/
+├── WacdoApplication.java     point d'entrée
+├── model/                    entités JPA (Employee, Restaurant, JobPosition, Assignment)
+├── repository/               repositories Spring Data + Specifications
+└── web/                      contrôleurs MVC
+
+src/main/resources/
+├── application.properties            configuration commune
+├── application-dev.properties        H2 en mémoire, console H2, données de démonstration
+├── application-prod.properties       PostgreSQL via les variables d'environnement
+├── data-dev.sql                      jeu de démonstration (développement uniquement)
+├── db/migration/                     migrations Flyway
+└── templates/                        vues Thymeleaf (interface en français)
+
+documentation/
+├── architecture.md          architecture et justification des dépendances
+├── backlog-trace.md         état d'avancement des 19 user stories
+└── reference/               spécification d'origine (non modifiable)
+```
+
+---
+
+## Profils de configuration
+
+| | `dev` (défaut) | `prod` |
+|---|---|---|
+| Base de données | H2 en mémoire | PostgreSQL |
+| Connexion | `jdbc:h2:mem:testdb` | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` |
+| Schéma | Flyway (`ddl-auto=validate`) | Flyway (`ddl-auto=validate`) |
+| Données de démonstration | oui | non (`spring.sql.init.mode=never`) |
+| Console H2 | activée | désactivée |
+
+Le profil se change avec `SPRING_PROFILES_ACTIVE=prod`.
+
+---
+
+## Exécution avec PostgreSQL
+
+```bash
+docker compose up --build
+```
+
+Le fichier `docker-compose.yml` lance un PostgreSQL 16 et l'application dans un conteneur.
+C'est le chemin de référence : **la méthode d'hébergement de production n'est pas encore
+arrêtée**, ce fichier sert de base à adapter.
+
+Manuellement :
+
+```bash
+DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacdo \
+  ./gradlew bootRun --args='--spring.profiles.active=prod'
+```
+
+---
+
+## État d'avancement
+
+Le projet est en cours de développement. Sur les 19 user stories du backlog, la liste des
+restaurants (story 3) est terminée et le menu principal (story 2) est partiellement en place.
+Le détail est dans [`documentation/backlog-trace.md`](documentation/backlog-trace.md).
+
+> **Avant toute mise en ligne publique**, l'authentification (stories 1 et 2) doit être
+> implémentée : l'application est actuellement accessible sans aucune authentification.

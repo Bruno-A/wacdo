@@ -1,0 +1,328 @@
+# Architecture — WacDO
+
+Supporting document for the jury. It explains how the application is built, why each
+dependency was chosen, and how it is meant to be deployed.
+
+- Product specification: `documentation/reference/wacdo_presentation.md`
+- Functional scope: `documentation/reference/backlog.html`
+- Data model: `documentation/reference/wacdo.puml`
+- Story-by-story implementation status: `documentation/backlog-trace.md`
+
+---
+
+## 1. Target and constraints
+
+| Constraint | Consequence |
+|---|---|
+| Educational project, defended before a jury | Every choice must be explainable; nothing exotic |
+| Must be fast to use | Small pages, minimal data exchanged, pagination everywhere |
+| MVC with Thymeleaf | Server-rendered HTML, no SPA, no REST layer |
+| H2 in development, PostgreSQL in stage/production | Two profiles, one schema definition |
+| French interface | Every label and message in French |
+| English source code | Identifiers, comments and commit messages in English |
+
+---
+
+## 2. Layers
+
+```
+net.exitvert.wacdo
+├── WacdoApplication          entry point, @SpringBootApplication
+├── model                     JPA entities (mirror of wacdo.puml)
+├── repository                Spring Data repositories + Specifications
+└── web                       @Controller classes, one per screen
+```
+
+The classic Spring MVC layering is kept deliberately simple: a controller reads the request,
+delegates to a repository, and puts the result in the model. There is no service layer yet —
+it will be introduced when a screen needs to combine several repositories or hold business
+rules (for example the "no active assignment" rule that blocks a deletion).
+
+**Why no service layer now?** A layer that only forwards calls adds indirection without value.
+The backlog rules about blocking deletions and closing assignments will justify it.
+
+---
+
+## 3. Dependency choices and their rationale
+
+This is the "pourquoi ces dépendances" part of the soutenance.
+
+### `spring-boot-starter-webmvc`
+The application is a server-rendered MVC application. Spring MVC gives the dispatcher, the
+`@Controller`/`@Model`/`@View` cycle, and Thymeleaf integration.
+
+> In Spring Boot 4 the starter was renamed: `spring-boot-starter-webmvc`, not
+> `spring-boot-starter-web`. The old name still resolves but the new one is the intended one.
+
+### `spring-boot-starter-thymeleaf`
+Thymeleaf is chosen over JSP because:
+
+- it is the supported option in Spring Boot (JSP support is deprecated and absent in Boot 4);
+- templates are HTML files that stay valid and readable outside the framework;
+- it is a first-class citizen, with layout fragments that avoid duplicating the page shell.
+
+> A dependency that was missing at the start of the project: without it, no template can be
+> resolved at all.
+
+### `spring-boot-starter-data-jpa`
+Hibernate 7 under the JPA specification, with Spring Data repositories generating the CRUD
+queries. The backlog needs filtering and pagination on four lists; writing that by hand in JPQL
+would be far more code for the same result.
+
+### `spring-boot-starter-validation`
+Bean Validation (Jakarta Validation). The backlog demands that a form cannot be submitted
+without its mandatory fields (`@NotBlank`, `@NotNull`, `@Email`), with the messages displayed in
+French.
+
+### `spring-boot-starter-flyway`
+The schema is versioned in SQL files that Flyway applies at startup. Two reasons:
+
+1. **The same schema in both environments.** The `V1__baseline.sql` migration applies unchanged
+   to H2 in development and to PostgreSQL in production.
+2. **The database is never mutated by the application.** Hibernate runs with
+   `spring.jpa.hibernate.ddl-auto=validate`, so an entity that drifts from the migrations fails
+   the boot with an explicit message instead of silently altering the production schema.
+
+> Added as part of the initial setup, replacing the original `ddl-auto=update`. With `update`,
+> Hibernate creates the tables and no SQL migration ever existed — the schema only lived in
+> Java annotations, and a PostgreSQL production database would have been built by the ORM.
+
+### `org.flywaydb:flyway-database-postgresql`
+Since Flyway 10, each supported database lives in its own module. `flyway-core` covers H2 and a
+few others; PostgreSQL needs this extra artifact. Without it, Flyway starts and then fails with
+`No Flyway database plugin found for PostgreSQL`.
+
+### `spring-security-crypto`
+Only for `BCryptPasswordEncoder`. It hashes the collaborator passwords and **pulls in no filter
+chain**: the application currently has no authentication at all, which is the intended state
+while authentication (backlog stories 1 and 2) is not yet implemented.
+
+> Deliberately *not* `spring-boot-starter-security` at this stage. Adding it without a
+> configuration would immediately return 401 on every page and make the application unusable.
+
+### `spring-boot-h2console`
+The H2 web console, to inspect the development database from the browser. It is enabled in the
+`dev` profile only, and explicitly disabled in `prod`.
+
+> Renamed in Spring Boot 4: `spring-boot-h2console`, not `spring-boot-h2-console`.
+
+### `spring-boot-starter-actuator`
+Exposes `/actuator/health`, used by Docker and by any load balancer or reverse proxy to decide
+whether the container is alive. It is the standard way to expose a health check without
+publishing a custom endpoint.
+
+### `org.postgresql:postgresql` (runtimeOnly)
+The PostgreSQL JDBC driver, needed in stage and production only.
+
+### `com.h2database:h2` (runtimeOnly)
+The H2 embedded database, used in development and in the tests. Nothing is installed on the
+machine: the database lives in memory.
+
+### `org.projectlombok:lombok` (compileOnly)
+Removes the boilerplate of getters, setters and constructors. Kept at `compileOnly` so it never
+ships in the jar.
+
+### `spring-boot-devtools` (developmentOnly)
+Automatic restart on classpath changes while developing. It is excluded from the production
+image.
+
+### Test dependencies
+`spring-boot-starter-data-jpa-test` and `spring-boot-starter-webmvc-test` are used instead of
+the umbrella `spring-boot-starter-test`, following the Spring Boot 4 modularisation. They provide
+`@DataJpaTest`, `@WebMvcTest` and the AssertJ/Mockito libraries.
+
+---
+
+## 4. Persistence
+
+### The model
+`documentation/reference/wacdo.puml` is the source of truth. The JPA classes mirror it exactly:
+
+| UML | Java | Table |
+|---|---|---|
+| `BaseEntity` (`@MappedSuperclass`) | `BaseEntity` | — |
+| `SoftDeletableEntity` | `SoftDeletableEntity` | — |
+| `Employee` | `Employee` | `employee` |
+| `Restaurant` | `Restaurant` | `restaurant` |
+| `JobPosition` | `JobPosition` | `job_position` |
+| `Assignment` | `Assignment` | `assignment` |
+
+`BaseEntity` carries `id`, `created_at` and `updated_at`. The timestamps are filled by Hibernate
+(`@CreationTimestamp`, `@UpdateTimestamp`), so no code has to remember to set them.
+
+`SoftDeletableEntity` adds `deleted_at`. **Nothing is ever physically deleted**: a row stays in
+the database, which is what makes the assignment history possible. A row is *active* while
+`deleted_at IS NULL` — the exact wording of the backlog's acceptance criteria.
+
+### Column naming
+Spring Boot's default `CamelCaseToUnderscoresNamingStrategy` turns `lastName` into `last_name`,
+`isAdmin` into `is_admin`, `deletedAt` into `deleted_at` and `endDate` into `end_date`. These
+are precisely the column names the backlog writes in its SQL snippets (`deleted_at IS NULL`,
+`is_admin = true`). No `@Column` annotation is needed, and adding one "to be explicit" would
+only create a second source of truth.
+
+### Soft delete
+The rules from the backlog:
+
+- a restaurant with at least one active assignment (`end_date IS NULL`) **cannot** be deleted;
+- the same applies to a collaborator;
+- otherwise `deleted_at` is set, and the row disappears from the active lists while remaining
+  visible in the assignment history.
+
+These rules are enforced in the service layer, not in the database, so that the refusal can
+carry an explicit French error message.
+
+### Assignments
+An `Assignment` links a collaborator, a restaurant and a job position, from `start_date` to
+`end_date`. **An assignment is active while `end_date IS NULL`** — the backlog's own wording.
+Adding an end date closes it and moves it to the history.
+
+### Portable filters
+Filters are built with **Specifications** (`RestaurantSpecifications`), not with JPQL containing
+nullable parameters.
+
+> A `(:name is null or r.name like :name)` query works on H2 but **fails on PostgreSQL** with
+> `function lower(bytea) does not exist`: Hibernate binds the untyped null as `bytea`. A
+> Specification skips the empty filters in Java, so the generated SQL always has the right types.
+
+### Lazy loading
+`spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
+that keeps a session open during rendering hides N+1 query problems until they reach production.
+Templates must receive data that is already fetched (join fetch, or a projection).
+
+---
+
+## 5. Configuration profiles
+
+| | `dev` (default) | `prod` |
+|---|---|---|
+| Database | H2 in memory | PostgreSQL |
+| Connection | `jdbc:h2:mem:testdb` | `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` |
+| Schema | Flyway | Flyway |
+| `ddl-auto` | `validate` | `validate` |
+| Demo data | loaded (`data-dev.sql`) | never (`spring.sql.init.mode=never`) |
+| H2 console | enabled | disabled |
+| Port | 8081 | 8080 |
+
+`application.properties` sets `spring.profiles.active=dev`, overridden by `SPRING_PROFILES_ACTIVE`
+in stage and production. **Credentials are read from the environment and are never committed.**
+
+Because the development database is in memory, the data is lost on every restart. That is what
+makes the demo dataset reappear automatically.
+
+The demo data lives in `data-dev.sql` and is referenced **only** by `application-dev.properties`.
+The production profile additionally sets `spring.sql.init.mode=never`. Two independent
+safeguards: the file is not on the production classpath path, and the initialisation is
+disabled.
+
+---
+
+## 6. Interface
+
+The mockup `documentation/reference/wacdo_interface_example.html` is the visual reference:
+a "cartoon" style with a red banner, yellow accents, rounded cards with a hard 3px border and a
+4px offset shadow, and the Fredoka / Plus Jakarta Sans font pair.
+
+The palette is defined once in `templates/fragments/layout.html` as a Tailwind configuration
+(`wacdo.red`, `wacdo.yellow`, `wacdo.dark`, …), and every page reuses that fragment for the
+banner and the footer. Adding a page means reusing the fragment, not copying the CSS.
+
+**All interface text is French**, reusing the wording of the mockup and the backlog.
+
+### Performance
+The application must be quick to use, so:
+
+- every list is paginated (`PageRequest`, 10 rows per page);
+- filters run in the database, never in memory;
+- a page only requests the columns it displays;
+- `open-in-view` is off, so no accidental N+1 query hides in a template.
+
+---
+
+## 7. Security — current state and the plan
+
+**There is currently no authentication.** `spring-boot-starter-security` is not a dependency,
+so no filter chain exists and every page is publicly reachable. This is intentional for the
+current stage of the project: the application is usable straight away, and authentication is
+implemented in a later step (backlog stories 1 and 2).
+
+> This must be fixed before the application is exposed on the internet.
+
+The implementation plan, consistent with the backlog:
+
+- a `UserDetailsService` reading `email` and the BCrypt `password` of the `employee` table;
+  `deleted_at IS NULL` and `password IS NOT NULL` decide who may connect;
+- an authorisation rule separating `ROLE_ADMIN` (the four sections of the main menu) from the
+  regular collaborator (their own assignments only, read-only);
+- a redirection after login: admins to the administration space, collaborators to
+  "Mes affectations";
+- a clear error message on invalid credentials;
+- the H2 console permitted explicitly in development, and still disabled in production.
+
+---
+
+## 8. Deployment
+
+**The production hosting method has not been decided yet.** The repository therefore ships a
+reference Docker setup to be adapted, and both paths are already tested.
+
+### Reference path: Docker Compose
+
+```bash
+docker compose up --build
+```
+
+- `Dockerfile`: multi-stage build. The first stage compiles with a JDK and produces the
+  executable jar; the second stage keeps only a JRE and runs the application as a non-root
+  user. It listens on `SERVER_PORT` (8080 by default) and exposes a `HEALTHCHECK` on
+  `/actuator/health`.
+- `docker-compose.yml`: a `db` service (PostgreSQL 16, with a health check and a named
+  volume) and an `app` service that waits for the database to be healthy before starting.
+- `.dockerignore` keeps the build context small.
+
+The Compose file is a **reference**: it uses `wacdo`/`wacdo` as credentials, which is fine
+locally but must be replaced by real secrets on the target server.
+
+### Alternative: the jar on the server
+
+```bash
+./gradlew bootJar
+java -jar build/libs/wacdo-0.0.1-SNAPSHOT.jar
+```
+
+with the environment variables `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USERNAME` and
+`DB_PASSWORD` set. A reverse proxy (nginx) would then terminate TLS in front of the
+application.
+
+### Before the deployment
+
+- [ ] Implement the authentication (stories 1 and 2) — the application is currently open.
+- [ ] Replace the credentials in `docker-compose.yml` by real secrets.
+- [ ] Put the domain `wacdo.exitvert.net` in front of the application, with TLS.
+- [ ] Back up the PostgreSQL volume.
+- [ ] Check that the demo data is absent: the production profile starts with an empty database.
+
+---
+
+## 9. Tests
+
+`@SpringBootTest` loads the real context: Flyway migrates and the demo dataset is seeded, so
+the tests exercise the schema and the data as they will be in production. H2 is embedded, so
+**no external service is required to run the tests**.
+
+`RestaurantRepositoryTests` covers the seed and the three filters. Each new screen should come
+with its own test.
+
+---
+
+## 10. Known limitations
+
+These are deliberate, and each one is a backlog item:
+
+| Limitation | Consequence | Story |
+|---|---|---|
+| No authentication | Every page is public | 1, 2 |
+| No service layer | Business rules will need one | 4, 6, 18, 19 |
+| Only the restaurant list is implemented | The other screens do not exist yet | 5 to 17 |
+| No validation on the forms yet | The mandatory-field rules are not applied | 4, 12, 14 |
+| The UI uses Tailwind from a CDN | Requires internet access at runtime | — |
