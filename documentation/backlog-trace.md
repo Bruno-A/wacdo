@@ -1,0 +1,167 @@
+# Backlog trace — WacDO
+
+Implementation status of the 19 user stories of `documentation/reference/backlog.html`.
+
+Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** · **Blocked**
+(needs another story first).
+
+| # | Priority | Story | Status | Where |
+|---|---|---|---|---|
+| 1 | Must Have | Se connecter avec email et mot de passe | Todo | — |
+| 2 | Must Have | Menu principal de navigation | Partial | `templates/fragments/layout.html` |
+| 3 | Must Have | Liste des restaurants filtrable | **Done** | `web/RestaurantController.java` |
+| 4 | Must Have | Créer un restaurant | Todo | — |
+| 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
+| 6 | Should Have | Modifier un restaurant | Todo | — |
+| 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
+| 8 | Must Have | Liste des fonctions | Todo | — |
+| 9 | Must Have | Créer et éditer une fonction | Todo | — |
+| 10 | Must Have | Liste des collaborateurs filtrable | Todo | — |
+| 11 | Should Have | Collaborateurs non affectés | Todo | — |
+| 12 | Must Have | Créer un collaborateur | Todo | — |
+| 13 | Must Have | Détail d'un collaborateur et historique | Todo | — |
+| 14 | Must Have | Modifier un collaborateur et l'affecter | Todo | — |
+| 15 | Must Have | Modifier une affectation en cours | Todo | — |
+| 16 | Should Have | Recherche des affectations | Todo | — |
+| 17 | Should Have | Mes affectations | Todo | — |
+| 18 | Should Have | Supprimer logiquement un restaurant | Todo | — |
+| 19 | Should Have | Supprimer logiquement un collaborateur | Todo | — |
+
+---
+
+## Detail per story
+
+### 1. Se connecter avec email et mot de passe — Todo
+
+Not implemented. `spring-boot-starter-security` is deliberately absent, so the application has
+no filter chain and every page is public.
+
+The groundwork is in place: `employee.email` is unique, `employee.password` stores a BCrypt
+hash, and `deleted_at IS NULL` identifies the active accounts. The demo dataset already
+contains an administrator and a collaborator with a known password.
+
+To implement: add `spring-boot-starter-security` and `spring-boot-starter-security-test`, then
+a `UserDetailsService` on `email`, and a `SecurityFilterChain` redirecting admins to the
+administration space and collaborators to "Mes affectations".
+
+**This story blocks the public deployment.** See the deployment section of
+`documentation/architecture.md`.
+
+### 2. Menu principal de navigation — Partial
+
+The four sections are present in the banner (`templates/fragments/layout.html`): Restaurants,
+Collaborateurs, Fonctions, Affectations.
+
+Not done: the sections are not yet hidden from non-administrators, there is no logout button,
+and only the Restaurants link points to a real page.
+
+### 3. Liste des restaurants filtrable — Done
+
+`web/RestaurantController.java` and `templates/restaurants/list.html`.
+
+Acceptance criteria:
+
+- *Affichage par défaut des restaurants actifs (`deleted_at IS NULL`)* — done, the
+  `notDeleted()` specification is always applied.
+- *Formulaire fonctionnel permettant de filtrer par nom, code postal et/ou ville* — done, the
+  three filters combine, are case-insensitive for the text ones, and are applied in the
+  database.
+- Beyond the criteria: the list is paginated (10 rows per page) and the count comes from the
+  same query rather than from a second count over the whole table.
+
+### 4. Créer un restaurant — Todo
+
+Needs a form, a `POST` handler and a service to apply the mandatory-field rules. The schema
+already has the four mandatory columns as `NOT NULL`.
+
+### 5. Détail d'un restaurant et équipe en poste — Todo
+
+Needs the assignment query for the restaurant: only the collaborators with an active
+assignment (`end_date IS NULL`), filtered by job position, collaborator name and start date.
+
+### 6. Modifier un restaurant — Todo
+
+`updated_at` is already maintained automatically by `@UpdateTimestamp`, so no extra work is
+needed for that part of the acceptance criteria.
+
+### 7. Affecter un collaborateur depuis un restaurant — Todo
+
+Needs the list of active collaborators and of job positions, and the creation of an
+`Assignment` with the current restaurant pre-selected.
+
+### 8. Liste des fonctions — Todo
+
+`JobPosition` and `JobPositionRepository` already exist; only the controller, the template and
+the `title` uniqueness check are missing.
+
+### 9. Créer et éditer une fonction — Todo
+
+The `uk_job_position_title` unique constraint already exists in `V1__baseline.sql`, so a
+duplicate title is rejected by the database as well as by the form validation.
+
+### 10. Liste des collaborateurs filtrable — Todo
+
+Needs filters on `last_name`, `first_name` and `email`, and the `deleted_at IS NULL` default.
+
+### 11. Collaborateurs non affectés — Todo
+
+Needs the sub-query returning the active collaborators with no active assignment
+(`end_date IS NULL`). The "non affecté" status is visible in the mockup as a distinct badge.
+
+### 12. Créer un collaborateur — Todo
+
+Needs the form, the mandatory-field validation (`nom`, `prénom`, `email` unique, `date
+d'embauche`), the BCrypt hashing of the optional password, and the `is_admin` checkbox.
+
+### 13. Détail d'un collaborateur et historique — Todo
+
+Needs the separation between the active assignments and the history, with the filters on job
+position and start date.
+
+### 14. Modifier un collaborateur et l'affecter — Todo
+
+Needs the form including the password and admin role, plus the creation of a new assignment.
+
+### 15. Modifier une affectation en cours — Todo
+
+Setting `end_date` closes the assignment and moves it to the history — the rule is already
+expressed by `Assignment.isActive()`.
+
+### 16. Recherche des affectations — Todo
+
+Needs a dedicated page with the combinable filters: job position, start and end date period,
+city and restaurant.
+
+### 17. Mes affectations — Todo
+
+Blocked by story 1: it depends on knowing who is logged in.
+
+### 18. Supprimer logiquement un restaurant — Todo
+
+Needs the rule "no active assignment attached". The soft-delete mechanism itself already
+exists: set `deleted_at`, and the restaurant disappears from the active lists while staying
+visible in the assignment history.
+
+### 19. Supprimer logiquement un collaborateur — Todo
+
+Same mechanism, with the same blocking rule. The `deleted_at IS NULL` check on login is
+already part of the plan for story 1.
+
+---
+
+## Foundations already in place
+
+Beyond the screens, these support almost every story and are already done:
+
+| Foundation | Benefit for the remaining stories |
+|---|---|
+| `V1__baseline.sql` | The four tables with their constraints and indexes already exist |
+| `deleted_at` on `employee` and `restaurant` | Soft deletion, and the "active" filter the stories 3, 10, 11, 18 and 19 rely on |
+| `end_date IS NULL` = active assignment | The definition used by stories 5, 7, 11, 15, 18 and 19 |
+| `updated_at` / `created_at` maintained by Hibernate | The acceptance criteria of stories 4, 6, 9, 12, 14, 18 and 19 |
+| `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
+| `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
+| `RestaurantSpecifications` | The pattern to copy for the filters of stories 10 and 16 |
+| Pagination on the restaurant list | The pattern to copy for every other list |
+| French interface and Tailwind layout fragment | The look to reuse on every new screen |
+| Docker Compose reference | The deployment path, already tested |
