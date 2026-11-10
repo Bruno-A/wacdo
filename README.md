@@ -95,7 +95,8 @@ src/main/java/net/exitvert/wacdo/
 ├── WacdoApplication.java     point d'entrée
 ├── model/                    entités JPA (Employee, Restaurant, JobPosition, Assignment)
 ├── repository/               repositories Spring Data + Specifications
-└── web/                      contrôleurs MVC
+├── service/                  couche métier (@Service)
+└── web/                      contrôleurs MVC (@Controller)
 
 src/main/resources/
 ├── application.properties            configuration commune
@@ -110,6 +111,19 @@ documentation/
 ├── backlog-trace.md         état d'avancement des 19 user stories
 └── reference/               spécification d'origine (non modifiable)
 ```
+
+L'application suit un découpage en trois couches, où les dépendances ne vont que dans un seul
+sens :
+
+```
+web (@Controller)  →  service (@Service)  →  repository (Spring Data)  →  base de données
+```
+
+**La logique métier est dans la couche `service`.** Un contrôleur ne fait que lire la requête,
+appeler un service et choisir la vue ; une règle métier (par exemple « un restaurant qui a une
+affectation en cours ne peut pas être supprimé ») ne s'écrit jamais dans un contrôleur. Les
+services renvoient des modèles de lecture (`RestaurantSummary`) et non les entités JPA, afin que
+les gabarits Thymeleaf ne dépendent pas du modèle de persistance.
 
 ---
 

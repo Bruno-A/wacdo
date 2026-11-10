@@ -101,6 +101,36 @@ Check any unfamiliar API against the actual jar rather than trusting memory:
 unzip -l $(find ~/.gradle/caches/modules-2/files-2.1/org.springframework.boot/spring-boot-data-jpa-test -name '*.jar') | grep DataJpaTest
 ```
 
+## Layering — the three layers are not optional
+
+```
+web (@Controller)  →  service (@Service)  →  repository (Spring Data)  →  database
+```
+
+| Package | Holds | Never holds |
+|---|---|---|
+| `net.exitvert.wacdo.model` | `@Entity` classes | behaviour, HTTP |
+| `net.exitvert.wacdo.repository` | Spring Data interfaces, `Specification` classes | business rules |
+| `net.exitvert.wacdo.service` | `@Service` classes — **the business logic** | HTTP concerns |
+| `net.exitvert.wacdo.web` | `@Controller` classes | business rules, repositories |
+
+**The business rules live in the service layer and nowhere else.** A controller must never
+touch a repository — it reads the request, calls one service method, fills the model, returns
+the view name. If you find yourself writing `if (…deletedAt == null)` in a controller, that
+check belongs in a service.
+
+Services return **read models** (records such as `RestaurantSummary`), not JPA entities, so the
+templates never depend on the persistence model. With `spring.jpa.open-in-view=false`, an
+entity with a lazy association cannot be rendered as-is.
+
+Typical new-screen recipe:
+
+1. `model/` — nothing to do, the entity usually exists.
+2. `repository/` — a Spring Data interface, plus a `Specification` if the screen filters.
+3. `service/` — a `@Service` holding the rules, returning a read model.
+4. `web/` — a `@Controller` calling the service.
+5. `templates/` — the view, in French.
+
 ## Where the project stands
 
 Story 3 (restaurant list with filters) is **done**; story 2 (main menu) is **partial**. Every
@@ -112,9 +142,9 @@ editing (9), and the cross-network assignment search (16). The groundwork is alr
 `JobPosition` and `JobPositionRepository` exist, `uk_job_position_title` enforces uniqueness,
 and `RestaurantSpecifications` is the pattern to copy for the filters.
 
-Note that story 16 needs a **service layer** (or a specification joining four tables) — it is
-the first story that combines several entities. Expect to introduce `service/` and a DTO layer
-rather than rendering entities directly.
+Note that story 16 is the first screen that combines several entities, so it needs a join —
+either a specification joining the four tables or a flat read model. It is a good moment to
+apply the layering above and to introduce a DTO per screen.
 
 Authentication (stories 1 and 2) remains the item that **blocks any public deployment**, since
 the application is currently reachable without any authentication.

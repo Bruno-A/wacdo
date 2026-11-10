@@ -1,0 +1,55 @@
+package net.exitvert.wacdo.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import net.exitvert.wacdo.model.Restaurant;
+import net.exitvert.wacdo.repository.RestaurantRepository;
+import net.exitvert.wacdo.repository.RestaurantSpecifications;
+
+/**
+ * Business logic of the restaurants.
+ *
+ * <p>This layer owns the rules of the domain: which restaurants are visible, how the search
+ * criteria combine, and how the results are paginated. The controllers only translate an HTTP
+ * request into a call to this service, and the repositories only talk to the database.
+ */
+@Service
+@Transactional(readOnly = true)
+public class RestaurantService {
+
+	/** Number of restaurants displayed on a single page of the list. */
+	private static final int PAGE_SIZE = 10;
+
+	private final RestaurantRepository restaurantRepository;
+
+	public RestaurantService(RestaurantRepository restaurantRepository) {
+		this.restaurantRepository = restaurantRepository;
+	}
+
+	/**
+	 * Returns the active restaurants matching the given criteria.
+	 *
+	 * <p>Only the restaurants that are not soft deleted are returned, and the criteria combine:
+	 * an empty criterion is ignored. The results are sorted by name and paginated.
+	 *
+	 * @param name        searched in the restaurant name, ignored when blank
+	 * @param postalCode  searched in the postal code, ignored when blank
+	 * @param city        searched in the city, ignored when blank
+	 * @param pageNumber  zero-based index of the requested page
+	 */
+	public Page<RestaurantSummary> search(String name, String postalCode, String city, int pageNumber) {
+		Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+				.and(RestaurantSpecifications.nameContains(name))
+				.and(RestaurantSpecifications.postalCodeContains(postalCode))
+				.and(RestaurantSpecifications.cityContains(city));
+
+		PageRequest pageRequest = PageRequest.of(pageNumber, PAGE_SIZE, Sort.by("name").ascending());
+
+		return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
+	}
+}
