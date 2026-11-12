@@ -242,8 +242,8 @@ Hibernate binds an untyped null as `bytea` on PostgreSQL and the query dies with
 ### The `isAdmin` trap
 
 Lombok's `@Getter`/`@Setter` on `private boolean isAdmin` generates `isAdmin()` and
-**`setAdmin(boolean)`** — *not* `setIsAdmin`. The entity declares those two accessors
-explicitly and must keep exactly these names: `isAdmin()` and `setAdmin(boolean)`. SpEL resolves
+**`setAdmin(boolean)`** — *not* `setIsAdmin`. The entity exposes exactly these names, and they
+must not change: `isAdmin()` and `setAdmin(boolean)`. SpEL resolves
 both `isAdmin` and `admin`, so `th:text="${employee.isAdmin}"` is fine.
 
 One caveat for the forms of stories 12 and 14: Spring's **form binder** knows the property as
