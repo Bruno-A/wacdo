@@ -7,38 +7,38 @@ import net.exitvert.wacdo.models.Restaurant;
 
 public final class RestaurantSpecifications {
 
-	private RestaurantSpecifications() {
-	}
+    private RestaurantSpecifications() {
+    }
 
-	/** Restrict the query to the restaurants that are not soft deleted. */
-	public static Specification<Restaurant> notDeleted() {
-		return (root, query, builder) -> builder.isNull(root.get("deletedAt"));
-	}
+    /** Restrict the query to the restaurants that are not soft deleted. */
+    public static Specification<Restaurant> notDeleted() {
+        return (root, query, builder) -> builder.isNull(root.get("deletedAt"));
+    }
 
-	public static Specification<Restaurant> nameContains(String name) {
-		return (root, query, builder) -> {
-			if (!StringUtils.hasText(name)) {
-				return builder.conjunction();
-			}
-			return builder.like(builder.lower(root.get("name")), "%" + name.toLowerCase() + "%");
-		};
-	}
+    public static Specification<Restaurant> nameContains(String name) {
+        return (root, query, builder) -> {
+            if (!StringUtils.hasText(name)) {
+                return builder.conjunction();
+            }
+            return builder.like(builder.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+        };
+    }
 
-	public static Specification<Restaurant> postalCodeContains(String postalCode) {
-		return (root, query, builder) -> {
-			if (!StringUtils.hasText(postalCode)) {
-				return builder.conjunction();
-			}
-			return builder.like(builder.lower(root.get("postalCode")), "%" + postalCode.toLowerCase() + "%");
-		};
-	}
+    public static Specification<Restaurant> postalCodeContains(String postalCode) {
+        return (root, query, builder) -> {
+            if (!StringUtils.hasText(postalCode)) {
+                return builder.conjunction();
+            }
+            return builder.like(builder.lower(root.get("postalCode")), "%" + postalCode.toLowerCase() + "%");
+        };
+    }
 
-	public static Specification<Restaurant> cityContains(String city) {
-		return (root, query, builder) -> {
-			if (!StringUtils.hasText(city)) {
-				return builder.conjunction();
-			}
-			return builder.like(builder.lower(root.get("city")), "%" + city.toLowerCase() + "%");
-		};
-	}
+    public static Specification<Restaurant> cityContains(String city) {
+        return (root, query, builder) -> {
+            if (!StringUtils.hasText(city)) {
+                return builder.conjunction();
+            }
+            return builder.like(builder.lower(root.get("city")), "%" + city.toLowerCase() + "%");
+        };
+    }
 }
