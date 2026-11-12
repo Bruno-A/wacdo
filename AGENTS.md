@@ -11,7 +11,6 @@ Root package: `net.exitvert.wacdo` · Java 21 · Gradle 9.8.2 · Spring Boot 4.1
 
 | File | What it defines |
 |---|---|
-| `wacdo_presentation.md` | The brief: entities, features, security expectations, evaluation criteria |
 | `backlog.html` | 19 user stories with acceptance criteria. Acceptance criteria are the contract — implement them literally |
 | `wacdo.puml` | **Authoritative class diagram.** Mirrors the JPA model in `net.exitvert.wacdo.models` |
 | `wacdo_interface_example.html` | UI mockup: layout, colours, and French wording to reuse |
