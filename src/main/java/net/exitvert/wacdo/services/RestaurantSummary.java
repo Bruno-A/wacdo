@@ -11,8 +11,8 @@ import net.exitvert.wacdo.models.Restaurant;
  */
 public record RestaurantSummary(Long id, String name, String address, String postalCode, String city) {
 
-	public static RestaurantSummary from(Restaurant restaurant) {
-		return new RestaurantSummary(restaurant.getId(), restaurant.getName(), restaurant.getAddress(),
-				restaurant.getPostalCode(), restaurant.getCity());
-	}
+    public static RestaurantSummary from(Restaurant restaurant) {
+        return new RestaurantSummary(restaurant.getId(), restaurant.getName(), restaurant.getAddress(),
+                restaurant.getPostalCode(), restaurant.getCity());
+    }
 }

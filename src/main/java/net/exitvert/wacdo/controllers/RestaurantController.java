@@ -23,33 +23,33 @@ import net.exitvert.wacdo.views.FilterPanel;
 @Controller
 public class RestaurantController {
 
-	private final RestaurantService restaurantService;
+    private final RestaurantService restaurantService;
 
-	public RestaurantController(RestaurantService restaurantService) {
-		this.restaurantService = restaurantService;
-	}
+    public RestaurantController(RestaurantService restaurantService) {
+        this.restaurantService = restaurantService;
+    }
 
-	@GetMapping("/restaurants")
-	public String list(@RequestParam(required = false) String name,
-			@RequestParam(required = false) String postalCode, @RequestParam(required = false) String city,
-			@RequestParam(defaultValue = "0") int page, Model model) {
+    @GetMapping("/restaurants")
+    public String list(@RequestParam(required = false) String name,
+            @RequestParam(required = false) String postalCode, @RequestParam(required = false) String city,
+            @RequestParam(defaultValue = "0") int page, Model model) {
 
-		Page<RestaurantSummary> results = restaurantService.search(name, postalCode, city, page);
+        Page<RestaurantSummary> results = restaurantService.search(name, postalCode, city, page);
 
-		model.addAttribute("restaurants", results.getContent());
-		model.addAttribute("page", results.getNumber());
-		model.addAttribute("totalPages", results.getTotalPages());
-		model.addAttribute("totalElements", results.getTotalElements());
-		model.addAttribute("panel", filterPanel(name, postalCode, city));
-		return "restaurants/list";
-	}
+        model.addAttribute("restaurants", results.getContent());
+        model.addAttribute("page", results.getNumber());
+        model.addAttribute("totalPages", results.getTotalPages());
+        model.addAttribute("totalElements", results.getTotalElements());
+        model.addAttribute("panel", filterPanel(name, postalCode, city));
+        return "restaurants/list";
+    }
 
-	/** Builds the filter panel from the criteria currently applied to the listing. */
-	private FilterPanel filterPanel(String name, String postalCode, String city) {
-		Map<String, String> criteria = new LinkedHashMap<>();
-		criteria.put("name", name);
-		criteria.put("postalCode", postalCode);
-		criteria.put("city", city);
-		return new FilterPanel("/restaurants", criteria);
-	}
+    /** Builds the filter panel from the criteria currently applied to the listing. */
+    private FilterPanel filterPanel(String name, String postalCode, String city) {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("name", name);
+        criteria.put("postalCode", postalCode);
+        criteria.put("city", city);
+        return new FilterPanel("/restaurants", criteria);
+    }
 }

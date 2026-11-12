@@ -19,79 +19,79 @@ import net.exitvert.wacdo.repositories.RestaurantRepository;
 @Transactional
 class RestaurantServiceTests {
 
-	@Autowired
-	RestaurantService restaurantService;
+    @Autowired
+    RestaurantService restaurantService;
 
-	@Autowired
-	RestaurantRepository restaurantRepository;
+    @Autowired
+    RestaurantRepository restaurantRepository;
 
-	@Test
-	void returnsTheActiveRestaurants() {
-		Page<RestaurantSummary> results = restaurantService.search(null, null, null, 0);
+    @Test
+    void returnsTheActiveRestaurants() {
+        Page<RestaurantSummary> results = restaurantService.search(null, null, null, 0);
 
-		assertThat(results.getTotalElements()).isEqualTo(24);
-		assertThat(namesOf(results)).isSorted()
-				.contains("WacDO Aix-en-Provence - Cours Mirabeau", "WacDO Bordeaux - Lac", "WacDO Lille - Vieux-Lille");
-	}
+        assertThat(results.getTotalElements()).isEqualTo(24);
+        assertThat(namesOf(results)).isSorted()
+                .contains("WacDO Aix-en-Provence - Cours Mirabeau", "WacDO Bordeaux - Lac", "WacDO Lille - Vieux-Lille");
+    }
 
-	@Test
-	void splitsTheRestaurantsAcrossPages() {
-		Page<RestaurantSummary> first = restaurantService.search(null, null, null, 0);
-		Page<RestaurantSummary> second = restaurantService.search(null, null, null, 1);
-		Page<RestaurantSummary> last = restaurantService.search(null, null, null, 2);
+    @Test
+    void splitsTheRestaurantsAcrossPages() {
+        Page<RestaurantSummary> first = restaurantService.search(null, null, null, 0);
+        Page<RestaurantSummary> second = restaurantService.search(null, null, null, 1);
+        Page<RestaurantSummary> last = restaurantService.search(null, null, null, 2);
 
-		assertThat(first.getTotalPages()).isEqualTo(3);
-		assertThat(first.getContent()).hasSize(10);
-		assertThat(second.getContent()).hasSize(10);
-		assertThat(last.getContent()).hasSize(4);
-	}
+        assertThat(first.getTotalPages()).isEqualTo(3);
+        assertThat(first.getContent()).hasSize(10);
+        assertThat(second.getContent()).hasSize(10);
+        assertThat(last.getContent()).hasSize(4);
+    }
 
-	@Test
-	void neverRepeatsARestaurantAcrossPages() {
-		List<String> names = new ArrayList<>();
-		for (int page = 0; page < 3; page++) {
-			names.addAll(namesOf(restaurantService.search(null, null, null, page)));
-		}
+    @Test
+    void neverRepeatsARestaurantAcrossPages() {
+        List<String> names = new ArrayList<>();
+        for (int page = 0; page < 3; page++) {
+            names.addAll(namesOf(restaurantService.search(null, null, null, page)));
+        }
 
-		assertThat(names).hasSize(24).doesNotHaveDuplicates()
-				.contains("WacDO Paris - Bastille");
-	}
+        assertThat(names).hasSize(24).doesNotHaveDuplicates()
+                .contains("WacDO Paris - Bastille");
+    }
 
-	@Test
-	void ignoresBlankFilterCriteria() {
-		Page<RestaurantSummary> results = restaurantService.search("", "  ", null, 0);
+    @Test
+    void ignoresBlankFilterCriteria() {
+        Page<RestaurantSummary> results = restaurantService.search("", "  ", null, 0);
 
-		assertThat(results.getTotalElements()).isEqualTo(24);
-	}
+        assertThat(results.getTotalElements()).isEqualTo(24);
+    }
 
-	@Test
-	void combinesTheFilterCriteria() {
-		Page<RestaurantSummary> results = restaurantService.search("wacdo", "75011", "Paris", 0);
+    @Test
+    void combinesTheFilterCriteria() {
+        Page<RestaurantSummary> results = restaurantService.search("wacdo", "75011", "Paris", 0);
 
-		assertThat(results.getContent()).extracting(RestaurantSummary::name).containsExactly("WacDO Paris - Bastille");
-	}
+        assertThat(results.getContent()).extracting(RestaurantSummary::name).containsExactly("WacDO Paris - Bastille");
+    }
 
-	@Test
-	void excludesTheSoftDeletedRestaurants() {
-		Restaurant deleted = restaurantRepository.findAll().getFirst();
-		deleted.setDeletedAt(LocalDateTime.now());
-		restaurantRepository.saveAndFlush(deleted);
+    @Test
+    void excludesTheSoftDeletedRestaurants() {
+        Restaurant deleted = restaurantRepository.findAll().getFirst();
+        deleted.setDeletedAt(LocalDateTime.now());
+        restaurantRepository.saveAndFlush(deleted);
 
-		Page<RestaurantSummary> results = restaurantService.search(null, null, null, 0);
+        Page<RestaurantSummary> results = restaurantService.search(null, null, null, 0);
 
-		assertThat(results.getTotalElements()).isEqualTo(23);
-		assertThat(results.getContent()).extracting(RestaurantSummary::name).doesNotContain(deleted.getName());
-	}
+        assertThat(results.getTotalElements()).isEqualTo(23);
+        assertThat(results.getContent()).extracting(RestaurantSummary::name).doesNotContain(deleted.getName());
+    }
 
-	@Test
-	void readsANegativePageNumberAsTheFirstPage() {
-		Page<RestaurantSummary> results = restaurantService.search(null, null, null, -1);
+    @Test
+    void readsANegativePageNumberAsTheFirstPage() {
+        Page<RestaurantSummary> results = restaurantService.search(null, null, null, -1);
 
-		assertThat(results.getNumber()).isZero();
-		assertThat(results.getContent()).hasSize(10);
-	}
+        assertThat(results.getNumber()).isZero();
+        assertThat(results.getContent()).hasSize(10);
+    }
 
-	private static List<String> namesOf(Page<RestaurantSummary> page) {
-		return page.getContent().stream().map(RestaurantSummary::name).toList();
-	}
+    private static List<String> namesOf(Page<RestaurantSummary> page) {
+        return page.getContent().stream().map(RestaurantSummary::name).toList();
+    }
 }

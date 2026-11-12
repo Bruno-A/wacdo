@@ -14,50 +14,50 @@ import net.exitvert.wacdo.models.Restaurant;
 @SpringBootTest
 class RestaurantRepositoryTests {
 
-	@Autowired
-	RestaurantRepository restaurantRepository;
+    @Autowired
+    RestaurantRepository restaurantRepository;
 
-	@Test
-	void demoDataIsSeededInDevelopment() {
-		assertThat(restaurantRepository.count()).isEqualTo(24);
-	}
+    @Test
+    void demoDataIsSeededInDevelopment() {
+        assertThat(restaurantRepository.count()).isEqualTo(24);
+    }
 
-	@Test
-	void filtersOnCityAreCaseInsensitive() {
-		Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
-				.and(RestaurantSpecifications.cityContains("bordeaux"));
+    @Test
+    void filtersOnCityAreCaseInsensitive() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.cityContains("bordeaux"));
 
-		assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
-	}
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+    }
 
-	@Test
-	void filtersOnNameAndPostalCode() {
-		Specification<Restaurant> byName = RestaurantSpecifications.notDeleted()
-				.and(RestaurantSpecifications.nameContains("bastille"));
-		Specification<Restaurant> byPostalCode = RestaurantSpecifications.notDeleted()
-				.and(RestaurantSpecifications.postalCodeContains("59000"));
+    @Test
+    void filtersOnNameAndPostalCode() {
+        Specification<Restaurant> byName = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.nameContains("bastille"));
+        Specification<Restaurant> byPostalCode = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.postalCodeContains("59000"));
 
-		assertThat(restaurantRepository.findAll(byName, PageRequest.of(0, 10))).hasSize(1);
-		assertThat(restaurantRepository.findAll(byPostalCode, PageRequest.of(0, 10))).hasSize(1);
-	}
+        assertThat(restaurantRepository.findAll(byName, PageRequest.of(0, 10))).hasSize(1);
+        assertThat(restaurantRepository.findAll(byPostalCode, PageRequest.of(0, 10))).hasSize(1);
+    }
 
-	/**
-	 * The postal code filter ignores the case, like the name and the city ones. The demo set only
-	 * holds numeric postal codes, so the case is exercised on a row created by the test itself.
-	 */
-	@Test
-	@Transactional
-	void filtersOnPostalCodeIgnoringTheCase() {
-		Restaurant restaurant = new Restaurant();
-		restaurant.setName("WacDO Test - Cas");
-		restaurant.setAddress("1 Rue du Test");
-		restaurant.setPostalCode("AbC12");
-		restaurant.setCity("Testville");
-		restaurantRepository.saveAndFlush(restaurant);
+    /**
+     * The postal code filter ignores the case, like the name and the city ones. The demo set only
+     * holds numeric postal codes, so the case is exercised on a row created by the test itself.
+     */
+    @Test
+    @Transactional
+    void filtersOnPostalCodeIgnoringTheCase() {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setName("WacDO Test - Cas");
+        restaurant.setAddress("1 Rue du Test");
+        restaurant.setPostalCode("AbC12");
+        restaurant.setCity("Testville");
+        restaurantRepository.saveAndFlush(restaurant);
 
-		Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
-				.and(RestaurantSpecifications.postalCodeContains("abc12"));
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.postalCodeContains("abc12"));
 
-		assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
-	}
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+    }
 }

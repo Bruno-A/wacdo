@@ -19,66 +19,66 @@ import org.springframework.web.util.UriUtils;
  */
 public class FilterPanel {
 
-	private final String path;
-	private final Map<String, String> criteria;
+    private final String path;
+    private final Map<String, String> criteria;
 
-	/**
-	 * @param path     the path of the listing, without any query parameter
-	 * @param criteria the applied criteria, keyed by parameter name
-	 */
-	public FilterPanel(String path, Map<String, String> criteria) {
-		this.path = path;
-		this.criteria = new LinkedHashMap<>(criteria);
-	}
+    /**
+     * @param path     the path of the listing, without any query parameter
+     * @param criteria the applied criteria, keyed by parameter name
+     */
+    public FilterPanel(String path, Map<String, String> criteria) {
+        this.path = path;
+        this.criteria = new LinkedHashMap<>(criteria);
+    }
 
-	/** The value applied to the given criterion, {@code null} when it is not applied. */
-	public String value(String name) {
-		return criteria.get(name);
-	}
+    /** The value applied to the given criterion, {@code null} when it is not applied. */
+    public String value(String name) {
+        return criteria.get(name);
+    }
 
-	/** Whether the given criterion currently filters the listing. */
-	public boolean hasValue(String name) {
-		String value = criteria.get(name);
-		return value != null && !value.isBlank();
-	}
+    /** Whether the given criterion currently filters the listing. */
+    public boolean hasValue(String name) {
+        String value = criteria.get(name);
+        return value != null && !value.isBlank();
+    }
 
-	/** Whether at least one criterion filters the listing. */
-	public boolean isActive() {
-		return criteria.keySet().stream().anyMatch(this::hasValue);
-	}
+    /** Whether at least one criterion filters the listing. */
+    public boolean isActive() {
+        return criteria.keySet().stream().anyMatch(this::hasValue);
+    }
 
-	/** The URL of the listing without the given criterion, keeping the other ones. */
-	public String urlWithout(String name) {
-		return build(name, null);
-	}
+    /** The URL of the listing without the given criterion, keeping the other ones. */
+    public String urlWithout(String name) {
+        return build(name, null);
+    }
 
-	/** The URL of the listing without any criterion. */
-	public String urlWithoutAll() {
-		return path;
-	}
+    /** The URL of the listing without any criterion. */
+    public String urlWithoutAll() {
+        return path;
+    }
 
-	/** The URL of the listing with the current criteria, on the given page. */
-	public String urlWithPage(int page) {
-		return build(null, page);
-	}
+    /** The URL of the listing with the current criteria, on the given page. */
+    public String urlWithPage(int page) {
+        return build(null, page);
+    }
 
-	private String build(String excluded, Integer page) {
-		StringBuilder url = new StringBuilder(path);
-		boolean first = true;
+    private String build(String excluded, Integer page) {
+        StringBuilder url = new StringBuilder(path);
+        boolean first = true;
 
-		for (Map.Entry<String, String> criterion : criteria.entrySet()) {
-			if (criterion.getKey().equals(excluded) || !hasValue(criterion.getKey())) {
-				continue;
-			}
-			url.append(first ? "?" : "&").append(criterion.getKey()).append('=')
-					.append(UriUtils.encodeQueryParam(criterion.getValue(), StandardCharsets.UTF_8));
-			first = false;
-		}
+        for (Map.Entry<String, String> criterion : criteria.entrySet()) {
+            if (criterion.getKey().equals(excluded) || !hasValue(criterion.getKey())) {
+                continue;
+            }
+            url.append(first ? "?" : "&").append(criterion.getKey()).append('=')
+                    .append(UriUtils.encodeQueryParam(criterion.getValue(), StandardCharsets.UTF_8));
+            first = false;
+        }
 
-		if (page != null && page > 0) {
-			url.append(first ? "?" : "&").append("page=").append(page);
-		}
+        if (page != null && page > 0) {
+            url.append(first ? "?" : "&").append("page=").append(page);
+        }
 
-		return url.toString();
-	}
+        return url.toString();
+    }
 }

@@ -22,35 +22,35 @@ import net.exitvert.wacdo.repositories.RestaurantSpecifications;
 @Transactional(readOnly = true)
 public class RestaurantService {
 
-	/** Number of restaurants displayed on a single page of the list. */
-	private static final int PAGE_SIZE = 10;
+    /** Number of restaurants displayed on a single page of the list. */
+    private static final int PAGE_SIZE = 10;
 
-	private final RestaurantRepository restaurantRepository;
+    private final RestaurantRepository restaurantRepository;
 
-	public RestaurantService(RestaurantRepository restaurantRepository) {
-		this.restaurantRepository = restaurantRepository;
-	}
+    public RestaurantService(RestaurantRepository restaurantRepository) {
+        this.restaurantRepository = restaurantRepository;
+    }
 
-	/**
-	 * Returns the active restaurants matching the given criteria.
-	 *
-	 * <p>Only the restaurants that are not soft deleted are returned, and the criteria combine:
-	 * an empty criterion is ignored. The results are sorted by name and paginated.
-	 *
-	 * @param name        searched in the restaurant name, ignored when blank
-	 * @param postalCode  searched in the postal code, ignored when blank
-	 * @param city        searched in the city, ignored when blank
-	 * @param pageNumber  zero-based index of the requested page, negative values are read as the
-	 *                    first page
-	 */
-	public Page<RestaurantSummary> search(String name, String postalCode, String city, int pageNumber) {
-		Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
-				.and(RestaurantSpecifications.nameContains(name))
-				.and(RestaurantSpecifications.postalCodeContains(postalCode))
-				.and(RestaurantSpecifications.cityContains(city));
+    /**
+     * Returns the active restaurants matching the given criteria.
+     *
+     * <p>Only the restaurants that are not soft deleted are returned, and the criteria combine:
+     * an empty criterion is ignored. The results are sorted by name and paginated.
+     *
+     * @param name        searched in the restaurant name, ignored when blank
+     * @param postalCode  searched in the postal code, ignored when blank
+     * @param city        searched in the city, ignored when blank
+     * @param pageNumber  zero-based index of the requested page, negative values are read as the
+     *                    first page
+     */
+    public Page<RestaurantSummary> search(String name, String postalCode, String city, int pageNumber) {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.nameContains(name))
+                .and(RestaurantSpecifications.postalCodeContains(postalCode))
+                .and(RestaurantSpecifications.cityContains(city));
 
-		PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE, Sort.by("name").ascending());
+        PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE, Sort.by("name").ascending());
 
-		return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
-	}
+        return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
+    }
 }
