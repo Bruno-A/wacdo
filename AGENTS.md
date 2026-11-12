@@ -303,10 +303,9 @@ demo set reappear automatically.
 `FileTabCharacter` check in `config/checkstyle/checkstyle.xml` fails the build on any tab, and
 `./gradlew build` runs it. There is no way to commit a tab by accident.
 
-- `.editorconfig` states the same rule for the editors. Vim reads it natively; NetBeans does
-  not (see [NETBEANS-1287](https://issues.apache.org/jira/browse/NETBEANS-1287)), so in NetBeans
-  set *Project Properties → Formatting → Use project specific options*, with *Expand tabs to
-  spaces* on and *Spaces per indent* at 4.
+- `.editorconfig` states the same rule for the editors that read it, such as Vim. NetBeans does
+  not read it (see [NETBEANS-1287](https://issues.apache.org/jira/browse/NETBEANS-1287)), but it
+  is configured globally to expand tabs to spaces, so it already produces the right shape.
 - The `.editorconfig` file does not replace the Checkstyle check: an editor that ignores it
   would still produce tabs, and only the build catches that.
 
