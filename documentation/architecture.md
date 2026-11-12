@@ -3,9 +3,9 @@
 Supporting document for the jury. It explains how the application is built, why each
 dependency was chosen, and how it is meant to be deployed.
 
-- Product specification: `documentation/reference/wacdo_presentation.md`
-- Functional scope: `documentation/reference/backlog.html`
+- Functional scope and acceptance criteria: `documentation/reference/backlog.html`
 - Data model: `documentation/reference/wacdo.puml`
+- UI mockup: `documentation/reference/wacdo_interface_example.html`
 - Story-by-story implementation status: `documentation/backlog-trace.md`
 
 ---

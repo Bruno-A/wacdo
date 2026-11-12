@@ -114,6 +114,8 @@ documentation/
 ├── architecture.md          architecture et justification des dépendances
 ├── backlog-trace.md         état d'avancement des 19 user stories
 └── reference/               spécification d'origine (seul le diagramme de classes est mis à jour)
+
+LICENSE                       licence MIT du code source
 ```
 
 L'application suit un découpage en trois couches, où les dépendances ne vont que dans un seul
@@ -178,3 +180,12 @@ Le détail est dans [`documentation/backlog-trace.md`](documentation/backlog-tra
 
 > **Avant toute mise en ligne publique**, l'authentification (stories 1 et 2) doit être
 > implémentée : l'application est actuellement accessible sans aucune authentification.
+
+---
+
+## Licence
+
+Le code source est distribué sous licence [MIT](LICENSE) — Copyright (c) 2026 Bruno Arliguy.
+
+Les fichiers du dossier `documentation/reference/` (backlog, diagramme de classes et maquette
+d'interface) font partie de ce dépôt et sont couverts par la même licence.
