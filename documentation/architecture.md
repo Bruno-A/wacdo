@@ -152,8 +152,18 @@ The H2 embedded database, used in development and in the tests. Nothing is insta
 machine: the database lives in memory.
 
 ### `org.projectlombok:lombok` (compileOnly)
-Removes the boilerplate of getters, setters and constructors. Kept at `compileOnly` so it never
+Removes the boilerplate of getters and setters on the entities. Kept at `compileOnly` so it never
 ships in the jar.
+
+### `checkstyle` (Gradle plugin)
+Checks that the Java sources contain no tab character, so the indentation is four spaces
+everywhere. The `FileTabCharacter` check lives in `config/checkstyle/checkstyle.xml`; the
+`checkstyle` plugin wires `checkstyleMain` and `checkstyleTest` into `check`, so `./gradlew build`
+fails on a tab.
+
+The rule is enforced by the build rather than by the editor on purpose: an editor setting is
+per-machine and silently lost, while a failed build stops the commit. `.editorconfig` states the
+same rule to the editors that read it, but it is a convenience, not the guarantee.
 
 ### `spring-boot-devtools` (developmentOnly)
 Automatic restart on classpath changes while developing. It is excluded from the production

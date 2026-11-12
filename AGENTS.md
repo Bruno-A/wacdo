@@ -297,6 +297,19 @@ demo set reappear automatically.
   `th:` text. Reuse the wording from `wacdo_interface_example.html` and the backlog.
 - Dates to the user: `dd/MM/yyyy`.
 
+## Code style
+
+**Java sources are indented with four spaces, never with tabs.** Checkstyle enforces it: the
+`FileTabCharacter` check in `config/checkstyle/checkstyle.xml` fails the build on any tab, and
+`./gradlew build` runs it. There is no way to commit a tab by accident.
+
+- `.editorconfig` states the same rule for the editors. Vim reads it natively; NetBeans does
+  not (see [NETBEANS-1287](https://issues.apache.org/jira/browse/NETBEANS-1287)), so in NetBeans
+  set *Project Properties → Formatting → Use project specific options*, with *Expand tabs to
+  spaces* on and *Spaces per indent* at 4.
+- The `.editorconfig` file does not replace the Checkstyle check: an editor that ignores it
+  would still produce tabs, and only the build catches that.
+
 ## UI conventions
 
 The mockup defines the look: Tailwind via CDN, and the `wacdo` colour palette
