@@ -32,7 +32,7 @@ net.exitvert.wacdo
 ├── repositories              Spring Data repositories + Specifications
 ├── services                  @Service classes: the business logic
 ├── controllers               @Controller classes, one per screen
-└── views                     helpers building the view URLs (FilterPanel)
+└── views                     helpers building the view URLs (FilterPanel, NavBar)
 ```
 
 The application is split into three layers, and the dependency between them only ever goes one
@@ -53,7 +53,7 @@ package is plural — `models`, `repositories`, `services`, `controllers`, `view
 | `net.exitvert.wacdo.repositories` | Spring Data interfaces | Talk to the database |
 | `net.exitvert.wacdo.services` | `@Service` | **The business logic** |
 | `net.exitvert.wacdo.controllers` | `@Controller` | HTTP: read the request, call the service, choose the view |
-| `net.exitvert.wacdo.views` | — | Build the view URLs (filter panel) |
+| `net.exitvert.wacdo.views` | — | Build the view URLs (filter panel, main menu) |
 
 **The business rules live in the service layer, and nowhere else.** A controller never queries
 a repository, and a repository never decides what is visible. Concretely:
@@ -313,6 +313,19 @@ The palette is defined once in `templates/fragments/layout.html` as a Tailwind c
 banner and the footer. Adding a page means reusing the fragment, not copying the CSS.
 
 **All interface text is French**, reusing the wording of the mockup and the backlog.
+
+#### The main menu
+
+The banner offers the four sections of the mockup, and **highlights the section of the page
+being displayed**. The sections are described once, in the `NavBar` view helper, and the
+`NavigationAdvice` controller advice builds that helper for every page from the path of the
+current request.
+
+> The template cannot read the request on its own: Thymeleaf 3.1 removed the `#request`
+> expression object, which is why the active section is computed in Java.
+
+A section stays active on its own sub-pages, so `/restaurants/12` still highlights
+"Restaurants". The home page belongs to no section, and the menu highlights nothing there.
 
 #### The filter panels
 

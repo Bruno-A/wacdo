@@ -50,7 +50,8 @@ administration space and collaborators to "Mes affectations".
 ### 2. Menu principal de navigation — Partial
 
 The four sections are present in the banner (`templates/fragments/layout.html`): Restaurants,
-Collaborateurs, Fonctions, Affectations.
+Collaborateurs, Fonctions, Affectations. The menu **highlights the section of the page being
+displayed**, and the *Fonctions* link leads to the job position list.
 
 Not done: the sections are not yet hidden from non-administrators, there is no logout button,
 and only the Restaurants, Collaborateurs and Fonctions links point to a real page.

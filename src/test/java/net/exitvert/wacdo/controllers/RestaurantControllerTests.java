@@ -101,6 +101,20 @@ class RestaurantControllerTests {
     }
 
     /**
+     * The menu highlights the section of the page being displayed, so that the user always
+     * knows where he is.
+     */
+    @Test
+    void highlightsTheRestaurantsSectionInTheMenu() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        String html = mockMvc.perform(get("/restaurants"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuHighlights(html, "Restaurants", "Collaborateurs", "Fonctions");
+    }
+
+    /**
      * The input must not be nested inside another element: an input wrapped in a div loses its
      * "textbox" role in the accessibility tree, and screen readers stop announcing it as a field.
      * The label, the input and the reset link must therefore be siblings.

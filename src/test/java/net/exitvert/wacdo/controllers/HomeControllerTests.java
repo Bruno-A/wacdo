@@ -26,6 +26,17 @@ class HomeControllerTests {
     }
 
     /**
+     * The home page is not a section of the menu, so the menu highlights nothing there.
+     */
+    @Test
+    void highlightsNoSectionInTheMenu() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuHighlightsNothing(html);
+    }
+
+    /**
      * The home page offers the entry points of the implemented listings: the restaurants, the
      * collaborators and the job positions.
      */

@@ -56,6 +56,20 @@ class EmployeeControllerTests {
                 .andExpect(content().string(Matchers.not(Matchers.containsString(">Réinitialiser<"))));
     }
 
+    /**
+     * The menu highlights the section of the page being displayed, so that the user always
+     * knows where he is.
+     */
+    @Test
+    void highlightsTheCollaboratorsSectionInTheMenu() throws Exception {
+        givenCollaborators("Durand Camille");
+
+        String html = mockMvc.perform(get("/employees"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuHighlights(html, "Collaborateurs", "Restaurants", "Fonctions");
+    }
+
     /** The dates are shown to the user in the French format, day first. */
     @Test
     void rendersTheHireDateInTheFrenchFormat() throws Exception {
