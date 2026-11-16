@@ -70,9 +70,9 @@ backlog describes — a restaurant with an active assignment cannot be deleted, 
 active while `end_date IS NULL`, only the active restaurants are listed — belong in
 `services/`.
 
-The service returns **read models** (`RestaurantSummary`) rather than JPA entities, so the
-templates never depend on the persistence model and only the data actually displayed is
-loaded.
+The service returns **read models** (`RestaurantSummary`, `EmployeeSummary`) rather than JPA
+entities, so the templates never depend on the persistence model and only the data actually
+displayed is loaded.
 
 ---
 
@@ -232,8 +232,8 @@ An `Assignment` links a collaborator, a restaurant and a job position, from `sta
 Adding an end date closes it and moves it to the history.
 
 ### Portable filters
-Filters are built with **Specifications** (`RestaurantSpecifications`), not with JPQL containing
-nullable parameters.
+Filters are built with **Specifications** (`RestaurantSpecifications`, `EmployeeSpecifications`),
+not with JPQL containing nullable parameters.
 
 > A `(:name is null or r.name like :name)` query works on H2 but **fails on PostgreSQL** with
 > `function lower(bytea) does not exist`: Hibernate binds the untyped null as `bytea`. A
@@ -243,6 +243,10 @@ A Specification describes *how* to build a predicate — that is a persistence c
 lives in the `repositories` package. The *decision* to apply it, and which criteria to combine,
 is a business rule: it lives in the service, which composes the specifications. For example
 `RestaurantService.search` always adds `notDeleted()` and ignores the criteria that are blank.
+
+A searched value is **data, not a pattern**. `LikePattern` escapes the `%` and the `_` a user
+may type, and declares the escape character in the generated `LIKE`. Without it, a "%" typed in
+a filter would match every row of the table.
 
 ### Lazy loading
 `spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
@@ -391,9 +395,14 @@ the tests exercise the schema and the data as they will be in production. H2 is 
 
 `RestaurantServiceTests` covers the business rules of the service layer: which restaurants are
 visible, how the criteria combine, how a soft deletion removes a restaurant from the list, and
-how the results are split across pages. `RestaurantRepositoryTests` covers the seed and the
+how the results are split across pages. `EmployeeServiceTests` covers the same ground for the
+collaborators. `RestaurantRepositoryTests` and `EmployeeRepositoryTests` cover the seed and the
 filters at the persistence level. Each new service should come with its own test, and each new
 screen with a `@WebMvcTest`.
+
+The `@WebMvcTest` slices name the controller they cover (`@WebMvcTest(EmployeeController.class)`).
+A slice that names none loads every controller of the application, and would then require a mock
+for every service of the application.
 
 ---
 

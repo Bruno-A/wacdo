@@ -15,7 +15,7 @@ WacDO. Projet de validation Spring Boot.
 | Module | Description |
 |---|---|
 | Restaurants | Liste paginée, filtrable par nom, code postal et ville |
-| Collaborateurs | Collaborateurs, droits d'administration et mot de passe |
+| Collaborateurs | Liste paginée, filtrable par nom, prénom et email |
 | Fonctions | Intitulés des postes occupés dans l'enseigne |
 | Affectations | Affectation d'un collaborateur sur un poste et un restaurant, de sa date de début à sa date de fin |
 
@@ -65,11 +65,11 @@ démonstration est rechargé automatiquement.
 | Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
 | Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
-24 restaurants, 3 fonctions et 4 affectations (3 en cours, 1 dans l'historique) sont insérés
-par `src/main/resources/data-dev.sql`.
+24 restaurants, 3 fonctions, 14 collaborateurs et 4 affectations (3 en cours, 1 dans l'historique)
+sont insérés par `src/main/resources/data-dev.sql`.
 
-Les 24 restaurants ne sont pas un hasard : les listes sont paginées par 10, il faut donc
-plusieurs pages pour que la pagination soit visible et testable.
+Les 24 restaurants et les 14 collaborateurs ne sont pas un hasard : les listes sont paginées
+par 10, il faut donc plusieurs pages pour que la pagination soit visible et testable.
 
 ### Console H2
 
@@ -110,12 +110,15 @@ src/main/resources/
 ├── db/migration/                     migrations Flyway
 └── templates/                        vues Thymeleaf (interface en français)
 
+config/checkstyle/checkstyle.xml    règles de style vérifiées par le build
+
 documentation/
 ├── architecture.md          architecture et justification des dépendances
 ├── backlog-trace.md         état d'avancement des 19 user stories
 └── reference/               spécification d'origine (seul le diagramme de classes est mis à jour)
 
-LICENSE                       licence MIT du code source
+.editorconfig                conventions d'indentation pour les éditeurs
+LICENSE                      licence MIT du code source
 ```
 
 L'application suit un découpage en trois couches, où les dépendances ne vont que dans un seul
@@ -175,7 +178,8 @@ DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacd
 ## État d'avancement
 
 Le projet est en cours de développement. Sur les 19 user stories du backlog, la liste des
-restaurants (story 3) est terminée et le menu principal (story 2) est partiellement en place.
+restaurants (story 3) et la liste des collaborateurs (story 10) sont terminées, et le menu
+principal (story 2) est partiellement en place.
 Le détail est dans [`documentation/backlog-trace.md`](documentation/backlog-trace.md).
 
 > **Avant toute mise en ligne publique**, l'authentification (stories 1 et 2) doit être

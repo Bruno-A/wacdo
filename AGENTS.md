@@ -166,14 +166,17 @@ Typical new-screen recipe:
 
 ## Where the project stands
 
-Story 3 (restaurant list with filters) is **done**; story 2 (main menu) is **partial**. Every
-other story is todo. `documentation/backlog-trace.md` holds the per-story detail and must be
-kept in sync.
+Stories 3 (restaurant list with filters) and 10 (collaborator list with filters) are **done**;
+story 2 (main menu) is **partial**. Every other story is todo. `documentation/backlog-trace.md`
+holds the per-story detail and must be kept in sync.
 
 **Agreed next work: stories 8, 9 and 16** — the job position list (8), its creation and
 editing (9), and the cross-network assignment search (16). The groundwork is already there:
 `JobPosition` and `JobPositionRepository` exist, `uk_job_position_title` enforces uniqueness,
 and `RestaurantSpecifications` is the pattern to copy for the filters.
+
+Story 11 (the collaborators without an assignment) is the natural continuation of story 10: the
+listing and its filter panel now exist, only the sub-query on the assignments is missing.
 
 Note that story 16 is the first screen that combines several entities, so it needs a join —
 either a specification joining the four tables or a flat read model. It is a good moment to
@@ -253,13 +256,14 @@ can still say "Administrateur".
 ## Demo data (dev only)
 
 `src/main/resources/data-dev.sql` holds a French demo set (24 restaurants, 3 job positions,
-4 collaborators, 4 assignments). It is loaded because `application-dev.properties` points
+14 collaborators, 4 assignments). It is loaded because `application-dev.properties` points
 `spring.sql.init.data-locations` at it.
 
-The 24 restaurants are deliberate: the lists are paginated 10 rows per page, so the dataset has
-to span several pages for the pagination to be exercised. The three first restaurants are the
-historical demo set and the assignments refer to them by id (1, 2, 3), so **they must keep their
-position** when the dataset grows.
+The 24 restaurants and the 14 collaborators are deliberate: the lists are paginated 10 rows per
+page, so the datasets have to span several pages for the pagination to be exercised. The three
+first restaurants are the historical demo set and the assignments refer to them by id (1, 2, 3),
+so **they must keep their position** when the dataset grows. The same goes for the four first
+collaborators: the assignments refer to them by id (1, 2 and 4).
 
 **It is never loaded in production**: `application-prod.properties` sets
 `spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with
@@ -273,6 +277,9 @@ Demo credentials (BCrypt hashes of `wacdo` / `collaborateur`):
 | Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
 | Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
 | Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
+
+The ten other collaborators of the demo set have no password: they are staff without access to
+the application, which is what the `password IS NULL` case of the backlog describes.
 
 ## Profiles
 
@@ -320,7 +327,8 @@ CSS live in `templates/fragments/layout.html`; every page reuses that fragment.
 
 A filter panel is a `FilterPanel` (in the `views/` package, built by the controller) plus the
 `fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
-Reuse them for the collaborator and assignment screens (stories 10 and 16).
+The restaurant and collaborator screens (stories 3 and 10) reuse them; the assignment screen
+(story 16) has to do the same.
 
 **The reset actions are plain links — the application has no JavaScript.** Each field shows a
 `✕` only when its criterion is applied; clicking it drops that single criterion and keeps the

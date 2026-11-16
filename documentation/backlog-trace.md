@@ -16,7 +16,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
 | 8 | Must Have | Liste des fonctions | Todo | — |
 | 9 | Must Have | Créer et éditer une fonction | Todo | — |
-| 10 | Must Have | Liste des collaborateurs filtrable | Todo | — |
+| 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
 | 11 | Should Have | Collaborateurs non affectés | Todo | — |
 | 12 | Must Have | Créer un collaborateur | Todo | — |
 | 13 | Must Have | Détail d'un collaborateur et historique | Todo | — |
@@ -53,7 +53,7 @@ The four sections are present in the banner (`templates/fragments/layout.html`):
 Collaborateurs, Fonctions, Affectations.
 
 Not done: the sections are not yet hidden from non-administrators, there is no logout button,
-and only the Restaurants link points to a real page.
+and only the Restaurants and Collaborateurs links point to a real page.
 
 ### 3. Liste des restaurants filtrable — Done
 
@@ -102,9 +102,29 @@ the `title` uniqueness check are missing.
 The `uk_job_position_title` unique constraint already exists in `V1__baseline.sql`, so a
 duplicate title is rejected by the database as well as by the form validation.
 
-### 10. Liste des collaborateurs filtrable — Todo
+### 10. Liste des collaborateurs filtrable — Done
 
-Needs filters on `last_name`, `first_name` and `email`, and the `deleted_at IS NULL` default.
+`controllers/EmployeeController.java`, `services/EmployeeService.java`,
+`repositories/EmployeeSpecifications.java` and `templates/employees/list.html`.
+
+Acceptance criteria:
+
+- *Affichage par défaut des collaborateurs actifs (`deleted_at IS NULL`)* — done, the
+  `notDeleted()` specification is always applied.
+- *Formulaire de recherche multi-critères (nom, prénom, email) opérationnel* — done, the three
+  criteria combine, are case-insensitive, and are applied in the database.
+
+Beyond the criteria: the listing is paginated (10 rows per page), each criterion can be removed
+on its own with a `✕` link, plus a global "Réinitialiser", and the panel is the very same
+`FilterPanel` and `fragments/filter-field.html` as the restaurant screen. The demo set holds 14
+collaborators, so the listing spans two pages and the pagination is exercised rather than merely
+implemented.
+
+The three separate criteria of the backlog were preferred over the single "Recherche globale"
+field of the mockup: the acceptance criteria are the contract, and the mockup is the reference
+for the layout and the wording. The lines of the mockup that show the restaurant, the job
+position and the assignment of a collaborator need the join of the stories 5, 11 and 13; they
+are not on this screen yet.
 
 ### 11. Collaborateurs non affectés — Todo
 
@@ -170,10 +190,12 @@ Beyond the screens, these support almost every story and are already done:
 | `updated_at` / `created_at` maintained by Hibernate | The acceptance criteria of stories 4, 6, 9, 12, 14, 18 and 19 |
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
-| `RestaurantSpecifications` | The pattern to copy for the filters of stories 10 and 16 |
-| `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, to copy for stories 10 and 16 |
+| `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by story 10 and ready for story 11 |
+| `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications`, and still to be copied for story 16 |
+| `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |
 | The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
-| `RestaurantService` / `RestaurantSummary` | The pattern to copy for every other screen: a service returning a read model |
-| Pagination on the restaurant list | The pattern to copy for every other list |
+| `RestaurantService` / `EmployeeService` and their read models | The pattern to copy for every other screen: a service returning a read model |
+| Pagination on the restaurant and collaborator lists | The pattern to copy for every other list |
+| `LikePattern` | The escaping of the wildcards a searched value may contain, for every filter of every screen |
 | French interface and Tailwind layout fragment | The look to reuse on every new screen |
 | Docker Compose reference | The deployment path, already tested |
