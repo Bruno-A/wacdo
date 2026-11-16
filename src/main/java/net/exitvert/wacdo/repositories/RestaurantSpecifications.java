@@ -20,7 +20,8 @@ public final class RestaurantSpecifications {
             if (!StringUtils.hasText(name)) {
                 return builder.conjunction();
             }
-            return builder.like(builder.lower(root.get("name")), "%" + name.toLowerCase() + "%");
+            String pattern = "%" + LikePattern.escape(name.toLowerCase()) + "%";
+            return builder.like(builder.lower(root.get("name")), pattern, LikePattern.ESCAPE);
         };
     }
 
@@ -29,7 +30,8 @@ public final class RestaurantSpecifications {
             if (!StringUtils.hasText(postalCode)) {
                 return builder.conjunction();
             }
-            return builder.like(builder.lower(root.get("postalCode")), "%" + postalCode.toLowerCase() + "%");
+            String pattern = "%" + LikePattern.escape(postalCode.toLowerCase()) + "%";
+            return builder.like(builder.lower(root.get("postalCode")), pattern, LikePattern.ESCAPE);
         };
     }
 
@@ -38,7 +40,8 @@ public final class RestaurantSpecifications {
             if (!StringUtils.hasText(city)) {
                 return builder.conjunction();
             }
-            return builder.like(builder.lower(root.get("city")), "%" + city.toLowerCase() + "%");
+            String pattern = "%" + LikePattern.escape(city.toLowerCase()) + "%";
+            return builder.like(builder.lower(root.get("city")), pattern, LikePattern.ESCAPE);
         };
     }
 }

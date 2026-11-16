@@ -60,4 +60,16 @@ class RestaurantRepositoryTests {
 
         assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
+
+    /**
+     * A searched value is data, not a pattern: the wildcards it may contain have to be escaped,
+     * otherwise a "%" would match every restaurant.
+     */
+    @Test
+    void treatsTheWildcardsOfASearchedValueAsLiteralCharacters() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.nameContains("%"));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
+    }
 }
