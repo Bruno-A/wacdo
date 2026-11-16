@@ -15,33 +15,56 @@ public final class EmployeeSpecifications {
         return (root, query, builder) -> builder.isNull(root.get("deletedAt"));
     }
 
+    /**
+     * Restrict the query to the collaborators whose last name contains the searched text.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides.
+     */
     public static Specification<Employee> lastNameContains(String lastName) {
         return (root, query, builder) -> {
             if (!StringUtils.hasText(lastName)) {
                 return builder.conjunction();
             }
-            String pattern = "%" + LikePattern.escape(lastName.toLowerCase()) + "%";
-            return builder.like(builder.lower(root.get("lastName")), pattern, LikePattern.ESCAPE);
+            return FrenchText.contains(builder, root.get("lastName"), lastName);
         };
     }
 
+    /**
+     * Restrict the query to the collaborators whose first name contains the searched text.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides.
+     */
     public static Specification<Employee> firstNameContains(String firstName) {
         return (root, query, builder) -> {
             if (!StringUtils.hasText(firstName)) {
                 return builder.conjunction();
             }
-            String pattern = "%" + LikePattern.escape(firstName.toLowerCase()) + "%";
-            return builder.like(builder.lower(root.get("firstName")), pattern, LikePattern.ESCAPE);
+            return FrenchText.contains(builder, root.get("firstName"), firstName);
         };
     }
 
+    /**
+     * Restrict the query to the collaborators whose email contains the searched text.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides.
+     */
     public static Specification<Employee> emailContains(String email) {
         return (root, query, builder) -> {
             if (!StringUtils.hasText(email)) {
                 return builder.conjunction();
             }
-            String pattern = "%" + LikePattern.escape(email.toLowerCase()) + "%";
-            return builder.like(builder.lower(root.get("email")), pattern, LikePattern.ESCAPE);
+            return FrenchText.contains(builder, root.get("email"), email);
         };
+    }
+
+    /**
+     * Sort the collaborators by last name, ignoring the case and the accents.
+     *
+     * <p>A plain sort would place "Lefèvre" after the names starting with a later letter,
+     * because the accented characters are compared after the others. The last names are
+     * therefore folded before being compared.
+     */
+    public static Specification<Employee> sortByLastName() {
+        return SortSpecification.byFoldedColumn((root, builder) -> FrenchText.folded(builder, root.get("lastName")));
     }
 }

@@ -73,6 +73,10 @@ Acceptance criteria:
   The demo set holds 24 restaurants, so the listing spans three pages and the pagination is
   exercised rather than merely implemented.
 
+The filters and the sort ignore the case **and the accents**: "orleans" finds the restaurants of
+Orléans, "chateau" finds "WacDO Angers - Château", and the listing is sorted the French way.
+See the section *Case and accent insensitive comparisons* of `documentation/architecture.md`.
+
 ### 4. Créer un restaurant — Todo
 
 Needs a form, a `POST` handler and a service to apply the mandatory-field rules. The schema
@@ -115,8 +119,9 @@ The entry points were wired as well: the *Fonctions* link of the banner and the 
 button of the home page lead to the listing.
 
 > The accents are folded by the database, with the `translate` function that H2 and PostgreSQL
-> both implement, and by the Java side for the searched value. See `repositories/FrenchText.java`
-> and the section *Portable filters* of `documentation/architecture.md`.
+> both implement, and by the Java side for the searched value. The same folding applies to the
+> two other listings. See `repositories/FrenchText.java` and the section *Case and accent
+> insensitive comparisons* of `documentation/architecture.md`.
 
 ### 9. Créer et éditer une fonction — Todo
 
@@ -140,6 +145,9 @@ on its own with a `✕` link, plus a global "Réinitialiser", and the panel is t
 `FilterPanel` and `fragments/filter-field.html` as the restaurant screen. The demo set holds 14
 collaborators, so the listing spans two pages and the pagination is exercised rather than merely
 implemented.
+
+The filters and the sort ignore the case **and the accents**: "chloe" finds Chloé Girard, and
+the listing is sorted by last name, the French way.
 
 The three separate criteria of the backlog were preferred over the single "Recherche globale"
 field of the mockup: the acceptance criteria are the contract, and the mockup is the reference
@@ -213,7 +221,7 @@ Beyond the screens, these support almost every story and are already done:
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by story 10 and ready for story 11 |
 | `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and still to be copied for story 16 |
-| `FrenchText` | The folding of the French accents, applied by the database and by the Java side, for the sorts and the filters that ignore the case and the accents |
+| `FrenchText` | The folding of the French accents, applied by the database and by the Java side, for every filter and every sort that ignores the case and the accents |
 | `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |
 | The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `EmployeeService` and their read models | The pattern to copy for every other screen: a service returning a read model |

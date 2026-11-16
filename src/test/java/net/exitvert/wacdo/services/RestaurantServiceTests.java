@@ -71,6 +71,54 @@ class RestaurantServiceTests {
         assertThat(results.getContent()).extracting(RestaurantSummary::name).containsExactly("WacDO Paris - Bastille");
     }
 
+    /**
+     * A French user types "chateau" without the accent and still expects to find
+     * "WacDO Angers - Château".
+     */
+    @Test
+    void filtersOnNameIgnoringTheAccents() {
+        Page<RestaurantSummary> results = restaurantService.search("chateau", null, null, 0);
+
+        assertThat(results.getContent()).extracting(RestaurantSummary::name)
+                .containsExactly("WacDO Angers - Château");
+    }
+
+    /**
+     * A French user types "orleans" without the accent and still expects to find the restaurants
+     * of Orléans.
+     */
+    @Test
+    void filtersOnCityIgnoringTheAccents() {
+        Page<RestaurantSummary> results = restaurantService.search(null, null, "orleans", 0);
+
+        assertThat(results.getContent()).extracting(RestaurantSummary::city).containsExactly("Orléans");
+    }
+
+    /**
+     * The listing is sorted the French way: "WacDO Éclair - Test" comes before
+     * "WacDO Falaise - Test", although the accented character sorts after the others in the raw
+     * comparison.
+     */
+    @Test
+    void sortsTheRestaurantsByNameIgnoringTheAccents() {
+        restaurantRepository.saveAndFlush(restaurant("WacDO Éclair - Test"));
+        restaurantRepository.saveAndFlush(restaurant("WacDO Falaise - Test"));
+
+        Page<RestaurantSummary> results = restaurantService.search(null, null, "Testville", 0);
+
+        assertThat(results.getContent()).extracting(RestaurantSummary::name)
+                .containsExactly("WacDO Éclair - Test", "WacDO Falaise - Test");
+    }
+
+    private static Restaurant restaurant(String name) {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setName(name);
+        restaurant.setAddress("1 Rue du Test");
+        restaurant.setPostalCode("75000");
+        restaurant.setCity("Testville");
+        return restaurant;
+    }
+
     @Test
     void excludesTheSoftDeletedRestaurants() {
         Restaurant deleted = restaurantRepository.findAll().getFirst();

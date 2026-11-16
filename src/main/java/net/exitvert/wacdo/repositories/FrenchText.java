@@ -3,6 +3,11 @@ package net.exitvert.wacdo.repositories;
 import java.text.Normalizer;
 import java.util.Locale;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+
 /**
  * Folds the French accents of a text, so that the searches and the sorts ignore them.
  *
@@ -29,6 +34,36 @@ public final class FrenchText {
     private static final String PLAIN = withoutAccents(ACCENTED);
 
     private FrenchText() {
+    }
+
+    /**
+     * The value of the column, in lower case and without its accents.
+     *
+     * <p>It is the expression the filters and the sorts compare, so that every text comparison
+     * of the application ignores the case and the accents.
+     *
+     * @param builder the criteria builder of the query
+     * @param column  the column to fold
+     */
+    public static Expression<String> folded(CriteriaBuilder builder, Path<String> column) {
+        return builder.function("translate", String.class, builder.lower(column),
+                builder.literal(ACCENTED), builder.literal(PLAIN));
+    }
+
+    /**
+     * The predicate matching the rows whose column contains the searched text.
+     *
+     * <p>Both sides are folded, so that the comparison ignores the case and the accents. The
+     * searched value is folded in Java because it is bound as a parameter, and the wildcards it
+     * may contain are escaped, because a searched value is data and not a pattern.
+     *
+     * @param builder  the criteria builder of the query
+     * @param column   the column to compare
+     * @param searched the searched text, which must not be blank
+     */
+    public static Predicate contains(CriteriaBuilder builder, Path<String> column, String searched) {
+        String pattern = "%" + LikePattern.escape(fold(searched)) + "%";
+        return builder.like(folded(builder, column), pattern, LikePattern.ESCAPE);
     }
 
     /** The accented characters and their unaccented counterpart, as SQL literals. */

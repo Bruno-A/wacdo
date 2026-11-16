@@ -85,6 +85,45 @@ class EmployeeRepositoryTests {
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
 
+    /**
+     * A French user types "chloe" without the accent and still expects to find Chloé Girard.
+     */
+    @Test
+    void filtersOnFirstNameIgnoringTheAccents() {
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.firstNameContains("chloe"));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+    }
+
+    /**
+     * The sort ignores the accents: "Émile Testa" comes before "Zola Testa", although the
+     * accented character is compared after the others in the raw comparison.
+     */
+    @Test
+    @Transactional
+    void sortsByLastNameIgnoringTheAccents() {
+        employeeRepository.saveAndFlush(employee("Émile", "emile.testa@wacdo.fr"));
+        employeeRepository.saveAndFlush(employee("Zola", "zola.testa@wacdo.fr"));
+
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.sortByLastName())
+                .and(EmployeeSpecifications.firstNameContains("Testa"));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Employee::getLastName)
+                .containsExactly("Émile", "Zola");
+    }
+
+    private static Employee employee(String lastName, String email) {
+        Employee employee = new Employee();
+        employee.setLastName(lastName);
+        employee.setFirstName("Testa");
+        employee.setEmail(email);
+        employee.setHireDate(LocalDate.of(2026, 1, 1));
+        return employee;
+    }
+
     /** A soft deleted collaborator is excluded by the default filter. */
     @Test
     @Transactional

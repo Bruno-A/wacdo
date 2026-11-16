@@ -2,7 +2,6 @@ package net.exitvert.wacdo.services;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,8 @@ public class RestaurantService {
      * Returns the active restaurants matching the given criteria.
      *
      * <p>Only the restaurants that are not soft deleted are returned, and the criteria combine:
-     * an empty criterion is ignored. The results are sorted by name and paginated.
+     * an empty criterion is ignored. The results are sorted by name — the French way, the case
+     * and the accents ignored — and paginated.
      *
      * @param name        searched in the restaurant name, ignored when blank
      * @param postalCode  searched in the postal code, ignored when blank
@@ -45,11 +45,12 @@ public class RestaurantService {
      */
     public Page<RestaurantSummary> search(String name, String postalCode, String city, int pageNumber) {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.sortByName())
                 .and(RestaurantSpecifications.nameContains(name))
                 .and(RestaurantSpecifications.postalCodeContains(postalCode))
                 .and(RestaurantSpecifications.cityContains(city));
 
-        PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE, Sort.by("name").ascending());
+        PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
     }

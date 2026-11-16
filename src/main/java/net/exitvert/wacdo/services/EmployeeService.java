@@ -2,7 +2,6 @@ package net.exitvert.wacdo.services;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,8 @@ public class EmployeeService {
      * Returns the active collaborators matching the given criteria.
      *
      * <p>Only the collaborators that are not soft deleted are returned, and the criteria combine:
-     * an empty criterion is ignored. The results are sorted by last name and paginated.
+     * an empty criterion is ignored. The results are sorted by last name — the French way, the
+     * case and the accents ignored — and paginated.
      *
      * @param lastName   searched in the last name, ignored when blank
      * @param firstName  searched in the first name, ignored when blank
@@ -45,12 +45,12 @@ public class EmployeeService {
      */
     public Page<EmployeeSummary> search(String lastName, String firstName, String email, int pageNumber) {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.sortByLastName())
                 .and(EmployeeSpecifications.lastNameContains(lastName))
                 .and(EmployeeSpecifications.firstNameContains(firstName))
                 .and(EmployeeSpecifications.emailContains(email));
 
-        PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE,
-                Sort.by("lastName").ascending());
+        PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return employeeRepository.findAll(filters, pageRequest).map(EmployeeSummary::from);
     }

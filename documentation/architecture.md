@@ -232,8 +232,8 @@ An `Assignment` links a collaborator, a restaurant and a job position, from `sta
 Adding an end date closes it and moves it to the history.
 
 ### Portable filters
-Filters are built with **Specifications** (`RestaurantSpecifications`, `EmployeeSpecifications`),
-not with JPQL containing nullable parameters.
+Filters are built with **Specifications** (`RestaurantSpecifications`, `EmployeeSpecifications`,
+`JobPositionSpecifications`), not with JPQL containing nullable parameters.
 
 > A `(:name is null or r.name like :name)` query works on H2 but **fails on PostgreSQL** with
 > `function lower(bytea) does not exist`: Hibernate binds the untyped null as `bytea`. A
@@ -266,9 +266,16 @@ The two sides have to be folded the same way, so `FrenchText` holds the list of 
 characters and computes their unaccented counterpart once and for all: the `translate` function
 pairs the two lists by their position, and they must never drift apart.
 
-> The sort is carried by the specification (`JobPositionSpecifications.sortByTitle`) rather than
-> by the page request, because a page request can only sort on a column. The specification leaves
-> the count query alone: an `ORDER BY` on an aggregate is rejected by PostgreSQL.
+**Every text comparison of the application goes through that folding**: the filters and the
+sorts of the restaurants (name, postal code, city), of the collaborators (last name, first
+name, email) and of the job positions (title). `FrenchText.contains` builds the predicate and
+`FrenchText.folded` the expression, so a new filter has nothing to reinvent.
+
+> The sort is carried by the specification (`SortSpecification`, used by
+> `RestaurantSpecifications.sortByName`, `EmployeeSpecifications.sortByLastName` and
+> `JobPositionSpecifications.sortByTitle`) rather than by the page request, because a page
+> request can only sort on a column. The specification leaves the count query alone: an
+> `ORDER BY` on an aggregate is rejected by PostgreSQL.
 
 ### Lazy loading
 `spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
@@ -431,13 +438,21 @@ the tests exercise the schema and the data as they will be in production. H2 is 
 `RestaurantServiceTests` covers the business rules of the service layer: which restaurants are
 visible, how the criteria combine, how a soft deletion removes a restaurant from the list, and
 how the results are split across pages. `EmployeeServiceTests` covers the same ground for the
-collaborators. `RestaurantRepositoryTests` and `EmployeeRepositoryTests` cover the seed and the
-filters at the persistence level. Each new service should come with its own test, and each new
-screen with a `@WebMvcTest`.
+collaborators, and `JobPositionServiceTests` for the job positions. `RestaurantRepositoryTests`,
+`EmployeeRepositoryTests` and `JobPositionRepositoryTests` cover the seed and the filters at the
+persistence level. Each new service should come with its own test, and each new screen with a
+`@WebMvcTest`.
+
+The comparisons that ignore the case and the accents have their own tests, on both levels: the
+repository tests check the filtering and the ordering of the folded columns, and the service
+tests check that the listing is sorted the French way.
 
 The `@WebMvcTest` slices name the controller they cover (`@WebMvcTest(EmployeeController.class)`).
 A slice that names none loads every controller of the application, and would then require a mock
 for every service of the application.
+
+The main menu is asserted as well, in every screen: `MenuAssertions` checks that the section of
+the page being displayed is the one highlighted in the banner.
 
 ---
 

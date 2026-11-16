@@ -166,14 +166,14 @@ Typical new-screen recipe:
 
 ## Where the project stands
 
-Stories 3 (restaurant list with filters) and 10 (collaborator list with filters) are **done**;
-story 2 (main menu) is **partial**. Every other story is todo. `documentation/backlog-trace.md`
-holds the per-story detail and must be kept in sync.
+Stories 3 (restaurant list with filters), 8 (job position list with filters) and 10 (collaborator
+list with filters) are **done**; story 2 (main menu) is **partial**. Every other story is todo.
+`documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
-**Agreed next work: stories 8, 9 and 16** — the job position list (8), its creation and
-editing (9), and the cross-network assignment search (16). The groundwork is already there:
-`JobPosition` and `JobPositionRepository` exist, `uk_job_position_title` enforces uniqueness,
-and `RestaurantSpecifications` is the pattern to copy for the filters.
+**Agreed next work: stories 9 and 16** — the creation and the editing of a job position (9), and
+the cross-network assignment search (16). The groundwork is already there: `JobPosition`,
+`JobPositionRepository` and `JobPositionSpecifications` exist, `uk_job_position_title` enforces
+uniqueness, and the listing of story 8 is the screen to build the form on.
 
 Story 11 (the collaborators without an assignment) is the natural continuation of story 10: the
 listing and its filter panel now exist, only the sub-query on the assignments is missing.
@@ -181,6 +181,10 @@ listing and its filter panel now exist, only the sub-query on the assignments is
 Note that story 16 is the first screen that combines several entities, so it needs a join —
 either a specification joining the four tables or a flat read model. It is a good moment to
 apply the layering above and to introduce a DTO per screen.
+
+Every text filter and every sort of the application ignores the case and the accents. The
+folding is in `repositories/FrenchText.java`; a new filter has to go through it rather than
+through a plain `lower(...)`.
 
 Authentication (stories 1 and 2) remains the item that **blocks any public deployment**, since
 the application is currently reachable without any authentication.

@@ -72,4 +72,56 @@ class RestaurantRepositoryTests {
 
         assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
+
+    /**
+     * A French user types "chateau" without the accent and still expects to find
+     * "WacDO Angers - Château".
+     */
+    @Test
+    void filtersOnNameIgnoringTheAccents() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.nameContains("chateau"));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+    }
+
+    /**
+     * A French user types "orleans" without the accent and still expects to find the restaurants
+     * of Orléans.
+     */
+    @Test
+    void filtersOnCityIgnoringTheAccents() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.cityContains("orleans"));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+    }
+
+    /**
+     * The sort ignores the accents: "WacDO Éclair - Test" comes before "WacDO Falaise - Test",
+     * although the accented character is compared after the others in the raw comparison.
+     */
+    @Test
+    @Transactional
+    void sortsByNameIgnoringTheAccents() {
+        restaurantRepository.saveAndFlush(restaurant("WacDO Éclair - Test"));
+        restaurantRepository.saveAndFlush(restaurant("WacDO Falaise - Test"));
+
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.sortByName())
+                .and(RestaurantSpecifications.cityContains("Testville"));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Restaurant::getName)
+                .containsExactly("WacDO Éclair - Test", "WacDO Falaise - Test");
+    }
+
+    private static Restaurant restaurant(String name) {
+        Restaurant restaurant = new Restaurant();
+        restaurant.setName(name);
+        restaurant.setAddress("1 Rue du Test");
+        restaurant.setPostalCode("75000");
+        restaurant.setCity("Testville");
+        return restaurant;
+    }
 }

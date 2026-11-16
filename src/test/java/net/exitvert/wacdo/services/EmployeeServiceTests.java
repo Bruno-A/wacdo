@@ -71,6 +71,40 @@ class EmployeeServiceTests {
         assertThat(results.getContent()).extracting(EmployeeSummary::lastName).containsExactly("McRoy");
     }
 
+    /**
+     * A French user types "chloe" without the accent and still expects to find Chloé Girard.
+     */
+    @Test
+    void filtersOnFirstNameIgnoringTheAccents() {
+        Page<EmployeeSummary> results = employeeService.search(null, "chloe", null, 0);
+
+        assertThat(results.getContent()).extracting(EmployeeSummary::firstName).containsExactly("Chloé");
+    }
+
+    /**
+     * The listing is sorted the French way: "Émile Testa" comes before "Zola Testa", although
+     * the accented character sorts after the others in the raw comparison.
+     */
+    @Test
+    void sortsTheCollaboratorsByLastNameIgnoringTheAccents() {
+        employeeRepository.saveAndFlush(employee("Émile", "emile.testa@wacdo.fr"));
+        employeeRepository.saveAndFlush(employee("Zola", "zola.testa@wacdo.fr"));
+
+        Page<EmployeeSummary> results = employeeService.search(null, "Testa", null, 0);
+
+        assertThat(results.getContent()).extracting(EmployeeSummary::lastName)
+                .containsExactly("Émile", "Zola");
+    }
+
+    private static Employee employee(String lastName, String email) {
+        Employee employee = new Employee();
+        employee.setLastName(lastName);
+        employee.setFirstName("Testa");
+        employee.setEmail(email);
+        employee.setHireDate(java.time.LocalDate.of(2026, 1, 1));
+        return employee;
+    }
+
     @Test
     void excludesTheSoftDeletedCollaborators() {
         Employee deleted = employeeRepository.findAll().getFirst();
