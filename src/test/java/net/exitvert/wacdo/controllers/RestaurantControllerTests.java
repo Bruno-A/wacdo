@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
 
-@WebMvcTest
+@WebMvcTest(RestaurantController.class)
 @AutoConfigureMockMvc
 class RestaurantControllerTests {
 

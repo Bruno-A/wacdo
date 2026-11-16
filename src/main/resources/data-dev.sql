@@ -55,6 +55,21 @@ INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, passwor
 VALUES ('Frite', 'Julie', 'julie.frite@wacdo.fr', DATE '2022-06-20', FALSE,
         '$2a$10$Ob2RSbl2ob.JZpBCOhqeeeARFiKOx73ShtiXlrL04.HMOYXSOILya');
 
+-- The rest of the team, to give the listing enough rows to paginate. They come after the four
+-- above, which keep their ids because the assignments refer to them by id (1, 2 and 4).
+-- None of them has a password: they are staff without access to the application.
+INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password) VALUES
+    ('Durand', 'Camille', 'camille.durand@wacdo.fr', DATE '2021-03-15', FALSE, NULL),
+    ('Moreau', 'Lucas', 'lucas.moreau@wacdo.fr', DATE '2020-09-01', FALSE, NULL),
+    ('Lefebvre', 'Emma', 'emma.lefebvre@wacdo.fr', DATE '2022-05-23', FALSE, NULL),
+    ('Fontaine', 'Hugo', 'hugo.fontaine@wacdo.fr', DATE '2018-11-12', FALSE, NULL),
+    ('Girard', 'Chloé', 'chloe.girard@wacdo.fr', DATE '2024-01-08', FALSE, NULL),
+    ('Rousseau', 'Théo', 'theo.rousseau@wacdo.fr', DATE '2023-06-19', FALSE, NULL),
+    ('Mercier', 'Manon', 'manon.mercier@wacdo.fr', DATE '2021-10-04', FALSE, NULL),
+    ('Blanc', 'Nathan', 'nathan.blanc@wacdo.fr', DATE '2022-02-28', FALSE, NULL),
+    ('Chevalier', 'Léa', 'lea.chevalier@wacdo.fr', DATE '2020-07-06', FALSE, NULL),
+    ('Gauthier', 'Antoine', 'antoine.gauthier@wacdo.fr', DATE '2023-12-11', FALSE, NULL);
+
 -- Current assignments (end_date IS NULL)
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
 VALUES (DATE '2024-01-01', NULL, 1, 1, 2);

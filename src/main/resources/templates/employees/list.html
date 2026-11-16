@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Collaborateurs')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-8 flex-1 flex flex-col lg:flex-row gap-8">
+
+    <aside class="w-full lg:w-80 shrink-0">
+        <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
+            <h2 class="font-bold text-lg mb-4">Filtrer l'Équipe</h2>
+            <form th:action="@{/employees}" method="get" class="space-y-4">
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Nom', 'lastName', 'Durand')}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Prénom', 'firstName', 'Marie')}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Email', 'email', 'marie@wacdo.fr')}"></div>
+                <div class="flex gap-2 mt-2">
+                    <button type="submit"
+                            class="flex-1 bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                        Appliquer les filtres
+                    </button>
+                    <a th:if="${panel.isActive()}" th:href="${panel.urlWithoutAll()}"
+                       class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                        Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </aside>
+
+    <section class="flex-1 flex flex-col gap-6">
+        <div>
+            <h2 class="brand-font text-2xl font-bold text-wacdo-dark">🍔 Gestion des Collaborateurs</h2>
+            <p class="text-sm text-wacdo-muted font-medium mt-0.5" th:text="${totalElements} + ' collaborateur(s)'">0</p>
+        </div>
+
+        <div class="flex flex-col gap-4">
+            <article th:each="employee : ${employees}"
+                     class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0">🧑‍🍳</div>
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2">
+                            <h3 class="font-bold text-lg" th:text="${employee.lastName + ' ' + employee.firstName}">Nom Prénom</h3>
+                            <span th:if="${employee.admin}"
+                                  class="bg-red-100 text-wacdo-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-red">ADMIN</span>
+                            <span class="bg-green-100 text-wacdo-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-success flex items-center gap-1">🟢 Actif</span>
+                        </div>
+                        <p class="text-sm text-wacdo-muted font-medium"
+                           th:text="${employee.email} + ' • Embauché le ' + ${#temporals.format(employee.hireDate, 'dd/MM/yyyy')}">
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <p th:if="${#lists.isEmpty(employees)}" class="text-sm text-wacdo-muted font-medium">
+                Aucun collaborateur ne correspond aux filtres.
+            </p>
+        </div>
+
+        <div class="flex items-center justify-between mt-4">
+            <p class="text-xs text-wacdo-muted font-semibold">
+                Page <span th:text="${page + 1}">1</span> sur <span th:text="${totalPages}">1</span>
+            </p>
+            <div class="flex gap-1.5">
+                <a th:if="${page > 0}" th:href="${panel.urlWithPage(page - 1)}"
+                   class="bg-white border-2 border-wacdo-dark cartoon-shadow-sm px-3 py-1.5 rounded-lg text-xs font-bold">Précédent</a>
+                <a th:if="${page + 1 < totalPages}" th:href="${panel.urlWithPage(page + 1)}"
+                   class="bg-wacdo-yellow border-2 border-wacdo-dark cartoon-shadow-sm px-3.5 py-1.5 rounded-lg text-xs font-bold cartoon-button">Suivant</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
