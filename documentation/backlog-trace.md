@@ -110,6 +110,9 @@ before "Manager de Restaurant". The panel is the very same `FilterPanel` and
 `fragments/filter-field.html` as the two other screens, and the *Fonctions* link of the banner
 now leads to this page.
 
+The entry points were wired as well: the *Fonctions* link of the banner and the *Fonctions*
+button of the home page lead to the listing.
+
 > The accents are folded by the database, with the `translate` function that H2 and PostgreSQL
 > both implement, and by the Java side for the searched value. See `repositories/FrenchText.java`
 > and the section *Portable filters* of `documentation/architecture.md`.
