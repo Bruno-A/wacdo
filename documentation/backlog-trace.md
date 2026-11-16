@@ -14,7 +14,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
-| 8 | Must Have | Liste des fonctions | Todo | — |
+| 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
 | 9 | Must Have | Créer et éditer une fonction | Todo | — |
 | 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
 | 11 | Should Have | Collaborateurs non affectés | Todo | — |
@@ -53,7 +53,7 @@ The four sections are present in the banner (`templates/fragments/layout.html`):
 Collaborateurs, Fonctions, Affectations.
 
 Not done: the sections are not yet hidden from non-administrators, there is no logout button,
-and only the Restaurants and Collaborateurs links point to a real page.
+and only the Restaurants, Collaborateurs and Fonctions links point to a real page.
 
 ### 3. Liste des restaurants filtrable — Done
 
@@ -92,10 +92,27 @@ needed for that part of the acceptance criteria.
 Needs the list of active collaborators and of job positions, and the creation of an
 `Assignment` with the current restaurant pre-selected.
 
-### 8. Liste des fonctions — Todo
+### 8. Liste des fonctions — Done
 
-`JobPosition` and `JobPositionRepository` already exist; only the controller, the template and
-the `title` uniqueness check are missing.
+`controllers/JobPositionController.java`, `services/JobPositionService.java`,
+`services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java` and
+`templates/job-positions/list.html`.
+
+Acceptance criteria:
+
+- *Affichage de la liste complète des intitulés de postes (ex: équipier polyvalent, manager)* —
+  done, the listing shows the title of every job position, ten per page like the two other
+  listings.
+
+Beyond the criteria: the listing is filtered by title, the filter and the sort ignore the case
+**and the accents** — "equipier" finds "Équipier polyvalent", and "Équipier polyvalent" comes
+before "Manager de Restaurant". The panel is the very same `FilterPanel` and
+`fragments/filter-field.html` as the two other screens, and the *Fonctions* link of the banner
+now leads to this page.
+
+> The accents are folded by the database, with the `translate` function that H2 and PostgreSQL
+> both implement, and by the Java side for the searched value. See `repositories/FrenchText.java`
+> and the section *Portable filters* of `documentation/architecture.md`.
 
 ### 9. Créer et éditer une fonction — Todo
 
@@ -191,7 +208,8 @@ Beyond the screens, these support almost every story and are already done:
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by story 10 and ready for story 11 |
-| `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications`, and still to be copied for story 16 |
+| `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and still to be copied for story 16 |
+| `FrenchText` | The folding of the French accents, applied by the database and by the Java side, for the sorts and the filters that ignore the case and the accents |
 | `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |
 | The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `EmployeeService` and their read models | The pattern to copy for every other screen: a service returning a read model |

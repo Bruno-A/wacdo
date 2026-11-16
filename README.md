@@ -16,7 +16,7 @@ WacDO. Projet de validation Spring Boot.
 |---|---|
 | Restaurants | Liste paginée, filtrable par nom, code postal et ville |
 | Collaborateurs | Liste paginée, filtrable par nom, prénom et email |
-| Fonctions | Intitulés des postes occupés dans l'enseigne |
+| Fonctions | Liste paginée des intitulés des postes, filtrable par intitulé |
 | Affectations | Affectation d'un collaborateur sur un poste et un restaurant, de sa date de début à sa date de fin |
 
 Les données ne sont jamais supprimées physiquement : une ligne porte un `deleted_at` et reste
@@ -178,8 +178,8 @@ DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacd
 ## État d'avancement
 
 Le projet est en cours de développement. Sur les 19 user stories du backlog, la liste des
-restaurants (story 3) et la liste des collaborateurs (story 10) sont terminées, et le menu
-principal (story 2) est partiellement en place.
+restaurants (story 3), la liste des collaborateurs (story 10) et la liste des fonctions (story 8)
+sont terminées, et le menu principal (story 2) est partiellement en place.
 Le détail est dans [`documentation/backlog-trace.md`](documentation/backlog-trace.md).
 
 > **Avant toute mise en ligne publique**, l'authentification (stories 1 et 2) doit être

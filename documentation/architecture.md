@@ -70,9 +70,9 @@ backlog describes — a restaurant with an active assignment cannot be deleted, 
 active while `end_date IS NULL`, only the active restaurants are listed — belong in
 `services/`.
 
-The service returns **read models** (`RestaurantSummary`, `EmployeeSummary`) rather than JPA
-entities, so the templates never depend on the persistence model and only the data actually
-displayed is loaded.
+The service returns **read models** (`RestaurantSummary`, `EmployeeSummary`, `JobPositionSummary`)
+rather than JPA entities, so the templates never depend on the persistence model and only the data
+actually displayed is loaded.
 
 ---
 
@@ -248,6 +248,28 @@ A searched value is **data, not a pattern**. `LikePattern` escapes the `%` and t
 may type, and declares the escape character in the generated `LIKE`. Without it, a "%" typed in
 a filter would match every row of the table.
 
+### Case and accent insensitive comparisons
+
+A French user types "equipier" and expects to find "Équipier polyvalent"; a list sorted
+alphabetically has to place "Équipier" before "Manager", although the accented characters are
+compared after the others by default.
+
+Both are handled by **folding** the text before comparing it: the accented characters are
+replaced by their unaccented counterpart, and the comparison is made in lower case.
+
+- In the database, the folding is done by the `translate(string, string, string)` function, which
+  **H2 and PostgreSQL both implement**, so the sort and the filter stay in the database and the
+  same SQL runs in the two environments.
+- In Java, the searched value is folded by `FrenchText.fold`, because it is bound as a parameter.
+
+The two sides have to be folded the same way, so `FrenchText` holds the list of the accented
+characters and computes their unaccented counterpart once and for all: the `translate` function
+pairs the two lists by their position, and they must never drift apart.
+
+> The sort is carried by the specification (`JobPositionSpecifications.sortByTitle`) rather than
+> by the page request, because a page request can only sort on a column. The specification leaves
+> the count query alone: an `ORDER BY` on an aggregate is rejected by PostgreSQL.
+
 ### Lazy loading
 `spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
 that keeps a session open during rendering hides N+1 query problems until they reach production.
@@ -413,6 +435,6 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No authentication | Every page is public | 1, 2 |
-| Only the restaurant list is implemented | The other screens do not exist yet | 5 to 17 |
+| Only three listings are implemented | The other screens do not exist yet | 4 to 7, 9, 11 to 17 |
 | No validation on the forms yet | The mandatory-field rules are not applied | 4, 12, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |
