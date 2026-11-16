@@ -1,8 +1,9 @@
 package net.exitvert.wacdo.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -11,12 +12,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 
+import net.exitvert.wacdo.repositories.JobPositionRepository;
+
 @SpringBootTest
 @Transactional
 class JobPositionServiceTests {
 
     @Autowired
     JobPositionService jobPositionService;
+
+    @Autowired
+    JobPositionRepository jobPositionRepository;
 
     /**
      * The listing is sorted the French way: "Équipier polyvalent" comes before "Manager de
@@ -80,6 +86,131 @@ class JobPositionServiceTests {
 
         assertThat(results.getNumber()).isZero();
         assertThat(results.getContent()).hasSize(3);
+    }
+
+    @Test
+    void findsAJobPositionByItsIdentifier() {
+        JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
+
+        assertThat(jobPositionService.findById(jobPosition.id()).title()).isEqualTo("Équipier polyvalent");
+    }
+
+    @Test
+    void refusesToFindAnUnknownJobPosition() {
+        assertThatThrownBy(() -> jobPositionService.findById(9999L))
+                .isInstanceOf(JobPositionNotFoundException.class);
+    }
+
+    @Test
+    void createsAJobPosition() {
+        JobPositionSummary created = jobPositionService.create("Cuisinier");
+
+        assertThat(created.id()).isNotNull();
+        assertThat(created.title()).isEqualTo("Cuisinier");
+        assertThat(jobPositionService.search("cuisinier", 0).getContent())
+                .extracting(JobPositionSummary::title)
+                .containsExactly("Cuisinier");
+    }
+
+    /**
+     * A title is never padded: the surrounding blanks are not part of it.
+     */
+    @Test
+    void trimsTheTitleOfACreatedJobPosition() {
+        JobPositionSummary created = jobPositionService.create("  Chef de rang  ");
+
+        assertThat(created.title()).isEqualTo("Chef de rang");
+    }
+
+    @Test
+    void refusesToCreateAJobPositionWhoseTitleIsAlreadyTaken() {
+        assertThatThrownBy(() -> jobPositionService.create("Manager de Restaurant"))
+                .isInstanceOf(DuplicateJobPositionTitleException.class);
+    }
+
+    /**
+     * Two titles are the same when they differ neither by their case nor by their accents.
+     */
+    @Test
+    void refusesToCreateAJobPositionWhoseTitleOnlyDiffersByItsCaseOrItsAccents() {
+        assertThatThrownBy(() -> jobPositionService.create("manager de restaurant"))
+                .isInstanceOf(DuplicateJobPositionTitleException.class);
+
+        assertThatThrownBy(() -> jobPositionService.create("equipier polyvalent"))
+                .isInstanceOf(DuplicateJobPositionTitleException.class);
+    }
+
+    @Test
+    void updatesTheTitleOfAJobPosition() {
+        JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
+
+        JobPositionSummary updated = jobPositionService.update(jobPosition.id(), "Employé polyvalent");
+
+        assertThat(updated.title()).isEqualTo("Employé polyvalent");
+        assertThat(jobPositionRepository.findById(jobPosition.id()).orElseThrow().getTitle())
+                .isEqualTo("Employé polyvalent");
+    }
+
+    /**
+     * A job position may keep its own title while being edited.
+     */
+    @Test
+    void letsAJobPositionKeepItsOwnTitle() {
+        JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
+
+        JobPositionSummary updated = jobPositionService.update(jobPosition.id(), "Équipier polyvalent");
+
+        assertThat(updated.title()).isEqualTo("Équipier polyvalent");
+    }
+
+    @Test
+    void refusesToUpdateAJobPositionToTheTitleOfAnotherOne() {
+        JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
+
+        assertThatThrownBy(() -> jobPositionService.update(jobPosition.id(), "Manager de Restaurant"))
+                .isInstanceOf(DuplicateJobPositionTitleException.class);
+    }
+
+    /**
+     * The title of another job position is taken even when it differs by its accents only.
+     */
+    @Test
+    void refusesToUpdateAJobPositionToTheAccentedTitleOfAnotherOne() {
+        JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
+
+        assertThatThrownBy(() -> jobPositionService.update(jobPosition.id(), "manager de restaurant"))
+                .isInstanceOf(DuplicateJobPositionTitleException.class);
+    }
+
+    @Test
+    void refusesToUpdateAnUnknownJobPosition() {
+        assertThatThrownBy(() -> jobPositionService.update(9999L, "Cuisinier"))
+                .isInstanceOf(JobPositionNotFoundException.class);
+    }
+
+    /**
+     * The acceptance criteria ask for the update timestamp to be refreshed when a job position
+     * is edited.
+     */
+    @Test
+    void refreshesTheUpdateTimestampWhenAJobPositionIsEdited() throws InterruptedException {
+        JobPositionSummary created = jobPositionService.create("Timbreuse");
+        jobPositionRepository.flush();
+
+        LocalDateTime before = jobPositionRepository.findById(created.id()).orElseThrow().getUpdatedAt();
+
+        Thread.sleep(10);
+
+        jobPositionService.update(created.id(), "Timbreuse polyvalente");
+        jobPositionRepository.flush();
+
+        LocalDateTime after = jobPositionRepository.findById(created.id()).orElseThrow().getUpdatedAt();
+
+        assertThat(after).isAfter(before);
+    }
+
+    private JobPositionSummary jobPositionWithTitle(String title) {
+        return jobPositionService.search(title, 0).getContent().get(0);
     }
 
     private static List<String> titlesOf(Page<JobPositionSummary> page) {

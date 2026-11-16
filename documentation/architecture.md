@@ -74,6 +74,21 @@ The service returns **read models** (`RestaurantSummary`, `EmployeeSummary`, `Jo
 rather than JPA entities, so the templates never depend on the persistence model and only the data
 actually displayed is loaded.
 
+### The write flows
+
+The screens that create or edit a row follow the same three steps, and each of them stays in
+its layer:
+
+| Step | Layer | What it does |
+|---|---|---|
+| The form | `controllers` | `JobPositionForm` holds the fields the browser sends, with the validation annotations and their French messages |
+| The rule | `services` | The service decides whether the operation is allowed, and raises a domain exception when it is not |
+| The outcome | `controllers` | The controller catches the exception, puts the reason on the field and displays the form again |
+
+A business failure is a **domain exception** (`DuplicateJobPositionTitleException`,
+`JobPositionNotFoundException`), not an HTTP status: the service raises it, and the controller
+decides what the client receives — a field error, or a `404` page.
+
 ---
 
 ## 3. Dependency choices and their rationale
@@ -271,6 +286,10 @@ sorts of the restaurants (name, postal code, city), of the collaborators (last n
 name, email) and of the job positions (title). `FrenchText.contains` builds the predicate and
 `FrenchText.folded` the expression, so a new filter has nothing to reinvent.
 
+The **uniqueness of a job position title** goes through it as well
+(`JobPositionSpecifications.hasFoldedTitle`): "equipier polyvalent" is the same title as
+"Équipier polyvalent", for the user as well as for the database.
+
 > The sort is carried by the specification (`SortSpecification`, used by
 > `RestaurantSpecifications.sortByName`, `EmployeeSpecifications.sortByLastName` and
 > `JobPositionSpecifications.sortByTitle`) rather than by the page request, because a page
@@ -352,6 +371,21 @@ are therefore siblings inside a single positioned container.
 This failure is silent. axe-core and Lighthouse both keep passing, because they read the DOM
 rather than the accessibility tree. Only a snapshot of the accessibility tree reveals it, which
 is why `RestaurantControllerTests` asserts the structure directly.
+
+#### The creation and edition forms
+
+A form screen (`templates/job-positions/form.html`) renders a single card with the fields, the
+error messages and the two buttons — **« Enregistrer »** and **« Annuler »**. The same template
+serves the creation and the edition: the controller tells it, through the `editing` model
+attribute, which one it is, and which URL the form posts to.
+
+The form follows the **Post/Redirect/Get** pattern: a successful submission redirects to the
+listing, which then displays a confirmation message carried by a flash attribute. The user can
+therefore refresh the listing without creating a second job position.
+
+> The label, the input and the error message are siblings inside a single container, exactly
+> like the fields of a filter panel: an input wrapped in an extra element loses its `textbox`
+> role.
 
 ### Performance
 The application must be quick to use, so:
@@ -447,6 +481,12 @@ The comparisons that ignore the case and the accents have their own tests, on bo
 repository tests check the filtering and the ordering of the folded columns, and the service
 tests check that the listing is sorted the French way.
 
+The write flows are tested on the three levels as well: `JobPositionServiceTests` checks that a
+job position is created, that a duplicate title is refused, that the update timestamp is
+refreshed by an edition and that an unknown identifier is refused;
+`JobPositionControllerTests` checks the forms, the validation messages, the redirects and the
+`404` page.
+
 The `@WebMvcTest` slices name the controller they cover (`@WebMvcTest(EmployeeController.class)`).
 A slice that names none loads every controller of the application, and would then require a mock
 for every service of the application.
@@ -463,6 +503,6 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No authentication | Every page is public | 1, 2 |
-| Only three listings are implemented | The other screens do not exist yet | 4 to 7, 9, 11 to 17 |
-| No validation on the forms yet | The mandatory-field rules are not applied | 4, 12, 14 |
+| Only three listings are implemented | The other screens do not exist yet | 4 to 7, 11 to 17 |
+| The forms of the other screens are not validated yet | The mandatory-field rules are not applied | 4, 12, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

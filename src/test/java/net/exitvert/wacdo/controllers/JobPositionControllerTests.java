@@ -3,9 +3,15 @@ package net.exitvert.wacdo.controllers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
@@ -21,7 +27,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.util.HtmlUtils;
 
+import net.exitvert.wacdo.services.DuplicateJobPositionTitleException;
+import net.exitvert.wacdo.services.JobPositionNotFoundException;
 import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.JobPositionSummary;
 
@@ -118,14 +128,210 @@ class JobPositionControllerTests {
         String html = mockMvc.perform(get("/job-positions").param("title", "Équipier"))
                 .andReturn().getResponse().getContentAsString();
 
+        assertInputIsNotWrapped(html);
+    }
+
+    /**
+     * The acceptance criteria ask for a creation button on the listing.
+     */
+    @Test
+    void offersACreationButtonOnTheListing() throws Exception {
+        givenJobPositions("Équipier polyvalent");
+
+        mockMvc.perform(get("/job-positions"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Nouvelle fonction")))
+                .andExpect(content().string(Matchers.containsString("href=\"/job-positions/new\"")));
+    }
+
+    /**
+     * The acceptance criteria ask for an edition button on each job position.
+     */
+    @Test
+    void offersAnEditionButtonOnEachJobPosition() throws Exception {
+        when(jobPositionService.search(any(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(new JobPositionSummary(7L, "Équipier polyvalent")),
+                        PageRequest.of(0, 10), 1));
+
+        mockMvc.perform(get("/job-positions"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Modifier")))
+                .andExpect(content().string(Matchers.containsString("href=\"/job-positions/7/edit\"")));
+    }
+
+    @Test
+    void rendersTheCreationForm() throws Exception {
+        mockMvc.perform(get("/job-positions/new"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Nouvelle fonction")))
+                .andExpect(content().string(Matchers.containsString("action=\"/job-positions\"")))
+                .andExpect(content().string(Matchers.containsString("Enregistrer")))
+                .andExpect(content().string(Matchers.containsString("Annuler")));
+    }
+
+    @Test
+    void highlightsTheJobPositionsSectionInTheMenuOfTheCreationForm() throws Exception {
+        String html = mockMvc.perform(get("/job-positions/new"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuHighlights(html, "Fonctions", "Restaurants", "Collaborateurs");
+    }
+
+    @Test
+    void keepsTheInputOfTheCreationFormOutOfAnyWrapperElement() throws Exception {
+        String html = mockMvc.perform(get("/job-positions/new"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertInputIsNotWrapped(html);
+    }
+
+    @Test
+    void createsAJobPosition() throws Exception {
+        when(jobPositionService.create(anyString())).thenReturn(new JobPositionSummary(8L, "Cuisinier"));
+
+        mockMvc.perform(post("/job-positions").param("title", "Cuisinier"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/job-positions"));
+
+        verify(jobPositionService).create("Cuisinier");
+    }
+
+    /**
+     * The title is mandatory: the form is displayed again, with the reason of the refusal.
+     */
+    @Test
+    void refusesToCreateAJobPositionWithoutATitle() throws Exception {
+        String html = render(post("/job-positions").param("title", "  "));
+
+        assertThat(html).contains("L'intitulé de la fonction est obligatoire.");
+
+        verify(jobPositionService, never()).create(anyString());
+    }
+
+    @Test
+    void refusesToCreateAJobPositionWhoseTitleIsAlreadyTaken() throws Exception {
+        when(jobPositionService.create(anyString()))
+                .thenThrow(new DuplicateJobPositionTitleException("Cuisinier"));
+
+        String html = render(post("/job-positions").param("title", "Cuisinier"));
+
+        assertThat(html).contains("Une fonction porte déjà l'intitulé");
+    }
+
+    @Test
+    void rendersTheEditionFormWithTheCurrentTitle() throws Exception {
+        when(jobPositionService.findById(7L)).thenReturn(new JobPositionSummary(7L, "Équipier polyvalent"));
+
+        String html = render(get("/job-positions/7/edit"));
+
+        assertThat(html).contains("Modifier la fonction");
+        assertThat(html).contains("action=\"/job-positions/7\"");
+        assertThat(html).contains("value=\"Équipier polyvalent\"");
+    }
+
+    @Test
+    void keepsTheInputOfTheEditionFormOutOfAnyWrapperElement() throws Exception {
+        when(jobPositionService.findById(7L)).thenReturn(new JobPositionSummary(7L, "Équipier polyvalent"));
+
+        String html = mockMvc.perform(get("/job-positions/7/edit"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertInputIsNotWrapped(html);
+    }
+
+    @Test
+    void updatesAJobPosition() throws Exception {
+        when(jobPositionService.update(eq(7L), anyString()))
+                .thenReturn(new JobPositionSummary(7L, "Employé polyvalent"));
+
+        mockMvc.perform(post("/job-positions/7").param("title", "Employé polyvalent"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/job-positions"));
+
+        verify(jobPositionService).update(7L, "Employé polyvalent");
+    }
+
+    @Test
+    void refusesToUpdateAJobPositionWithoutATitle() throws Exception {
+        String html = render(post("/job-positions/7").param("title", ""));
+
+        assertThat(html).contains("L'intitulé de la fonction est obligatoire.");
+
+        verify(jobPositionService, never()).update(eq(7L), anyString());
+    }
+
+    @Test
+    void refusesToUpdateAJobPositionToATitleAlreadyTaken() throws Exception {
+        when(jobPositionService.update(eq(7L), anyString()))
+                .thenThrow(new DuplicateJobPositionTitleException("Manager de Restaurant"));
+
+        String html = render(post("/job-positions/7").param("title", "Manager de Restaurant"));
+
+        assertThat(html).contains("Une fonction porte déjà l'intitulé");
+    }
+
+    /**
+     * A job position that does not exist has no screen: the client is told that the page it
+     * asked for does not exist.
+     */
+    @Test
+    void returnsNotFoundWhenTheJobPositionDoesNotExist() throws Exception {
+        when(jobPositionService.findById(9999L)).thenThrow(new JobPositionNotFoundException(9999L));
+
+        mockMvc.perform(get("/job-positions/9999/edit"))
+                .andExpect(status().isNotFound());
+    }
+
+    /**
+     * The error page is rendered outside of a controller, so it has no menu — but it still
+     * tells the user what happened and how to go back.
+     */
+    @Test
+    void rendersTheErrorPageWhenTheJobPositionDoesNotExist() throws Exception {
+        when(jobPositionService.findById(9999L)).thenThrow(new JobPositionNotFoundException(9999L));
+
+        String html = render(get("/job-positions/9999/edit"));
+
+        assertThat(html).contains("Page introuvable");
+        assertThat(html).contains("href=\"/job-positions\"");
+    }
+
+    /**
+     * After a creation, the listing confirms it.
+     */
+    @Test
+    void confirmsTheCreationOnTheListing() throws Exception {
+        givenJobPositions("Équipier polyvalent");
+
+        String html = render(get("/job-positions")
+                .flashAttr("successMessage", "La fonction « Cuisinier » a été créée."));
+
+        assertThat(html).contains("La fonction « Cuisinier » a été créée.");
+    }
+
+    /**
+     * Asserts that the label and the input of the form are siblings: nothing may open an
+     * element between them.
+     */
+    private static void assertInputIsNotWrapped(String html) {
         Matcher labelTag = Pattern.compile("<label[^>]*for=\"title\"[^>]*>.*?</label>", Pattern.DOTALL).matcher(html);
         Matcher inputTag = Pattern.compile("<input[^>]*id=\"title\"[^>]*>").matcher(html);
 
         assertThat(labelTag.find()).isTrue();
         assertThat(inputTag.find()).isTrue();
 
-        // Nothing may open an element between the label and the input.
         String between = html.substring(labelTag.end(), inputTag.start());
         assertThat(between).doesNotContain("<");
+    }
+
+    /**
+     * The rendered page, with the HTML entities resolved.
+     *
+     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
+     * so the assertions read what the browser reads.
+     */
+    private String render(MockHttpServletRequestBuilder request) throws Exception {
+        return HtmlUtils.htmlUnescape(mockMvc.perform(request)
+                .andReturn().getResponse().getContentAsString());
     }
 }

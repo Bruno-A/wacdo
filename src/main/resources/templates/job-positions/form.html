@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fonctions')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-3xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
+
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark"
+            th:text="${editing} ? 'Modifier la fonction' : 'Nouvelle fonction'">Nouvelle fonction</h2>
+        <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
+            L'intitulé de la fonction est obligatoire et doit être unique.
+        </p>
+
+        <!--
+            The label, the input and the error message are siblings inside a single container:
+            an input nested in an extra element loses its "textbox" role in the accessibility
+            tree, and screen readers stop announcing it as a field.
+        -->
+        <form th:object="${form}" th:action="${action}" method="post" class="space-y-4">
+            <div>
+                <label for="title" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Intitulé</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="Équipier polyvalent"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    L'intitulé de la fonction est obligatoire.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit"
+                        class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Enregistrer
+                </button>
+                <a th:href="@{/job-positions}"
+                   class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -166,14 +166,14 @@ Typical new-screen recipe:
 
 ## Where the project stands
 
-Stories 3 (restaurant list with filters), 8 (job position list with filters) and 10 (collaborator
-list with filters) are **done**; story 2 (main menu) is **partial**. Every other story is todo.
-`documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
+Stories 3 (restaurant list with filters), 8 (job position list with filters), 9 (job position
+creation and edition) and 10 (collaborator list with filters) are **done**; story 2 (main menu)
+is **partial**. Every other story is todo. `documentation/backlog-trace.md` holds the per-story
+detail and must be kept in sync.
 
-**Agreed next work: stories 9 and 16** — the creation and the editing of a job position (9), and
-the cross-network assignment search (16). The groundwork is already there: `JobPosition`,
-`JobPositionRepository` and `JobPositionSpecifications` exist, `uk_job_position_title` enforces
-uniqueness, and the listing of story 8 is the screen to build the form on.
+**Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
+there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and
+the folded filters of the three listings are the pattern to copy.
 
 Story 11 (the collaborators without an assignment) is the natural continuation of story 10: the
 listing and its filter panel now exist, only the sub-query on the assignments is missing.
@@ -185,6 +185,11 @@ apply the layering above and to introduce a DTO per screen.
 Every text filter and every sort of the application ignores the case and the accents. The
 folding is in `repositories/FrenchText.java`; a new filter has to go through it rather than
 through a plain `lower(...)`.
+
+Every screen that creates or edits a row follows the same write flow: a form object in
+`controllers`, a domain exception raised by the service, and a field error displayed by the
+controller. `controllers/JobPositionForm.java` and the job position screens are the pattern to
+copy for the restaurants (stories 4 and 6) and the collaborators (stories 12 and 14).
 
 Authentication (stories 1 and 2) remains the item that **blocks any public deployment**, since
 the application is currently reachable without any authentication.

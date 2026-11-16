@@ -16,11 +16,13 @@ WacDO. Projet de validation Spring Boot.
 |---|---|
 | Restaurants | Liste paginée, filtrable par nom, code postal et ville |
 | Collaborateurs | Liste paginée, filtrable par nom, prénom et email |
-| Fonctions | Liste paginée des intitulés des postes, filtrable par intitulé |
+| Fonctions | Liste paginée des intitulés des postes, filtrable par intitulé, avec création et modification |
 | Affectations | Affectation d'un collaborateur sur un poste et un restaurant, de sa date de début à sa date de fin |
 
 Les filtres et les tris ignorent la casse et les accents : « orleans » trouve les restaurants
-d'Orléans, « chloe » trouve Chloé Girard, et les listes sont triées à la française.
+d'Orléans, « chloe » trouve Chloé Girard, et les listes sont triées à la française. L'intitulé
+d'une fonction est unique à la casse et aux accents près : « equipier polyvalent » désigne
+déjà « Équipier polyvalent ».
 
 Les données ne sont jamais supprimées physiquement : une ligne porte un `deleted_at` et reste
 visible dans l'historique des affectations.

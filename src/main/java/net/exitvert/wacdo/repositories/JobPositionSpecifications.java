@@ -26,6 +26,27 @@ public final class JobPositionSpecifications {
     }
 
     /**
+     * Restrict the query to the job positions whose title is the given one.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides, so that "equipier
+     * polyvalent" and "Équipier polyvalent" are the same title. It is what makes the title
+     * unique for the user, and not only for the database.
+     */
+    public static Specification<JobPosition> hasFoldedTitle(String title) {
+        return (root, query, builder) -> builder.equal(
+                FrenchText.folded(builder, root.get("title")), FrenchText.fold(title));
+    }
+
+    /**
+     * Restrict the query to the job positions that are not the given one.
+     *
+     * <p>It lets a job position keep its own title while being edited.
+     */
+    public static Specification<JobPosition> idNot(Long id) {
+        return (root, query, builder) -> builder.notEqual(root.get("id"), id);
+    }
+
+    /**
      * Sort the job positions by title, ignoring the case and the accents.
      *
      * <p>A plain sort would place "Équipier polyvalent" after "Responsable de Quart", because

@@ -13,9 +13,9 @@ import net.exitvert.wacdo.repositories.JobPositionSpecifications;
 /**
  * Business logic of the job positions.
  *
- * <p>This layer owns the rules of the domain: how the search criteria combine and how the
- * results are paginated. The controllers only translate an HTTP request into a call to this
- * service, and the repositories only talk to the database.
+ * <p>This layer owns the rules of the domain: how the search criteria combine, how the results
+ * are paginated, and what a valid job position is. The controllers only translate an HTTP
+ * request into a call to this service, and the repositories only talk to the database.
  */
 @Service
 @Transactional(readOnly = true)
@@ -47,5 +47,87 @@ public class JobPositionService {
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return jobPositionRepository.findAll(filters, pageRequest).map(JobPositionSummary::from);
+    }
+
+    /**
+     * Returns the job position of the given identifier.
+     *
+     * @param id identifier of the job position
+     * @throws JobPositionNotFoundException when no job position carries that identifier
+     */
+    public JobPositionSummary findById(Long id) {
+        return JobPositionSummary.from(jobPositionRepository.findById(id)
+                .orElseThrow(() -> new JobPositionNotFoundException(id)));
+    }
+
+    /**
+     * Creates a job position.
+     *
+     * <p>The title is trimmed, and it has to be free: no other job position may carry the same
+     * title, neither with another case nor with another accent.
+     *
+     * @param title the title of the job position
+     * @return the created job position
+     * @throws DuplicateJobPositionTitleException when the title is already taken
+     */
+    @Transactional
+    public JobPositionSummary create(String title) {
+        String trimmed = trim(title);
+        checkTitleIsFree(trimmed, null);
+
+        JobPosition jobPosition = new JobPosition();
+        jobPosition.setTitle(trimmed);
+
+        return JobPositionSummary.from(jobPositionRepository.save(jobPosition));
+    }
+
+    /**
+     * Updates the title of a job position.
+     *
+     * <p>The title is trimmed, and it has to be free: the job position may keep its own title,
+     * but no other job position may carry the same one. The technical update timestamp of the
+     * row is refreshed by the persistence layer.
+     *
+     * @param id    identifier of the job position to update
+     * @param title the new title
+     * @return the updated job position
+     * @throws JobPositionNotFoundException      when no job position carries that identifier
+     * @throws DuplicateJobPositionTitleException when the title is already taken
+     */
+    @Transactional
+    public JobPositionSummary update(Long id, String title) {
+        JobPosition jobPosition = jobPositionRepository.findById(id)
+                .orElseThrow(() -> new JobPositionNotFoundException(id));
+
+        String trimmed = trim(title);
+        checkTitleIsFree(trimmed, id);
+
+        jobPosition.setTitle(trimmed);
+
+        return JobPositionSummary.from(jobPositionRepository.save(jobPosition));
+    }
+
+    /**
+     * Checks that no other job position carries the given title.
+     *
+     * @param title       the title to check, already trimmed
+     * @param excludedId  the identifier of the job position allowed to carry that title, or
+     *                    {@code null} when a new job position is being created
+     */
+    private void checkTitleIsFree(String title, Long excludedId) {
+        Specification<JobPosition> sameTitle = JobPositionSpecifications.hasFoldedTitle(title);
+
+        if (excludedId != null) {
+            sameTitle = sameTitle.and(JobPositionSpecifications.idNot(excludedId));
+        }
+
+        if (jobPositionRepository.exists(sameTitle)) {
+            throw new DuplicateJobPositionTitleException(title);
+        }
+    }
+
+    /** The title without its surrounding blanks, since a title is never padded. */
+    private static String trim(String title) {
+        return title == null ? "" : title.trim();
     }
 }

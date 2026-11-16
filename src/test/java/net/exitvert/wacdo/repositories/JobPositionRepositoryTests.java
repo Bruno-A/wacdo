@@ -56,4 +56,42 @@ class JobPositionRepositoryTests {
 
         assertThat(jobPositionRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
+
+    /**
+     * Two titles are the same when they differ neither by their case nor by their accents: a
+     * user typing "equipier polyvalent" is naming "Équipier polyvalent".
+     */
+    @Test
+    void findsTheJobPositionsWithTheSameTitleIgnoringTheCaseAndTheAccents() {
+        Specification<JobPosition> filters = JobPositionSpecifications.hasFoldedTitle("equipier polyvalent");
+
+        assertThat(jobPositionRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+    }
+
+    @Test
+    void tellsWhetherATitleIsAlreadyTaken() {
+        Specification<JobPosition> filters = JobPositionSpecifications.hasFoldedTitle("MANAGER DE RESTAURANT");
+
+        assertThat(jobPositionRepository.exists(filters)).isTrue();
+    }
+
+    @Test
+    void tellsWhetherATitleIsFree() {
+        Specification<JobPosition> filters = JobPositionSpecifications.hasFoldedTitle("Cuisinier");
+
+        assertThat(jobPositionRepository.exists(filters)).isFalse();
+    }
+
+    /**
+     * A job position has to be able to keep its own title while being edited.
+     */
+    @Test
+    void excludesTheJobPositionItselfFromATitleSearch() {
+        JobPosition jobPosition = jobPositionRepository.findAll().get(0);
+
+        Specification<JobPosition> filters = JobPositionSpecifications.hasFoldedTitle(jobPosition.getTitle())
+                .and(JobPositionSpecifications.idNot(jobPosition.getId()));
+
+        assertThat(jobPositionRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
+    }
 }

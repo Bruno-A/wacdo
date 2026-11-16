@@ -27,9 +27,20 @@
     </aside>
 
     <section class="flex-1 flex flex-col gap-6">
-        <div>
-            <h2 class="brand-font text-2xl font-bold text-wacdo-dark">🎩 Gestion des Fonctions</h2>
-            <p class="text-sm text-wacdo-muted font-medium mt-0.5" th:text="${totalElements} + ' fonction(s)'">0</p>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h2 class="brand-font text-2xl font-bold text-wacdo-dark">🎩 Gestion des Fonctions</h2>
+                <p class="text-sm text-wacdo-muted font-medium mt-0.5" th:text="${totalElements} + ' fonction(s)'">0</p>
+            </div>
+            <a th:href="@{/job-positions/new}"
+               class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                + Nouvelle fonction
+            </a>
+        </div>
+
+        <div th:if="${successMessage}"
+             class="bg-green-100 border-2 border-wacdo-success text-wacdo-success font-bold rounded-xl px-4 py-3">
+            <p th:text="${successMessage}">La fonction a été créée.</p>
         </div>
 
         <div class="flex flex-col gap-4">
@@ -41,6 +52,10 @@
                         <h3 class="font-bold text-lg" th:text="${jobPosition.title}">Intitulé du poste</h3>
                     </div>
                 </div>
+                <a th:href="@{/job-positions/{id}/edit(id=${jobPosition.id})}"
+                   class="bg-wacdo-yellow hover:bg-yellow-400 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold px-3 py-2 rounded-xl transition-all">
+                    Modifier
+                </a>
             </article>
 
             <p th:if="${#lists.isEmpty(jobPositions)}" class="text-sm text-wacdo-muted font-medium">

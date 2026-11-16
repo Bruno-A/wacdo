@@ -15,7 +15,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 6 | Should Have | Modifier un restaurant | Todo | — |
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
-| 9 | Must Have | Créer et éditer une fonction | Todo | — |
+| 9 | Must Have | Créer et éditer une fonction | **Done** | `controllers/JobPositionController.java`, `controllers/JobPositionForm.java`, `services/JobPositionService.java`, `templates/job-positions/form.html` |
 | 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
 | 11 | Should Have | Collaborateurs non affectés | Todo | — |
 | 12 | Must Have | Créer un collaborateur | Todo | — |
@@ -123,10 +123,35 @@ button of the home page lead to the listing.
 > two other listings. See `repositories/FrenchText.java` and the section *Case and accent
 > insensitive comparisons* of `documentation/architecture.md`.
 
-### 9. Créer et éditer une fonction — Todo
+### 9. Créer et éditer une fonction — Done
 
-The `uk_job_position_title` unique constraint already exists in `V1__baseline.sql`, so a
-duplicate title is rejected by the database as well as by the form validation.
+`controllers/JobPositionController.java`, `controllers/JobPositionForm.java`,
+`services/JobPositionService.java`, `services/DuplicateJobPositionTitleException.java`,
+`services/JobPositionNotFoundException.java`, `repositories/JobPositionSpecifications.java`,
+`templates/job-positions/list.html` and `templates/job-positions/form.html`.
+
+Acceptance criteria:
+
+- *Bouton de création et bouton d'édition sur chaque fonction* — done, the listing offers a
+  **« + Nouvelle fonction »** button, and every card carries a **« Modifier »** button leading to
+  the edition form of that job position.
+- *Champ title obligatoire et unique* — done, the title is mandatory (`@NotBlank`) and unique.
+  The uniqueness **ignores the case and the accents**: "equipier polyvalent" is refused when
+  "Équipier polyvalent" exists, and the refusal is displayed under the field, with the title
+  the user typed kept.
+- *Mise à jour de updated_at lors de l'édition* — done, the persistence layer refreshes the
+  technical update timestamp of the row on every edition.
+
+Beyond the criteria: the form is a plain `JobPositionForm` bound by the controller, the
+validation messages are French, and the creation and the edition end with a redirect to the
+listing — the *Post/Redirect/Get* pattern — which displays a confirmation message. The
+titles are trimmed, and an unknown identifier answers `404` with a French error page
+(`templates/error/404.html`).
+
+> The uniqueness is checked in the database, with the same folding as the filters: the
+> `hasFoldedTitle` specification compares the folded title, so the check behaves the same on
+> H2 and on PostgreSQL. The `uk_job_position_title` constraint remains the last line of
+> defence.
 
 ### 10. Liste des collaborateurs filtrable — Done
 
@@ -225,6 +250,7 @@ Beyond the screens, these support almost every story and are already done:
 | `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |
 | The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `EmployeeService` and their read models | The pattern to copy for every other screen: a service returning a read model |
+| `JobPositionForm` + the write flow of story 9 | The pattern to copy for the forms of stories 4, 12 and 14: a form object, a domain exception, a field error |
 | Pagination on the restaurant and collaborator lists | The pattern to copy for every other list |
 | `LikePattern` | The escaping of the wildcards a searched value may contain, for every filter of every screen |
 | French interface and Tailwind layout fragment | The look to reuse on every new screen |

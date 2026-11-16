@@ -43,7 +43,11 @@
                 <p class="text-white text-xs font-semibold opacity-90 tracking-wider uppercase">C'est tout ce que j'affecte</p>
             </div>
         </a>
-        <nav class="flex flex-wrap items-center gap-2 sm:gap-4">
+        <!--
+            The menu is absent from the error pages: they are rendered outside of a controller,
+            so the navigation advice does not build it for them.
+        -->
+        <nav th:if="${nav != null}" class="flex flex-wrap items-center gap-2 sm:gap-4">
             <a th:each="section : ${nav.sections()}" th:href="${section.path()}" th:text="${section.label()}"
                th:classappend="${nav.isActive(section)} ? 'bg-wacdo-yellow' : 'bg-white hover:bg-orange-50'"
                class="text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all">
