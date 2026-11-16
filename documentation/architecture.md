@@ -372,6 +372,16 @@ This failure is silent. axe-core and Lighthouse both keep passing, because they 
 rather than the accessibility tree. Only a snapshot of the accessibility tree reveals it, which
 is why `RestaurantControllerTests` asserts the structure directly.
 
+#### The focus of the first field
+
+The **first field of a form takes the focus when the page opens**, so that the user can type
+without clicking the field first. The `autofocus` attribute of HTML is enough for that, and the
+application has no JavaScript.
+
+The filter panel passes the flag to the `filter-field` fragment, so that only the first field of
+a panel is focused. The shared form of the creation and of the edition carries the attribute
+directly.
+
 #### The creation and edition forms
 
 A form screen (`templates/job-positions/form.html`) renders a single card with the fields, the

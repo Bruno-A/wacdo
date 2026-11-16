@@ -18,11 +18,15 @@
             The label, the input and the error message are siblings inside a single container:
             an input nested in an extra element loses its "textbox" role in the accessibility
             tree, and screen readers stop announcing it as a field.
+
+            The field takes the focus when the page opens, so that the user can type without
+            clicking it first. The autofocus attribute is enough for that: the application has
+            no JavaScript.
         -->
         <form th:object="${form}" th:action="${action}" method="post" class="space-y-4">
             <div>
                 <label for="title" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Intitulé</label>
-                <input type="text" id="title" th:field="*{title}" placeholder="Équipier polyvalent"
+                <input type="text" id="title" th:field="*{title}" placeholder="Équipier polyvalent" autofocus
                        class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
                 <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"
                    class="text-sm text-wacdo-danger font-semibold mt-1">

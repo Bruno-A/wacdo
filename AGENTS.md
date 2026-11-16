@@ -336,8 +336,9 @@ CSS live in `templates/fragments/layout.html`; every page reuses that fragment.
 
 A filter panel is a `FilterPanel` (in the `views/` package, built by the controller) plus the
 `fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
-The restaurant and collaborator screens (stories 3 and 10) reuse them; the assignment screen
-(story 16) has to do the same.
+The fragment takes five parameters — the panel, the label, the name, the placeholder and the
+focus flag. The restaurant, collaborator and job position screens (stories 3, 10 and 8) reuse
+them; the assignment screen (story 16) has to do the same.
 
 **The reset actions are plain links — the application has no JavaScript.** Each field shows a
 `✕` only when its criterion is applied; clicking it drops that single criterion and keeps the
@@ -354,6 +355,16 @@ because they read the DOM rather than the AX tree. To see it, snapshot the page 
 So the label, the input and the reset link must be **siblings** inside a single positioned
 container. `fragments/filter-field.html` shows the correct structure, and
 `RestaurantControllerTests.keepsTheInputOutOfAnyWrapperElement` fails if the input is nested.
+
+### The first field of a form takes the focus
+
+When a form opens, **its first field takes the focus**, so that the user can type without
+clicking the field first. The `autofocus` attribute of HTML is enough for that, and the
+application has no JavaScript.
+
+The `filter-field` fragment takes the flag as its last parameter (`th:autofocus`), so only the
+first field of a panel is focused. A form of its own carries the attribute directly.
+`FormAssertions.assertFieldIsFocused` checks it.
 
 ### Performance
 

@@ -136,4 +136,20 @@ class RestaurantControllerTests {
         String between = html.substring(labelTag.end(), inputTag.start());
         assertThat(between).doesNotContain("<");
     }
+
+    /**
+     * The first field of the form takes the focus, so that the user can type without clicking
+     * the field first. The other fields do not.
+     */
+    @Test
+    void focusesTheFirstFieldOfTheFilterPanel() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        String html = mockMvc.perform(get("/restaurants"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "name");
+        FormAssertions.assertFieldIsNotFocused(html, "postalCode");
+        FormAssertions.assertFieldIsNotFocused(html, "city");
+    }
 }

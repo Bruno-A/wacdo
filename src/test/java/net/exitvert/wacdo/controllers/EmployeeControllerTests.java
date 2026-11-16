@@ -70,6 +70,22 @@ class EmployeeControllerTests {
         MenuAssertions.assertMenuHighlights(html, "Collaborateurs", "Restaurants", "Fonctions");
     }
 
+    /**
+     * The first field of the form takes the focus, so that the user can type without clicking
+     * the field first. The other fields do not.
+     */
+    @Test
+    void focusesTheFirstFieldOfTheFilterPanel() throws Exception {
+        givenCollaborators("Durand Camille");
+
+        String html = mockMvc.perform(get("/employees"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "lastName");
+        FormAssertions.assertFieldIsNotFocused(html, "firstName");
+        FormAssertions.assertFieldIsNotFocused(html, "email");
+    }
+
     /** The dates are shown to the user in the French format, day first. */
     @Test
     void rendersTheHireDateInTheFrenchFormat() throws Exception {

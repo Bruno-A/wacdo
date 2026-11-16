@@ -132,6 +132,20 @@ class JobPositionControllerTests {
     }
 
     /**
+     * The first field of the form takes the focus, so that the user can type without clicking
+     * the field first.
+     */
+    @Test
+    void focusesTheFirstFieldOfTheFilterPanel() throws Exception {
+        givenJobPositions("Équipier polyvalent");
+
+        String html = mockMvc.perform(get("/job-positions"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "title");
+    }
+
+    /**
      * The acceptance criteria ask for a creation button on the listing.
      */
     @Test
@@ -183,6 +197,32 @@ class JobPositionControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
         assertInputIsNotWrapped(html);
+    }
+
+    /**
+     * The field of the form takes the focus, so that the user can type without clicking it
+     * first.
+     */
+    @Test
+    void focusesTheFieldOfTheCreationForm() throws Exception {
+        String html = mockMvc.perform(get("/job-positions/new"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "title");
+    }
+
+    /**
+     * The field of the edition form takes the focus as well, so that the user can correct the
+     * title without clicking it first.
+     */
+    @Test
+    void focusesTheFieldOfTheEditionForm() throws Exception {
+        when(jobPositionService.findById(7L)).thenReturn(new JobPositionSummary(7L, "Équipier polyvalent"));
+
+        String html = mockMvc.perform(get("/job-positions/7/edit"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "title");
     }
 
     @Test

@@ -11,9 +11,9 @@
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
             <h2 class="font-bold text-lg mb-4">Filtrer les restaurants</h2>
             <form th:action="@{/restaurants}" method="get" class="space-y-4">
-                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Nom', 'name', 'Bastille')}"></div>
-                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Code postal', 'postalCode', '75011')}"></div>
-                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Ville', 'city', 'Paris')}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Nom', 'name', 'Bastille', true)}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Code postal', 'postalCode', '75011', false)}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Ville', 'city', 'Paris', false)}"></div>
                 <div class="flex gap-2 mt-2">
                     <button type="submit"
                             class="flex-1 bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
