@@ -190,14 +190,29 @@ Removes the boilerplate of getters and setters on the entities. Kept at `compile
 ships in the jar.
 
 ### `checkstyle` (Gradle plugin)
-Checks that the Java sources contain no tab character, so the indentation is four spaces
-everywhere. The `FileTabCharacter` check lives in `config/checkstyle/checkstyle.xml`; the
-`checkstyle` plugin wires `checkstyleMain` and `checkstyleTest` into `check`, so `./gradlew build`
-fails on a tab.
+Checks the shape of the Java sources, so that a convention is a guarantee and not a habit. The
+checks live in `config/checkstyle/checkstyle.xml`; the `checkstyle` plugin wires `checkstyleMain`
+and `checkstyleTest` into `check`, so `./gradlew build` fails on a violation.
 
-The rule is enforced by the build rather than by the editor on purpose: an editor setting is
+| Check | What it forbids |
+|---|---|
+| `FileTabCharacter` | A tab in a Java source, so the indentation is four spaces everywhere |
+| `JavadocMethod` | A Javadoc that leaves out a `@param` or a `@return` it can carry |
+| `MissingJavadocMethod` | A public member — a method, a constructor — with no Javadoc at all |
+
+The rules are enforced by the build rather than by the editor on purpose: an editor setting is
 per-machine and silently lost, while a failed build stops the commit. `.editorconfig` states the
-same rule to the editors that read it, but it is a convenience, not the guarantee.
+indentation rule to the editors that read it, but it is a convenience, not the guarantee.
+
+The Javadoc checks describe what the code does for the reader of the repository: a method that
+takes parameters says what each one is for, and a method that gives something back says what. A
+private method may stay undocumented when its name says everything; a public one is part of the
+contract of its class, so it is documented.
+
+Checkstyle has no rule for the explicit access modifiers, so that one is held by the review: every
+member of the production code carries `public`, `protected` or `private`. The `@Bean` methods of
+the security configuration are `public`, because Spring requires them to be overridable, and the
+members that belong to a class alone are `private`.
 
 ### `spring-boot-devtools` (developmentOnly)
 Automatic restart on classpath changes while developing. It is excluded from the production

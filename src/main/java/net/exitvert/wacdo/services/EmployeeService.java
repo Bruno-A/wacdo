@@ -26,6 +26,11 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 
+    /**
+     * Builds the service holding the rules of the collaborators.
+     *
+     * @param employeeRepository the repository of the collaborators
+     */
     public EmployeeService(EmployeeRepository employeeRepository) {
         this.employeeRepository = employeeRepository;
     }
@@ -42,6 +47,7 @@ public class EmployeeService {
      * @param email      searched in the email, ignored when blank
      * @param pageNumber zero-based index of the requested page, negative values are read as the
      *                   first page
+     * @return the page of collaborators matching the criteria
      */
     public Page<EmployeeSummary> search(String lastName, String firstName, String email, int pageNumber) {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()

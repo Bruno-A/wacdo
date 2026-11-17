@@ -33,9 +33,11 @@ public class SecurityConfiguration {
      * Security: the hashes stored in {@code employee.password} are BCrypt
      * hashes without a {@code {bcrypt}} prefix, and the delegating encoder only
      * understands the prefixed ones.
+     *
+     * @return the encoder of the passwords
      */
     @Bean
-    PasswordEncoder passwordEncoder() {
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -47,19 +49,20 @@ public class SecurityConfiguration {
      * Spring Security processes it on the same URL: there is no controller
      * behind it. The rules are read in order, and the first one that matches a
      * request decides.
+     *
+     * @param http           the builder of the chain
+     * @param successHandler the handler choosing the landing page of each role
+     * @return the chain protecting the application
+     * @throws Exception when the chain cannot be built
      */
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                            RoleBasedAuthenticationSuccessHandler successHandler) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   RoleBasedAuthenticationSuccessHandler successHandler) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/login", "/error").permitAll()
-                        .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**")
-                        .hasRole(Role.ADMIN.name())
-                        .requestMatchers("/affectations/**")
-                        .hasAnyRole(Role.ADMIN.name(), Role.MANAGER.name())
-                        .requestMatchers("/mes-affectations/**")
-                        .hasAnyRole(Role.ADMIN.name(), Role.MANAGER.name(), Role.COLLAB.name())
+                        .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**").hasRole(Role.ADMIN.name())
+                        .requestMatchers("/affectations/**").hasRole(Role.MANAGER.name())
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
@@ -77,6 +80,12 @@ public class SecurityConfiguration {
         return http.build();
     }
 
+    /**
+     * The hierarchy of the roles: an administrator is also a manager, and a manager
+     * is also a collaborator.
+     *
+     * @return the hierarchy of the roles of the application
+     */
     @Bean
     public RoleHierarchy roleHierarchy() {
         return RoleHierarchyImpl.withDefaultRolePrefix()

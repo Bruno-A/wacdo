@@ -10,6 +10,12 @@ import net.exitvert.wacdo.models.JobPosition;
  */
 public record JobPositionSummary(Long id, String title) {
 
+    /**
+     * The view of a job position.
+     *
+     * @param jobPosition the job position to read
+     * @return the view of the job position
+     */
     public static JobPositionSummary from(JobPosition jobPosition) {
         return new JobPositionSummary(jobPosition.getId(), jobPosition.getTitle());
     }

@@ -18,7 +18,7 @@ import net.exitvert.wacdo.models.Employee;
 class EmployeeRepositoryTests {
 
     @Autowired
-    EmployeeRepository employeeRepository;
+    private EmployeeRepository employeeRepository;
 
     @Test
     void demoDataIsSeededInDevelopment() {

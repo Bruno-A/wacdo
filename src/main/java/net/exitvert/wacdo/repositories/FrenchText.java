@@ -44,6 +44,7 @@ public final class FrenchText {
      *
      * @param builder the criteria builder of the query
      * @param column  the column to fold
+     * @return the expression of the column, in lower case and without its accents
      */
     public static Expression<String> folded(CriteriaBuilder builder, Path<String> column) {
         return builder.function("translate", String.class, builder.lower(column),
@@ -60,17 +61,27 @@ public final class FrenchText {
      * @param builder  the criteria builder of the query
      * @param column   the column to compare
      * @param searched the searched text, which must not be blank
+     * @return the predicate matching the rows whose column contains the searched text
      */
     public static Predicate contains(CriteriaBuilder builder, Path<String> column, String searched) {
         String pattern = "%" + LikePattern.escape(fold(searched)) + "%";
         return builder.like(folded(builder, column), pattern, LikePattern.ESCAPE);
     }
 
-    /** The accented characters and their unaccented counterpart, as SQL literals. */
+    /**
+     * The accented characters and their unaccented counterpart, as SQL literals.
+     *
+     * @return the accented characters
+     */
     public static String accented() {
         return ACCENTED;
     }
 
+    /**
+     * The unaccented counterpart of the accented characters, as SQL literals.
+     *
+     * @return the unaccented counterpart of the accented characters
+     */
     public static String plain() {
         return PLAIN;
     }
@@ -80,6 +91,9 @@ public final class FrenchText {
      *
      * <p>It is the Java counterpart of the folding done by the database: both sides of a
      * comparison have to be folded the same way for the comparison to be meaningful.
+     *
+     * @param text the text to fold
+     * @return the text folded
      */
     public static String fold(String text) {
         String folded = text.toLowerCase(Locale.ROOT);
@@ -94,6 +108,9 @@ public final class FrenchText {
      *
      * <p>The normalisation splits every accented character into its base character and its
      * marks, so removing the marks leaves exactly one character per accented character.
+     *
+     * @param text the text to strip
+     * @return the text without its diacritical marks
      */
     private static String withoutAccents(String text) {
         return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");

@@ -22,7 +22,7 @@ import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 class HomeControllerTests {
 
     @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -30,7 +30,7 @@ class HomeControllerTests {
      * create otherwise.
      */
     @MockitoBean
-    EmployeeUserDetailsService employeeUserDetailsService;
+    private EmployeeUserDetailsService employeeUserDetailsService;
 
     @Test
     void rendersTheHomePage() throws Exception {

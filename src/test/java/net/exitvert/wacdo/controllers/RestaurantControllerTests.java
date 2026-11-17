@@ -33,10 +33,10 @@ import net.exitvert.wacdo.services.RestaurantSummary;
 class RestaurantControllerTests {
 
     @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
 
     @MockitoBean
-    RestaurantService restaurantService;
+    private RestaurantService restaurantService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -44,7 +44,7 @@ class RestaurantControllerTests {
      * create otherwise.
      */
     @MockitoBean
-    EmployeeUserDetailsService employeeUserDetailsService;
+    private EmployeeUserDetailsService employeeUserDetailsService;
 
     private void givenRestaurants(String... names) {
         List<RestaurantSummary> restaurants = List.of(names).stream()

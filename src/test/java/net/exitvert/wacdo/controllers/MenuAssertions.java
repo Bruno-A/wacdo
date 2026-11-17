@@ -20,7 +20,7 @@ final class MenuAssertions {
      * @param highlighted the label of the section of the current page
      * @param others     the labels of the other sections
      */
-    static void assertMenuHighlights(String html, String highlighted, String... others) {
+    public static void assertMenuHighlights(String html, String highlighted, String... others) {
         assertThat(menuLink(html, highlighted)).contains("bg-wacdo-yellow");
 
         for (String other : others) {
@@ -28,8 +28,12 @@ final class MenuAssertions {
         }
     }
 
-    /** Asserts that the menu highlights no section at all, as on the home page. */
-    static void assertMenuHighlightsNothing(String html) {
+    /**
+     * Asserts that the menu highlights no section at all, as on the home page.
+     *
+     * @param html the rendered page
+     */
+    public static void assertMenuHighlightsNothing(String html) {
         for (String label : new String[] { "Restaurants", "Collaborateurs", "Fonctions" }) {
             assertThat(menuLink(html, label)).contains("bg-white").doesNotContain("bg-wacdo-yellow");
         }
@@ -40,14 +44,23 @@ final class MenuAssertions {
      *
      * <p>The administration sections are closed to the collaborators and to the managers: the
      * menu must not offer what the authorisation rules refuse.
+     *
+     * @param html  the rendered page
+     * @param label the label of the section
      */
-    static void assertMenuDoesNotOffer(String html, String label) {
+    public static void assertMenuDoesNotOffer(String html, String label) {
         Matcher matcher = Pattern.compile("<a[^>]*>" + label + "</a>", Pattern.DOTALL).matcher(html);
 
         assertThat(matcher.find()).isFalse();
     }
 
-    /** The opening tag of the menu link carrying the given label. */
+    /**
+     * The opening tag of the menu link carrying the given label.
+     *
+     * @param html  the rendered page
+     * @param label the label of the section
+     * @return the opening tag of the menu link
+     */
     private static String menuLink(String html, String label) {
         Matcher matcher = Pattern.compile("<a[^>]*>" + label + "</a>", Pattern.DOTALL).matcher(html);
         assertThat(matcher.find()).isTrue();

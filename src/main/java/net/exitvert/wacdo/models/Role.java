@@ -22,6 +22,8 @@ public enum Role {
     /**
      * The authority granted to the collaborators holding this role, {@code ROLE_ADMIN} for
      * {@link #ADMIN}.
+     *
+     * @return the authority of the role
      */
     public String authority() {
         return AUTHORITY_PREFIX + name();

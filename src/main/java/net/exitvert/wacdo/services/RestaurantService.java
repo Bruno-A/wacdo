@@ -26,6 +26,11 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
 
+    /**
+     * Builds the service holding the rules of the restaurants.
+     *
+     * @param restaurantRepository the repository of the restaurants
+     */
     public RestaurantService(RestaurantRepository restaurantRepository) {
         this.restaurantRepository = restaurantRepository;
     }
@@ -42,6 +47,7 @@ public class RestaurantService {
      * @param city        searched in the city, ignored when blank
      * @param pageNumber  zero-based index of the requested page, negative values are read as the
      *                    first page
+     * @return the page of restaurants matching the criteria
      */
     public Page<RestaurantSummary> search(String name, String postalCode, String city, int pageNumber) {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()

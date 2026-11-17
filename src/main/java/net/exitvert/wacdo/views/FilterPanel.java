@@ -31,37 +31,73 @@ public class FilterPanel {
         this.criteria = new LinkedHashMap<>(criteria);
     }
 
-    /** The value applied to the given criterion, {@code null} when it is not applied. */
+    /**
+     * The value applied to the given criterion, {@code null} when it is not applied.
+     *
+     * @param name the name of the criterion
+     * @return the value applied to the criterion, {@code null} when it is not applied
+     */
     public String value(String name) {
         return criteria.get(name);
     }
 
-    /** Whether the given criterion currently filters the listing. */
+    /**
+     * Whether the given criterion currently filters the listing.
+     *
+     * @param name the name of the criterion
+     * @return {@code true} when the criterion filters the listing
+     */
     public boolean hasValue(String name) {
         String value = criteria.get(name);
         return value != null && !value.isBlank();
     }
 
-    /** Whether at least one criterion filters the listing. */
+    /**
+     * Whether at least one criterion filters the listing.
+     *
+     * @return {@code true} when at least one criterion filters the listing
+     */
     public boolean isActive() {
         return criteria.keySet().stream().anyMatch(this::hasValue);
     }
 
-    /** The URL of the listing without the given criterion, keeping the other ones. */
+    /**
+     * The URL of the listing without the given criterion, keeping the other ones.
+     *
+     * @param name the name of the criterion to drop
+     * @return the URL of the listing without that criterion
+     */
     public String urlWithout(String name) {
         return build(name, null);
     }
 
-    /** The URL of the listing without any criterion. */
+    /**
+     * The URL of the listing without any criterion.
+     *
+     * @return the URL of the listing without any criterion
+     */
     public String urlWithoutAll() {
         return path;
     }
 
-    /** The URL of the listing with the current criteria, on the given page. */
+    /**
+     * The URL of the listing with the current criteria, on the given page.
+     *
+     * @param page the zero-based index of the requested page
+     * @return the URL of the listing on that page
+     */
     public String urlWithPage(int page) {
         return build(null, page);
     }
 
+    /**
+     * The URL of the listing, with the current criteria but one.
+     *
+     * @param excluded the name of the criterion to drop, {@code null} when none is dropped
+     * @param page     the zero-based index of the requested page, {@code null} when the page is
+     *                 left out
+     * @return the URL of the listing
+     */
     private String build(String excluded, Integer page) {
         StringBuilder url = new StringBuilder(path);
         boolean first = true;

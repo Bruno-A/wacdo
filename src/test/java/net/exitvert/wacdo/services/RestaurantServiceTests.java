@@ -20,10 +20,10 @@ import net.exitvert.wacdo.repositories.RestaurantRepository;
 class RestaurantServiceTests {
 
     @Autowired
-    RestaurantService restaurantService;
+    private RestaurantService restaurantService;
 
     @Autowired
-    RestaurantRepository restaurantRepository;
+    private RestaurantRepository restaurantRepository;
 
     @Test
     void returnsTheActiveRestaurants() {

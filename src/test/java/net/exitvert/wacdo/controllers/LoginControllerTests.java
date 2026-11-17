@@ -36,7 +36,7 @@ import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 class LoginControllerTests {
 
     @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -44,7 +44,7 @@ class LoginControllerTests {
      * create otherwise.
      */
     @MockitoBean
-    EmployeeUserDetailsService employeeUserDetailsService;
+    private EmployeeUserDetailsService employeeUserDetailsService;
 
     @Test
     void rendersTheLoginPage() throws Exception {
@@ -121,6 +121,9 @@ class LoginControllerTests {
     /**
      * Asserts that the label and the input of the field are siblings: nothing may open an
      * element between them.
+     *
+     * @param html the rendered page
+     * @param name the identifier of the field
      */
     private static void assertInputIsNotWrapped(String html, String name) {
         Matcher labelTag = Pattern.compile("<label[^>]*for=\"" + name + "\"[^>]*>.*?</label>", Pattern.DOTALL)

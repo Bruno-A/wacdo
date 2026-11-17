@@ -16,20 +16,32 @@ final class FormAssertions {
     /**
      * Asserts that the field of the given name takes the focus when the page opens, so that the
      * user can type without clicking the field first.
+     *
+     * @param html the rendered page
+     * @param name the identifier of the field
      */
-    static void assertFieldIsFocused(String html, String name) {
+    public static void assertFieldIsFocused(String html, String name) {
         assertThat(inputTag(html, name)).contains("autofocus");
     }
 
     /**
      * Asserts that the field of the given name does not take the focus: only the first field of
      * a form does.
+     *
+     * @param html the rendered page
+     * @param name the identifier of the field
      */
-    static void assertFieldIsNotFocused(String html, String name) {
+    public static void assertFieldIsNotFocused(String html, String name) {
         assertThat(inputTag(html, name)).doesNotContain("autofocus");
     }
 
-    /** The opening tag of the input carrying the given identifier. */
+    /**
+     * The opening tag of the input carrying the given identifier.
+     *
+     * @param html the rendered page
+     * @param name the identifier of the field
+     * @return the opening tag of the input
+     */
     private static String inputTag(String html, String name) {
         Matcher matcher = Pattern.compile("<input[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
 

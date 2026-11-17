@@ -25,10 +25,26 @@ public class RestaurantController {
 
     private final RestaurantService restaurantService;
 
+    /**
+     * Builds the controller of the restaurant screens.
+     *
+     * @param restaurantService the service holding the rules of the restaurants
+     */
     public RestaurantController(RestaurantService restaurantService) {
         this.restaurantService = restaurantService;
     }
 
+    /**
+     * Displays the listing of the restaurants, filtered and paginated.
+     *
+     * @param name       searched in the name, ignored when blank
+     * @param postalCode searched in the postal code, ignored when blank
+     * @param city       searched in the city, ignored when blank
+     * @param page       zero-based index of the requested page, negative values are read as the
+     *                   first page
+     * @param model      the model of the view
+     * @return the name of the template of the listing
+     */
     @GetMapping("/restaurants")
     public String list(@RequestParam(required = false) String name,
             @RequestParam(required = false) String postalCode, @RequestParam(required = false) String city,
@@ -44,7 +60,14 @@ public class RestaurantController {
         return "restaurants/list";
     }
 
-    /** Builds the filter panel from the criteria currently applied to the listing. */
+    /**
+     * Builds the filter panel from the criteria currently applied to the listing.
+     *
+     * @param name       the criterion applied to the name
+     * @param postalCode the criterion applied to the postal code
+     * @param city       the criterion applied to the city
+     * @return the panel the listing renders
+     */
     private FilterPanel filterPanel(String name, String postalCode, String city) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("name", name);

@@ -38,6 +38,9 @@ public class RoleBasedAuthenticationSuccessHandler implements AuthenticationSucc
      * The landing page of the role carried by the authentication.
      *
      * <p>An authentication carrying no role of the application lands on the root.
+     *
+     * @param authentication the authentication of the user who just logged in
+     * @return the path of the screen the user lands on
      */
     private String landingPageOf(Authentication authentication) {
         return AuthenticatedRole.of(authentication)

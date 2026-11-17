@@ -23,9 +23,16 @@ import org.springframework.security.web.SecurityFilterChain;
 @Profile("dev")
 public class DevH2ConsoleSecurityConfiguration {
 
+    /**
+     * The chain opening the console, in development only.
+     *
+     * @param http the builder of the chain
+     * @return the chain opening the console
+     * @throws Exception when the chain cannot be built
+     */
     @Bean
     @Order(1)
-    SecurityFilterChain h2ConsoleSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain h2ConsoleSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .securityMatcher("/h2-console/**")
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())

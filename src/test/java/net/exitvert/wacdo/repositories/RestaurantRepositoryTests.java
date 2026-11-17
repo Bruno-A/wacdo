@@ -15,7 +15,7 @@ import net.exitvert.wacdo.models.Restaurant;
 class RestaurantRepositoryTests {
 
     @Autowired
-    RestaurantRepository restaurantRepository;
+    private RestaurantRepository restaurantRepository;
 
     @Test
     void demoDataIsSeededInDevelopment() {

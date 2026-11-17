@@ -25,10 +25,26 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
+    /**
+     * Builds the controller of the collaborator screens.
+     *
+     * @param employeeService the service holding the rules of the collaborators
+     */
     public EmployeeController(EmployeeService employeeService) {
         this.employeeService = employeeService;
     }
 
+    /**
+     * Displays the listing of the collaborators, filtered and paginated.
+     *
+     * @param lastName  searched in the last name, ignored when blank
+     * @param firstName searched in the first name, ignored when blank
+     * @param email     searched in the email, ignored when blank
+     * @param page      zero-based index of the requested page, negative values are read as the
+     *                  first page
+     * @param model     the model of the view
+     * @return the name of the template of the listing
+     */
     @GetMapping("/employees")
     public String list(@RequestParam(required = false) String lastName,
             @RequestParam(required = false) String firstName, @RequestParam(required = false) String email,
@@ -44,7 +60,14 @@ public class EmployeeController {
         return "employees/list";
     }
 
-    /** Builds the filter panel from the criteria currently applied to the listing. */
+    /**
+     * Builds the filter panel from the criteria currently applied to the listing.
+     *
+     * @param lastName  the criterion applied to the last name
+     * @param firstName the criterion applied to the first name
+     * @param email     the criterion applied to the email
+     * @return the panel the listing renders
+     */
     private FilterPanel filterPanel(String lastName, String firstName, String email) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("lastName", lastName);

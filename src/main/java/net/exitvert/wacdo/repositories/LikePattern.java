@@ -14,7 +14,12 @@ public final class LikePattern {
     private LikePattern() {
     }
 
-    /** Returns the value with the wildcards escaped, ready to be used in a {@code LIKE} pattern. */
+    /**
+     * Returns the value with the wildcards escaped, ready to be used in a {@code LIKE} pattern.
+     *
+     * @param value the searched value
+     * @return the value with the wildcards escaped
+     */
     public static String escape(String value) {
         return value.replace("\\", "\\\\")
                 .replace("%", "\\%")

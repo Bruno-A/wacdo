@@ -20,10 +20,10 @@ import net.exitvert.wacdo.repositories.EmployeeRepository;
 class EmployeeServiceTests {
 
     @Autowired
-    EmployeeService employeeService;
+    private EmployeeService employeeService;
 
     @Autowired
-    EmployeeRepository employeeRepository;
+    private EmployeeRepository employeeRepository;
 
     @Test
     void returnsTheActiveCollaborators() {

@@ -33,7 +33,7 @@ class SecurityConfigurationTests {
     private static final String COLLABORATOR_PASSWORD = "collaborateur";
 
     @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
 
     /**
      * The acceptance criteria ask for a clear message when the credentials are wrong.
@@ -177,6 +177,11 @@ class SecurityConfigurationTests {
 
     /**
      * Authenticates a collaborator and returns the session holding the authentication.
+     *
+     * @param email    the email of the collaborator
+     * @param password the password of the collaborator
+     * @return the session holding the authentication
+     * @throws Exception when the login request fails
      */
     private MockHttpSession loginAs(String email, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/login").with(csrf())

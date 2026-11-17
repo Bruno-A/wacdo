@@ -340,6 +340,32 @@ demo set reappear automatically.
 - The `.editorconfig` file does not replace the Checkstyle check: an editor that ignores it
   would still produce tabs, and only the build catches that.
 
+**Every member carries an explicit access modifier.** No method, constructor or field is left
+package-private by accident: the visibility is a decision, and it is written in the code.
+
+- `public` for the members that are part of the contract of the class — the `@Bean` methods of a
+  `@Configuration` class included, since Spring requires them to be overridable.
+- `private` for the members that belong to the class alone, such as the injected collaborators of
+  a service and the fields of a test class.
+- The `@Test` methods and the test classes themselves stay package-private: it is the JUnit 5
+  idiom, and the IDE does not complain about them.
+
+Checkstyle has no rule for this, so it is held by the review. `javap` over the compiled classes
+lists every member that carries no modifier, and the list must only hold the JUnit 5 members.
+
+**A Javadoc carries the tags it can carry.** Checkstyle enforces it: the `JavadocMethod` and
+`MissingJavadocMethod` checks in `config/checkstyle/checkstyle.xml` fail the build on a missing
+`@param`, a missing `@return`, or a public member with no Javadoc at all.
+
+- `@param` for every parameter, in the order of the signature, and `@return` for every method
+  that gives something back.
+- A `@param` is written even when the name of the parameter says everything: the tag tells the
+  reader what the parameter is for, and the missing tag tells them nothing.
+- A private method may stay undocumented when its name says everything — the checks only demand
+  a Javadoc on the public members.
+- The Javadoc follows the language rules of the project: the code is in English, and French is
+  allowed in the documentation. The Javadoc written so far is in English.
+
 ## UI conventions
 
 The mockup defines the look: Tailwind via CDN, and the `wacdo` colour palette

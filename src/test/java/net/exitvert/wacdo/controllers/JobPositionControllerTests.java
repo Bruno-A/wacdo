@@ -44,10 +44,10 @@ import net.exitvert.wacdo.services.JobPositionSummary;
 class JobPositionControllerTests {
 
     @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
 
     @MockitoBean
-    JobPositionService jobPositionService;
+    private JobPositionService jobPositionService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -55,7 +55,7 @@ class JobPositionControllerTests {
      * create otherwise.
      */
     @MockitoBean
-    EmployeeUserDetailsService employeeUserDetailsService;
+    private EmployeeUserDetailsService employeeUserDetailsService;
 
     private void givenJobPositions(String... titles) {
         List<JobPositionSummary> jobPositions = List.of(titles).stream()
@@ -365,6 +365,8 @@ class JobPositionControllerTests {
     /**
      * Asserts that the label and the input of the form are siblings: nothing may open an
      * element between them.
+     *
+     * @param html the rendered page
      */
     private static void assertInputIsNotWrapped(String html) {
         Matcher labelTag = Pattern.compile("<label[^>]*for=\"title\"[^>]*>.*?</label>", Pattern.DOTALL).matcher(html);
@@ -382,6 +384,10 @@ class JobPositionControllerTests {
      *
      * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
      * so the assertions read what the browser reads.
+     *
+     * @param request the request to render
+     * @return the rendered page
+     * @throws Exception when the request fails
      */
     private String render(MockHttpServletRequestBuilder request) throws Exception {
         return HtmlUtils.htmlUnescape(mockMvc.perform(request)

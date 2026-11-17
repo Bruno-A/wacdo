@@ -13,4 +13,28 @@
         <property name="eachLine" value="true"/>
         <property name="fileExtensions" value="java"/>
     </module>
+
+    <module name="TreeWalker">
+        <!--
+            A Javadoc describes what the code does, and a tag that is missing
+            leaves the reader guessing: which parameter means what, and what
+            the method gives back. The rule is checked by the build rather
+            than left to the IDE.
+        -->
+        <module name="JavadocMethod">
+            <property name="allowMissingParamTags" value="false"/>
+            <property name="allowMissingReturnTag" value="false"/>
+        </module>
+
+        <!--
+            Every public member is documented. A private member may stay
+            undocumented when its name says everything, but a public one is
+            part of the contract of the class.
+        -->
+        <module name="MissingJavadocMethod">
+            <property name="scope" value="public"/>
+            <property name="excludeScope" value="nothing"/>
+            <property name="minLineCount" value="0"/>
+        </module>
+    </module>
 </module>

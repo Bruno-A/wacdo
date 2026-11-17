@@ -37,10 +37,24 @@ public class JobPositionController {
 
     private final JobPositionService jobPositionService;
 
+    /**
+     * Builds the controller of the job position screens.
+     *
+     * @param jobPositionService the service holding the rules of the job positions
+     */
     public JobPositionController(JobPositionService jobPositionService) {
         this.jobPositionService = jobPositionService;
     }
 
+    /**
+     * Displays the listing of the job positions, filtered and paginated.
+     *
+     * @param title searched in the title, ignored when blank
+     * @param page  zero-based index of the requested page, negative values are read as the first
+     *              page
+     * @param model the model of the view
+     * @return the name of the template of the listing
+     */
     @GetMapping("/job-positions")
     public String list(@RequestParam(required = false) String title,
             @RequestParam(defaultValue = "0") int page, Model model) {
@@ -57,6 +71,9 @@ public class JobPositionController {
 
     /**
      * Displays the form creating a job position.
+     *
+     * @param model the model of the view
+     * @return the name of the template of the form
      */
     @GetMapping("/job-positions/new")
     public String creationForm(Model model) {
@@ -68,6 +85,12 @@ public class JobPositionController {
      *
      * <p>The title has to be filled in and unique. When it is not, the form is displayed again
      * with the reason of the refusal, and the title the user typed is kept.
+     *
+     * @param form              the form the browser sent
+     * @param bindingResult     the errors the validation found in the form
+     * @param model             the model of the view
+     * @param redirectAttributes the attributes carried to the listing after the creation
+     * @return the name of the template of the form, or the redirect to the listing
      */
     @PostMapping("/job-positions")
     public String create(@Valid @ModelAttribute("form") JobPositionForm form,
@@ -94,6 +117,10 @@ public class JobPositionController {
 
     /**
      * Displays the form editing a job position.
+     *
+     * @param id    the identifier of the job position to edit
+     * @param model the model of the view
+     * @return the name of the template of the form
      */
     @GetMapping("/job-positions/{id}/edit")
     public String editionForm(@PathVariable Long id, Model model) {
@@ -107,6 +134,13 @@ public class JobPositionController {
      *
      * <p>The title has to be filled in and must not be taken by another job position. When it
      * is not, the form is displayed again with the reason of the refusal.
+     *
+     * @param id                the identifier of the job position to update
+     * @param form              the form the browser sent
+     * @param bindingResult     the errors the validation found in the form
+     * @param model             the model of the view
+     * @param redirectAttributes the attributes carried to the listing after the update
+     * @return the name of the template of the form, or the redirect to the listing
      */
     @PostMapping("/job-positions/{id}")
     public String update(@PathVariable Long id, @Valid @ModelAttribute("form") JobPositionForm form,
@@ -134,6 +168,8 @@ public class JobPositionController {
     /**
      * A job position that does not exist has no screen to display: the client is told that the
      * page it asked for does not exist.
+     *
+     * @return the name of the template of the error page
      */
     @ExceptionHandler(JobPositionNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -141,14 +177,25 @@ public class JobPositionController {
         return "error/404";
     }
 
-    /** Builds the filter panel from the criteria currently applied to the listing. */
+    /**
+     * Builds the filter panel from the criteria currently applied to the listing.
+     *
+     * @param title the criterion applied to the title
+     * @return the panel the listing renders
+     */
     private FilterPanel filterPanel(String title) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("title", title);
         return new FilterPanel("/job-positions", criteria);
     }
 
-    /** The creation form, holding the title the user typed. */
+    /**
+     * The creation form, holding the title the user typed.
+     *
+     * @param form  the form of the job position being created
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
     private String creationForm(JobPositionForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", false);
@@ -156,7 +203,14 @@ public class JobPositionController {
         return "job-positions/form";
     }
 
-    /** The edition form, holding the title the user typed. */
+    /**
+     * The edition form, holding the title the user typed.
+     *
+     * @param id    the identifier of the job position being edited
+     * @param form  the form of the job position being edited
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
     private String editionForm(Long id, JobPositionForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", true);

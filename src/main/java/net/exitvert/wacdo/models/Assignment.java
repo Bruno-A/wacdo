@@ -40,6 +40,13 @@ public class Assignment extends BaseEntity {
     @JoinColumn(name = "job_position_id", nullable = false)
     private JobPosition jobPosition;
 
+    /**
+     * Whether the assignment is still running.
+     *
+     * <p>An assignment ends on a date: it stays in the database, and it is read as a past one.
+     *
+     * @return {@code true} when the assignment has no end date yet
+     */
     public boolean isActive() {
         return endDate == null;
     }

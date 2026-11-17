@@ -19,10 +19,10 @@ import net.exitvert.wacdo.repositories.JobPositionRepository;
 class JobPositionServiceTests {
 
     @Autowired
-    JobPositionService jobPositionService;
+    private JobPositionService jobPositionService;
 
     @Autowired
-    JobPositionRepository jobPositionRepository;
+    private JobPositionRepository jobPositionRepository;
 
     /**
      * The listing is sorted the French way: "Équipier polyvalent" comes before "Manager de

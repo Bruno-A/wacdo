@@ -14,7 +14,7 @@ import net.exitvert.wacdo.models.JobPosition;
 class JobPositionRepositoryTests {
 
     @Autowired
-    JobPositionRepository jobPositionRepository;
+    private JobPositionRepository jobPositionRepository;
 
     @Test
     void demoDataIsSeededInDevelopment() {

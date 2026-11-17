@@ -24,7 +24,9 @@ public final class SortSpecification {
     /**
      * A specification sorting the listing on the given column.
      *
+     * @param <T>    the type of the rows of the listing
      * @param column the column to sort on, expressed against the root of the query
+     * @return the specification sorting the listing on the given column
      */
     public static <T> Specification<T> byFoldedColumn(
             BiFunction<Root<T>, CriteriaBuilder, Expression<String>> column) {
@@ -36,7 +38,12 @@ public final class SortSpecification {
         };
     }
 
-    /** Whether the query counts the rows instead of returning them. */
+    /**
+     * Whether the query counts the rows instead of returning them.
+     *
+     * @param query the query being built
+     * @return {@code true} when the query counts the rows
+     */
     private static boolean isCountQuery(CriteriaQuery<?> query) {
         return query == null || Long.class.equals(query.getResultType());
     }

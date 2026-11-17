@@ -14,7 +14,13 @@ import net.exitvert.wacdo.models.Role;
  */
 public class NavBar {
 
-    /** A section of the main menu. */
+    /**
+     * A section of the main menu.
+     *
+     * @param label     the label of the section, as the user reads it
+     * @param path      the path of the screen of the section
+     * @param visibleTo the roles that may reach the section
+     */
     public record Section(String label, String path, Set<Role> visibleTo) {
     }
 
@@ -50,6 +56,8 @@ public class NavBar {
      *
      * <p>A visitor who is not connected reaches no section: the administration screens are
      * closed to them.
+     *
+     * @return the sections the connected user may reach
      */
     public List<Section> sections() {
         if (role == null) {
@@ -66,6 +74,9 @@ public class NavBar {
      *
      * <p>A section stays active on its own sub-pages: "/restaurants/12" still highlights
      * "Restaurants".
+     *
+     * @param section the section to check
+     * @return {@code true} when the section is the one currently displayed
      */
     public boolean isActive(Section section) {
         return currentPath.equals(section.path()) || currentPath.startsWith(section.path() + "/");

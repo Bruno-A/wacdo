@@ -26,6 +26,11 @@ public class JobPositionService {
 
     private final JobPositionRepository jobPositionRepository;
 
+    /**
+     * Builds the service holding the rules of the job positions.
+     *
+     * @param jobPositionRepository the repository of the job positions
+     */
     public JobPositionService(JobPositionRepository jobPositionRepository) {
         this.jobPositionRepository = jobPositionRepository;
     }
@@ -39,6 +44,7 @@ public class JobPositionService {
      * @param title      searched in the job position title, ignored when blank
      * @param pageNumber zero-based index of the requested page, negative values are read as the
      *                   first page
+     * @return the page of job positions matching the criteria
      */
     public Page<JobPositionSummary> search(String title, int pageNumber) {
         Specification<JobPosition> filters = JobPositionSpecifications.sortByTitle()
@@ -53,6 +59,7 @@ public class JobPositionService {
      * Returns the job position of the given identifier.
      *
      * @param id identifier of the job position
+     * @return the job position of the given identifier
      * @throws JobPositionNotFoundException when no job position carries that identifier
      */
     public JobPositionSummary findById(Long id) {
@@ -126,7 +133,12 @@ public class JobPositionService {
         }
     }
 
-    /** The title without its surrounding blanks, since a title is never padded. */
+    /**
+     * The title without its surrounding blanks, since a title is never padded.
+     *
+     * @param title the title to trim
+     * @return the trimmed title, empty when the title is {@code null}
+     */
     private static String trim(String title) {
         return title == null ? "" : title.trim();
     }

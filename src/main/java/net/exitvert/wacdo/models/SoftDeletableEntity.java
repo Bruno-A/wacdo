@@ -19,6 +19,14 @@ public abstract class SoftDeletableEntity extends BaseEntity {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    /**
+     * Whether the row has been deleted.
+     *
+     * <p>A row is soft deleted: it stays in the database, and the queries of the application
+     * leave it aside.
+     *
+     * @return {@code true} when the row has been soft deleted
+     */
     public boolean isDeleted() {
         return deletedAt != null;
     }

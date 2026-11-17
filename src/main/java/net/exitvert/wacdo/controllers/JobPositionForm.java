@@ -20,6 +20,9 @@ public class JobPositionForm {
     @Size(max = 255, message = "L'intitulé de la fonction ne peut pas dépasser 255 caractères.")
     private String title;
 
+    /**
+     * Builds an empty form, for the creation of a job position.
+     */
     public JobPositionForm() {
     }
 

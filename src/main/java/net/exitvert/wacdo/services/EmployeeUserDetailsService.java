@@ -14,6 +14,11 @@ public class EmployeeUserDetailsService implements UserDetailsService {
 
     private final EmployeeRepository employeeRepository;
 
+    /**
+     * Builds the service turning a collaborator into a user.
+     *
+     * @param employeeRepository the repository of the collaborators
+     */
     public EmployeeUserDetailsService(EmployeeRepository employeeRepository) {
         this.employeeRepository = employeeRepository;
     }
