@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -25,18 +26,21 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.util.HtmlUtils;
 
 import net.exitvert.wacdo.services.DuplicateJobPositionTitleException;
+import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.JobPositionNotFoundException;
 import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.JobPositionSummary;
 
 @WebMvcTest(JobPositionController.class)
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ADMIN")
 class JobPositionControllerTests {
 
     @Autowired
@@ -44,6 +48,14 @@ class JobPositionControllerTests {
 
     @MockitoBean
     JobPositionService jobPositionService;
+
+    /**
+     * The collaborators are read from the database to authenticate them. The test does not
+     * log anybody in, but the real service replaces the in-memory user Spring Boot would
+     * create otherwise.
+     */
+    @MockitoBean
+    EmployeeUserDetailsService employeeUserDetailsService;
 
     private void givenJobPositions(String... titles) {
         List<JobPositionSummary> jobPositions = List.of(titles).stream()
@@ -229,7 +241,7 @@ class JobPositionControllerTests {
     void createsAJobPosition() throws Exception {
         when(jobPositionService.create(anyString())).thenReturn(new JobPositionSummary(8L, "Cuisinier"));
 
-        mockMvc.perform(post("/job-positions").param("title", "Cuisinier"))
+        mockMvc.perform(post("/job-positions").with(csrf()).param("title", "Cuisinier"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/job-positions"));
 
@@ -241,7 +253,7 @@ class JobPositionControllerTests {
      */
     @Test
     void refusesToCreateAJobPositionWithoutATitle() throws Exception {
-        String html = render(post("/job-positions").param("title", "  "));
+        String html = render(post("/job-positions").with(csrf()).param("title", "  "));
 
         assertThat(html).contains("L'intitulé de la fonction est obligatoire.");
 
@@ -253,7 +265,7 @@ class JobPositionControllerTests {
         when(jobPositionService.create(anyString()))
                 .thenThrow(new DuplicateJobPositionTitleException("Cuisinier"));
 
-        String html = render(post("/job-positions").param("title", "Cuisinier"));
+        String html = render(post("/job-positions").with(csrf()).param("title", "Cuisinier"));
 
         assertThat(html).contains("Une fonction porte déjà l'intitulé");
     }
@@ -284,7 +296,7 @@ class JobPositionControllerTests {
         when(jobPositionService.update(eq(7L), anyString()))
                 .thenReturn(new JobPositionSummary(7L, "Employé polyvalent"));
 
-        mockMvc.perform(post("/job-positions/7").param("title", "Employé polyvalent"))
+        mockMvc.perform(post("/job-positions/7").with(csrf()).param("title", "Employé polyvalent"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/job-positions"));
 
@@ -293,7 +305,7 @@ class JobPositionControllerTests {
 
     @Test
     void refusesToUpdateAJobPositionWithoutATitle() throws Exception {
-        String html = render(post("/job-positions/7").param("title", ""));
+        String html = render(post("/job-positions/7").with(csrf()).param("title", ""));
 
         assertThat(html).contains("L'intitulé de la fonction est obligatoire.");
 
@@ -305,7 +317,7 @@ class JobPositionControllerTests {
         when(jobPositionService.update(eq(7L), anyString()))
                 .thenThrow(new DuplicateJobPositionTitleException("Manager de Restaurant"));
 
-        String html = render(post("/job-positions/7").param("title", "Manager de Restaurant"));
+        String html = render(post("/job-positions/7").with(csrf()).param("title", "Manager de Restaurant"));
 
         assertThat(html).contains("Une fonction porte déjà l'intitulé");
     }
@@ -324,7 +336,8 @@ class JobPositionControllerTests {
 
     /**
      * The error page is rendered outside of a controller, so it has no menu — but it still
-     * tells the user what happened and how to go back.
+     * tells the user what happened. It offers no link: the page it would link to is closed
+     * to the collaborators, who reach it too.
      */
     @Test
     void rendersTheErrorPageWhenTheJobPositionDoesNotExist() throws Exception {
@@ -333,7 +346,7 @@ class JobPositionControllerTests {
         String html = render(get("/job-positions/9999/edit"));
 
         assertThat(html).contains("Page introuvable");
-        assertThat(html).contains("href=\"/job-positions\"");
+        assertThat(html).doesNotContain("Retour aux fonctions");
     }
 
     /**

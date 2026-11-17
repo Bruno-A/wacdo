@@ -1,0 +1,190 @@
+package net.exitvert.wacdo.configurations;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+/**
+ * The rules of the application: who may reach which screen, and where a user lands once they
+ * are authenticated.
+ *
+ * <p>The test uses the real configuration and the demo data set. It runs on its own database:
+ * the demo script is loaded again by every new context, and it cannot be loaded twice in the
+ * same database.
+ */
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:securitytest;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
+@AutoConfigureMockMvc
+class SecurityConfigurationTests {
+
+    private static final String ADMIN_EMAIL = "ronald.mcroy@wacdo.fr";
+    private static final String ADMIN_PASSWORD = "wacdo";
+    private static final String COLLABORATOR_EMAIL = "alice.laitue@wacdo.fr";
+    private static final String COLLABORATOR_PASSWORD = "collaborateur";
+
+    @Autowired
+    MockMvc mockMvc;
+
+    /**
+     * The acceptance criteria ask for a clear message when the credentials are wrong.
+     */
+    @Test
+    void explainsThatTheCredentialsAreWrong() throws Exception {
+        mockMvc.perform(post("/login").with(csrf())
+                        .param("email", ADMIN_EMAIL)
+                        .param("password", "wrong"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+
+        String html = mockMvc.perform(get("/login").param("error", ""))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Email ou mot de passe incorrect");
+    }
+
+    /**
+     * An administrator is sent to the administration space.
+     */
+    @Test
+    void sendsAnAdministratorToTheAdministrationSpace() throws Exception {
+        mockMvc.perform(post("/login").with(csrf())
+                        .param("email", ADMIN_EMAIL)
+                        .param("password", ADMIN_PASSWORD))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    /**
+     * A collaborator is sent to their own assignments.
+     */
+    @Test
+    void sendsACollaboratorToTheirOwnAssignments() throws Exception {
+        mockMvc.perform(post("/login").with(csrf())
+                        .param("email", COLLABORATOR_EMAIL)
+                        .param("password", COLLABORATOR_PASSWORD))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/mes-affectations"));
+    }
+
+    /**
+     * A collaborator without a password is staff without access to the application: the
+     * connection is refused.
+     */
+    @Test
+    void refusesACollaboratorWithoutPassword() throws Exception {
+        mockMvc.perform(post("/login").with(csrf())
+                        .param("email", "pierre.patate@wacdo.fr")
+                        .param("password", ""))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+    }
+
+    /**
+     * A request without the CSRF token is refused, even when the credentials are correct.
+     */
+    @Test
+    void refusesARequestWithoutCsrfToken() throws Exception {
+        mockMvc.perform(post("/login")
+                        .param("email", ADMIN_EMAIL)
+                        .param("password", ADMIN_PASSWORD))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * An anonymous visitor is sent to the login page.
+     */
+    @Test
+    void sendsAnAnonymousVisitorToTheLoginPage() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
+     * The administration screens are closed to an anonymous visitor.
+     */
+    @Test
+    void sendsAnAnonymousVisitorToTheLoginPageFromEveryScreen() throws Exception {
+        for (String path : new String[] { "/", "/restaurants", "/employees", "/job-positions" }) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/login"));
+        }
+    }
+
+    /**
+     * The login screen itself stays reachable: it is the way in.
+     */
+    @Test
+    void letsTheLoginPageBeReachedWithoutAuthenticating() throws Exception {
+        mockMvc.perform(get("/login")).andExpect(status().isOk());
+    }
+
+    /**
+     * An administrator reaches the administration screens.
+     */
+    @Test
+    void letsAnAdministratorReachTheAdministrationScreens() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(get("/restaurants").session(session))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * A collaborator does not reach the administration screens: the sections are closed to
+     * everybody but the administrators.
+     */
+    @Test
+    void forbidsACollaboratorToReachTheAdministrationScreens() throws Exception {
+        MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
+
+        mockMvc.perform(get("/restaurants").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * The logout button of the banner closes the session.
+     */
+    @Test
+    void logsTheUserOut() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(post("/logout").with(csrf()).session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?logout"));
+    }
+
+    /**
+     * The H2 console has its own chain in development: it is not sent to the login page.
+     */
+    @Test
+    void doesNotProtectTheH2ConsoleWithTheLoginPage() throws Exception {
+        mockMvc.perform(get("/h2-console"))
+                .andExpect(result -> assertThat(result.getResponse().getRedirectedUrl()).isNull());
+    }
+
+    /**
+     * Authenticates a collaborator and returns the session holding the authentication.
+     */
+    private MockHttpSession loginAs(String email, String password) throws Exception {
+        MvcResult result = mockMvc.perform(post("/login").with(csrf())
+                        .param("email", email)
+                        .param("password", password))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        return (MockHttpSession) result.getRequest().getSession();
+    }
+}

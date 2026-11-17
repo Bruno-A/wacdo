@@ -140,19 +140,38 @@ Since Flyway 10, each supported database lives in its own module. `flyway-core` 
 few others; PostgreSQL needs this extra artifact. Without it, Flyway starts and then fails with
 `No Flyway database plugin found for PostgreSQL`.
 
-### `spring-security-crypto`
-Only for `BCryptPasswordEncoder`. It hashes the collaborator passwords and **pulls in no filter
-chain**: the application currently has no authentication at all, which is the intended state
-while authentication (backlog stories 1 and 2) is not yet implemented.
+### `spring-boot-starter-security`
+The security of the application: the filter chain, the form login, the CSRF protection and the
+password encoding. It replaces `spring-security-crypto`, which it pulls in transitively.
 
-> Deliberately *not* `spring-boot-starter-security` at this stage. Adding it without a
-> configuration would immediately return 401 on every page and make the application unusable.
+> Boot 4 starter name: `spring-boot-starter-security`, not `spring-security-boot-starter`.
+
+Three classes carry the whole configuration, in `net.exitvert.wacdo.configurations`:
+
+| Class | Role |
+|---|---|
+| `SecurityConfiguration` | the `PasswordEncoder` bean and the `SecurityFilterChain` |
+| `RoleBasedAuthenticationSuccessHandler` | the landing page of each role after a login |
+| `DevH2ConsoleSecurityConfiguration` | the H2 console, in the `dev` profile only |
+
+### `spring-security-crypto`
+Pulled in transitively by the starter. It provides the `BCryptPasswordEncoder`, which hashes the
+collaborator passwords and compares them with the hash stored in `employee.password`.
+
+> The encoder bean is a plain `BCryptPasswordEncoder`, **not** the delegating one of Spring
+> Security. The delegating encoder expects a `{bcrypt}` prefix before the hash, and the column
+> stores bare BCrypt hashes: without this bean, every login would fail with
+> `There is no PasswordEncoder mapped for the id "null"`.
 
 ### `spring-boot-h2console`
 The H2 web console, to inspect the development database from the browser. It is enabled in the
 `dev` profile only, and explicitly disabled in `prod`.
 
 > Renamed in Spring Boot 4: `spring-boot-h2console`, not `spring-boot-h2-console`.
+
+> Spring Security blocks the console by default: it renders in an iframe, which
+> `X-Frame-Options: DENY` forbids, and it posts forms, which the CSRF protection rejects.
+> `DevH2ConsoleSecurityConfiguration` opens it in the `dev` profile only.
 
 ### `spring-boot-starter-actuator`
 Exposes `/actuator/health`, used by Docker and by any load balancer or reverse proxy to decide
@@ -188,6 +207,9 @@ image.
 `spring-boot-starter-data-jpa-test` and `spring-boot-starter-webmvc-test` are used instead of
 the umbrella `spring-boot-starter-test`, following the Spring Boot 4 modularisation. They provide
 `@DataJpaTest`, `@WebMvcTest` and the AssertJ/Mockito libraries.
+
+`spring-boot-starter-security-test` adds the test support of Spring Security: `@WithMockUser`
+for the `@WebMvcTest` slices, and `csrf()` for the requests that write.
 
 ---
 
@@ -407,25 +429,80 @@ The application must be quick to use, so:
 
 ---
 
-## 7. Security — current state and the plan
+## 7. Security
 
-**There is currently no authentication.** `spring-boot-starter-security` is not a dependency,
-so no filter chain exists and every page is publicly reachable. This is intentional for the
-current stage of the project: the application is usable straight away, and authentication is
-implemented in a later step (backlog stories 1 and 2).
+**The application is protected.** `spring-boot-starter-security` is a dependency, a filter chain
+exists, and every page but the login screen requires an authenticated user.
 
-> This must be fixed before the application is exposed on the internet.
+### The four pieces
 
-The implementation plan, consistent with the backlog:
+| Piece | Where | What it does |
+|---|---|---|
+| The `UserDetailsService` | `services/EmployeeUserDetailsService.java` | reads the `employee` table: the email is the login, the BCrypt hash is the password, and the `is_admin` flag gives the role |
+| The `SecurityFilterChain` | `configurations/SecurityConfiguration.java` | the rules, the form login, the CSRF protection, the logout |
+| The `PasswordEncoder` | `configurations/SecurityConfiguration.java` | a plain `BCryptPasswordEncoder`, matching the hashes of the `password` column |
+| The landing page of the roles | `configurations/RoleBasedAuthenticationSuccessHandler.java` | sends an administrator to the administration space, a collaborator to their own assignments |
 
-- a `UserDetailsService` reading `email` and the BCrypt `password` of the `employee` table;
-  `deleted_at IS NULL` and `password IS NOT NULL` decide who may connect;
-- an authorisation rule separating `ROLE_ADMIN` (the four sections of the main menu) from the
-  regular collaborator (their own assignments only, read-only);
-- a redirection after login: admins to the administration space, collaborators to
-  "Mes affectations";
-- a clear error message on invalid credentials;
-- the H2 console permitted explicitly in development, and still disabled in production.
+### The rules
+
+```
+/login, /error                    → public
+/, /restaurants/**, /employees/**, /job-positions/**
+                                  → ROLE_ADMIN
+/affectations/**                  → ROLE_ADMIN, ROLE_MANAGER
+/mes-affectations/**              → ROLE_ADMIN, ROLE_MANAGER, ROLE_COLLAB
+everything else                   → authenticated
+```
+
+The three roles are named by the `Role` enum (`models/Role.java`). `MANAGER` is declared but not
+used yet: the `employee` table only knows `is_admin`, so a manager is a future migration.
+
+The rules are read in order and the first one that matches a request decides. `/affectations` and
+`/mes-affectations` are declared before their screens exist, so that the stories 16 and 17 land
+on rules that are already in place.
+
+### The login
+
+`GET /login` is served by `controllers/LoginController.java` and renders `templates/login.html`.
+`POST /login` is processed by Spring Security itself: there is no controller behind it. The
+credentials are read from the `email` and `password` parameters, the form carries the CSRF token
+that Thymeleaf adds automatically, and an invalid login is answered by a redirect to
+`/login?error`, where the page displays *"Email ou mot de passe incorrect"*.
+
+The logout is a `POST` form on `/logout`, and it redirects to `/login?logout`.
+
+### The H2 console
+
+The console is a development tool, and Spring Security blocks it by default. It has its own chain
+in the `dev` profile only, which opens `/h2-console/**`, ignores the CSRF token and allows the
+`SAMEORIGIN` frame policy. In production the console does not exist at all
+(`spring.h2.console.enabled=false`).
+
+> In development, `/h2-console` is therefore reachable without authenticating. It is the price
+> of keeping the console usable, and it does not exist in production.
+
+### The menu follows the roles
+
+The menu never offers what the authorisation rules refuse. Each section of `views/NavBar.java`
+declares the roles that may reach it, and the advice builds the menu with the role of the
+connected user:
+
+| Section | Visible to |
+|---|---|
+| Restaurants, Collaborateurs, Fonctions | `ADMIN` |
+| Affectations | `ADMIN`, `MANAGER` |
+
+A collaborator therefore reaches no section of the menu, and a manager reaches the assignments
+only. The role of the connected user is read once, in `configurations/AuthenticatedRole.java`,
+which is the only place that understands the `ROLE_` prefix of Spring Security.
+
+> The "Mes affectations" section of a collaborator does not exist yet: it comes with the story 17.
+
+### What is left
+
+No collaborator can be a `MANAGER` yet: the `employee` table only knows the `is_admin` boolean,
+so `EmployeeUserDetailsService` can only produce an `ADMIN` or a `COLLAB`. Giving the role to a
+collaborator needs the `role` column: the UML, a Flyway migration and the entity.
 
 ---
 
@@ -465,7 +542,8 @@ application.
 
 ### Before the deployment
 
-- [ ] Implement the authentication (stories 1 and 2) — the application is currently open.
+- [x] Implement the authentication (stories 1 and 2) — the application is protected.
+- [x] Hide the administration sections from the collaborators (story 2).
 - [ ] Replace the credentials in `docker-compose.yml` by real secrets.
 - [ ] Put the domain `wacdo.exitvert.net` in front of the application, with TLS.
 - [ ] Back up the PostgreSQL volume.
@@ -504,6 +582,18 @@ for every service of the application.
 The main menu is asserted as well, in every screen: `MenuAssertions` checks that the section of
 the page being displayed is the one highlighted in the banner.
 
+`SecurityConfigurationTests` covers the rules themselves on the real context and the real demo
+data: an anonymous visitor is sent to the login page, an administrator lands on the
+administration space, a collaborator lands on their own assignments, a wrong password is
+refused, a request without the CSRF token is rejected, a collaborator gets a `403` on the
+administration screens, and the logout closes the session. `LoginControllerTests` covers the
+login screen.
+
+> The `@WebMvcTest` slices sign a user in with `@WithMockUser(roles = "ADMIN")`, and their
+> `POST` requests carry `csrf()`. The slice does not load the security configuration of the
+> application — Spring Boot applies its own default chain — except in `LoginControllerTests`,
+> which imports it, because the login screen is only served by the real rules.
+
 ---
 
 ## 10. Known limitations
@@ -512,7 +602,7 @@ These are deliberate, and each one is a backlog item:
 
 | Limitation | Consequence | Story |
 |---|---|---|
-| No authentication | Every page is public | 1, 2 |
+| No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 17, 16 |
 | Only three listings are implemented | The other screens do not exist yet | 4 to 7, 11 to 17 |
 | The forms of the other screens are not validated yet | The mandatory-field rules are not applied | 4, 12, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

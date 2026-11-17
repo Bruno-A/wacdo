@@ -166,10 +166,10 @@ Typical new-screen recipe:
 
 ## Where the project stands
 
-Stories 3 (restaurant list with filters), 8 (job position list with filters), 9 (job position
-creation and edition) and 10 (collaborator list with filters) are **done**; story 2 (main menu)
-is **partial**. Every other story is todo. `documentation/backlog-trace.md` holds the per-story
-detail and must be kept in sync.
+Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 8 (job position list with
+filters), 9 (job position creation and edition) and 10 (collaborator list with filters) are
+**done**. Every other story is todo. `documentation/backlog-trace.md` holds the per-story detail
+and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
 there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and
@@ -191,26 +191,42 @@ Every screen that creates or edits a row follows the same write flow: a form obj
 controller. `controllers/JobPositionForm.java` and the job position screens are the pattern to
 copy for the restaurants (stories 4 and 6) and the collaborators (stories 12 and 14).
 
-Authentication (stories 1 and 2) remains the item that **blocks any public deployment**, since
-the application is currently reachable without any authentication.
+Story 2 (main menu) is done: the menu only offers the sections the connected user may reach, and
+the logout button sits in the banner next to the email of the connected user.
 
-## Security is deliberately not wired up yet
+## Security is wired up
 
-`spring-security-crypto` is present **only** for `BCryptPasswordEncoder` (password hashing).
-`spring-boot-starter-security` is **not** a dependency, so **no filter chain exists and every
-page is publicly reachable.** This is intentional for now: the app is usable immediately, and
-authentication is a later step.
+`spring-boot-starter-security` is a dependency and a filter chain exists: every page but the
+login screen requires an authenticated user. Three classes carry the configuration, in
+`net.exitvert.wacdo.configurations`:
 
-When adding security (backlog stories 1 and 2):
+- `SecurityConfiguration` — the `PasswordEncoder` bean and the `SecurityFilterChain`.
+- `RoleBasedAuthenticationSuccessHandler` — the landing page of each role after a login.
+- `DevH2ConsoleSecurityConfiguration` — the H2 console, in the `dev` profile only.
 
-- Add `spring-boot-starter-security` and `spring-boot-starter-security-test`.
+The rules to respect when adding a screen:
+
 - A `UserDetailsService` reads `email` + BCrypt `password` from `employee`; `deleted_at IS NULL`
-  and `password IS NOT NULL` decide who may log in.
-- Authorize with `ROLE_ADMIN` from `is_admin`; admins reach the four menu sections, collaborators
-  only reach their own assignments ("Mes affectations").
-- Redirect after login: admins to the admin space, collaborators to "Mes affectations".
-- **The H2 console is reachable without security.** Once security lands, permit `/h2-console`
-  explicitly in dev only, and keep `spring.h2.console.enabled=false` in the prod profile.
+  and `password IS NOT NULL` decide who may log in. It is
+  `services/EmployeeUserDetailsService.java`.
+- The roles are named by the `Role` enum (`models/Role.java`): `ADMIN`, `COLLAB` and `MANAGER`.
+  `MANAGER` is declared but unused yet: the `employee` table only knows `is_admin`, so a manager
+  is a future migration.
+- A new screen has to be added to the rules of `SecurityConfiguration`, or it will answer a
+  `403` to the administrators too. `/affectations/**` and `/mes-affectations/**` are already
+  declared, for the stories 16 and 17.
+- **The menu never offers what the rules forbid.** Each section of `views/NavBar.java` declares
+  the roles that may reach it, so a new section has to declare its roles too. The role of the
+  connected user is read in `configurations/AuthenticatedRole.java`, the only place that
+  understands the `ROLE_` prefix.
+- **The `PasswordEncoder` bean is a plain `BCryptPasswordEncoder`, not the delegating one.**
+  The delegating encoder expects a `{bcrypt}` prefix before the hash, and the `password` column
+  stores bare BCrypt hashes: without this bean, every login fails with
+  `There is no PasswordEncoder mapped for the id "null"`.
+- **The H2 console is reachable without security in development.** It has its own chain in the
+  `dev` profile only, and `spring.h2.console.enabled=false` stays in the prod profile.
+- CSRF stays on: a form that writes carries `th:action`, and Thymeleaf adds the token. A link
+  cannot log anybody out: the logout is a `POST` form on `/logout`.
 
 ## Database
 

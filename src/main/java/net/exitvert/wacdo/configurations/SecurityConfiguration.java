@@ -1,0 +1,87 @@
+package net.exitvert.wacdo.configurations;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+import net.exitvert.wacdo.models.Role;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
+
+/**
+ * The security of the application: who may reach which screen, and where a user
+ * lands once they are authenticated.
+ * <p>
+ * <p>
+ * The rules are declared here and nowhere else. The collaborators are read by
+ * {@code EmployeeUserDetailsService}, which turns an employee into a user
+ * carrying the role of {@link Role}.
+ */
+@Configuration
+@EnableWebSecurity
+public class SecurityConfiguration {
+
+    /**
+     * The encoder of the passwords.
+     * <p>
+     * <p>
+     * It is a plain BCrypt encoder, and not the delegating one of Spring
+     * Security: the hashes stored in {@code employee.password} are BCrypt
+     * hashes without a {@code {bcrypt}} prefix, and the delegating encoder only
+     * understands the prefixed ones.
+     */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * The filter chain protecting the application.
+     * <p>
+     * <p>
+     * The login form is served by the application itself on {@code /login}, and
+     * Spring Security processes it on the same URL: there is no controller
+     * behind it. The rules are read in order, and the first one that matches a
+     * request decides.
+     */
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                            RoleBasedAuthenticationSuccessHandler successHandler) throws Exception {
+        http
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/login", "/error").permitAll()
+                        .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**")
+                        .hasRole(Role.ADMIN.name())
+                        .requestMatchers("/affectations/**")
+                        .hasAnyRole(Role.ADMIN.name(), Role.MANAGER.name())
+                        .requestMatchers("/mes-affectations/**")
+                        .hasAnyRole(Role.ADMIN.name(), Role.MANAGER.name(), Role.COLLAB.name())
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .successHandler(successHandler)
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .invalidateHttpSession(true)
+                        .permitAll());
+
+        return http.build();
+    }
+
+    @Bean
+    public RoleHierarchy roleHierarchy() {
+        return RoleHierarchyImpl.withDefaultRolePrefix()
+                .role("ADMIN").implies("MANAGER")
+                .role("MANAGER").implies("COLLAB")
+                .build();
+    }
+}

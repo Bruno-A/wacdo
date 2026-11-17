@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-md mx-auto w-full px-4 lg:px-8 py-10 flex-1">
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6 sm:p-8">
+
+        <div class="bg-gradient-to-r from-red-600 via-wacdo-red to-orange-500 rounded-xl cartoon-border cartoon-shadow-sm p-4 mb-6">
+            <h1 class="brand-font text-2xl font-bold text-white">Se connecter</h1>
+            <p class="text-white text-sm font-medium opacity-90 mt-1">
+                Saisissez votre email et votre mot de passe pour accéder à WacDO.
+            </p>
+        </div>
+
+        <!--
+            Les deux messages affichés par Spring Security : celui qui explique que les
+            identifiants sont invalides, et celui qui confirme la déconnexion. Spring
+            Security redirige vers /login?error et /login?logout.
+        -->
+        <div th:if="${param.error}" role="alert"
+             class="bg-red-50 border-2 border-wacdo-danger rounded-xl px-4 py-3 mb-4">
+            <p class="text-sm font-semibold text-wacdo-danger">
+                Email ou mot de passe incorrect. Veuillez réessayer.
+            </p>
+        </div>
+
+        <div th:if="${param.logout}" role="status"
+             class="bg-green-50 border-2 border-wacdo-success rounded-xl px-4 py-3 mb-4">
+            <p class="text-sm font-semibold text-wacdo-success">
+                Vous avez été déconnecté.
+            </p>
+        </div>
+
+        <!--
+            Le label et le champ sont des frères : un champ enveloppé dans un élément perd
+            son rôle "textbox" dans l'arbre d'accessibilité, et les lecteurs d'écran
+            cessent de l'annoncer comme un champ de saisie.
+
+            Le champ email prend le focus à l'ouverture, pour que l'utilisateur puisse
+            écrire sans cliquer dessus. L'attribut autofocus suffit : l'application n'a
+            pas de JavaScript.
+
+            Le formulaire porte l'action /login : Thymeleaf y ajoute le jeton CSRF, que
+            Spring Security exige sur les requêtes POST.
+        -->
+        <form th:action="@{/login}" method="post" class="space-y-4">
+            <div>
+                <label for="email" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Email</label>
+                <input type="email" id="email" name="email" autocomplete="username" required autofocus
+                       placeholder="prenom.nom@wacdo.fr"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+            </div>
+
+            <div>
+                <label for="password" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Mot de passe</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                Se connecter
+            </button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

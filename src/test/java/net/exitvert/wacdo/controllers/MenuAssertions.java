@@ -35,6 +35,18 @@ final class MenuAssertions {
         }
     }
 
+    /**
+     * Asserts that the menu does not offer the given section.
+     *
+     * <p>The administration sections are closed to the collaborators and to the managers: the
+     * menu must not offer what the authorisation rules refuse.
+     */
+    static void assertMenuDoesNotOffer(String html, String label) {
+        Matcher matcher = Pattern.compile("<a[^>]*>" + label + "</a>", Pattern.DOTALL).matcher(html);
+
+        assertThat(matcher.find()).isFalse();
+    }
+
     /** The opening tag of the menu link carrying the given label. */
     private static String menuLink(String html, String label) {
         Matcher matcher = Pattern.compile("<a[^>]*>" + label + "</a>", Pattern.DOTALL).matcher(html);

@@ -1,5 +1,6 @@
 package net.exitvert.wacdo.controllers;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -9,14 +10,27 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 
 @WebMvcTest(HomeController.class)
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ADMIN")
 class HomeControllerTests {
 
     @Autowired
     MockMvc mockMvc;
+
+    /**
+     * The collaborators are read from the database to authenticate them. The test does not
+     * log anybody in, but the real service replaces the in-memory user Spring Boot would
+     * create otherwise.
+     */
+    @MockitoBean
+    EmployeeUserDetailsService employeeUserDetailsService;
 
     @Test
     void rendersTheHomePage() throws Exception {
@@ -47,5 +61,37 @@ class HomeControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants\"")))
                 .andExpect(content().string(Matchers.containsString("href=\"/employees\"")))
                 .andExpect(content().string(Matchers.containsString("href=\"/job-positions\"")));
+    }
+
+    /**
+     * The administration sections are closed to a collaborator: the menu must not offer what
+     * the authorisation rules refuse.
+     */
+    @Test
+    @WithMockUser(roles = "COLLAB")
+    void hidesTheAdministrationSectionsFromACollaborator() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuDoesNotOffer(html, "Restaurants");
+        MenuAssertions.assertMenuDoesNotOffer(html, "Collaborateurs");
+        MenuAssertions.assertMenuDoesNotOffer(html, "Fonctions");
+        MenuAssertions.assertMenuDoesNotOffer(html, "Affectations");
+    }
+
+    /**
+     * A manager reaches the assignments only: the other sections belong to the
+     * administrators.
+     */
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void offersOnlyTheAssignmentsToAManager() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuDoesNotOffer(html, "Restaurants");
+        MenuAssertions.assertMenuDoesNotOffer(html, "Collaborateurs");
+        MenuAssertions.assertMenuDoesNotOffer(html, "Fonctions");
+        assertThat(html).contains("Affectations");
     }
 }

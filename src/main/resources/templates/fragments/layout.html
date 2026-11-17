@@ -45,7 +45,8 @@
         </a>
         <!--
             The menu is absent from the error pages: they are rendered outside of a controller,
-            so the navigation advice does not build it for them.
+            so the navigation advice does not build it for them. It is absent from the login
+            screen too, which only offers the brand and the login form.
         -->
         <nav th:if="${nav != null}" class="flex flex-wrap items-center gap-2 sm:gap-4">
             <a th:each="section : ${nav.sections()}" th:href="${section.path()}" th:text="${section.label()}"
@@ -53,6 +54,22 @@
                class="text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all">
             </a>
         </nav>
+
+        <!--
+            The connected user and the logout button. The logout is a POST form: Spring
+            Security only accepts a POST on /logout, and the CSRF token has to be sent
+            along with it.
+        -->
+        <div th:if="${connectedUser != null}" class="flex items-center gap-3">
+            <span th:text="${connectedUser}"
+                  class="hidden sm:block text-white text-xs font-semibold opacity-90"></span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit"
+                        class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-3 py-2 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-xs">
+                    Déconnexion
+                </button>
+            </form>
+        </div>
     </div>
 </header>
 

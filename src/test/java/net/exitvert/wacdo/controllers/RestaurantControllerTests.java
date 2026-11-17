@@ -19,14 +19,17 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
 
 @WebMvcTest(RestaurantController.class)
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ADMIN")
 class RestaurantControllerTests {
 
     @Autowired
@@ -34,6 +37,14 @@ class RestaurantControllerTests {
 
     @MockitoBean
     RestaurantService restaurantService;
+
+    /**
+     * The collaborators are read from the database to authenticate them. The test does not
+     * log anybody in, but the real service replaces the in-memory user Spring Boot would
+     * create otherwise.
+     */
+    @MockitoBean
+    EmployeeUserDetailsService employeeUserDetailsService;
 
     private void givenRestaurants(String... names) {
         List<RestaurantSummary> restaurants = List.of(names).stream()

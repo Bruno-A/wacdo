@@ -7,8 +7,8 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 
 | # | Priority | Story | Status | Where |
 |---|---|---|---|---|
-| 1 | Must Have | Se connecter avec email et mot de passe | Todo | — |
-| 2 | Must Have | Menu principal de navigation | Partial | `templates/fragments/layout.html` |
+| 1 | Must Have | Se connecter avec email et mot de passe | **Done** | `configurations/SecurityConfiguration.java`, `services/EmployeeUserDetailsService.java`, `controllers/LoginController.java`, `templates/login.html` |
+| 2 | Must Have | Menu principal de navigation | **Done** | `templates/fragments/layout.html`, `views/NavBar.java`, `controllers/NavigationAdvice.java` |
 | 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` |
 | 4 | Must Have | Créer un restaurant | Todo | — |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
@@ -31,30 +31,60 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 
 ## Detail per story
 
-### 1. Se connecter avec email et mot de passe — Todo
+### 1. Se connecter avec email et mot de passe — Done
 
-Not implemented. `spring-boot-starter-security` is deliberately absent, so the application has
-no filter chain and every page is public.
+`services/EmployeeUserDetailsService.java`, `configurations/SecurityConfiguration.java`,
+`configurations/RoleBasedAuthenticationSuccessHandler.java`, `controllers/LoginController.java`
+and `templates/login.html`.
 
-The groundwork is in place: `employee.email` is unique, `employee.password` stores a BCrypt
-hash, and `deleted_at IS NULL` identifies the active accounts. The demo dataset already
-contains an administrator and a collaborator with a known password.
+Acceptance criteria:
 
-To implement: add `spring-boot-starter-security` and `spring-boot-starter-security-test`, then
-a `UserDetailsService` on `email`, and a `SecurityFilterChain` redirecting admins to the
-administration space and collaborators to "Mes affectations".
+- *Connexion autorisée uniquement si le compte possède un mot de passe valide et n'est pas
+  supprimé (`deleted_at IS NULL`)* — done. The service reads the employee with
+  `findByEmailAndDeletedAtIsNull` and refuses the ones whose `password` is `NULL`: they are
+  staff without access to the application. The password is compared with a
+  `BCryptPasswordEncoder`, the same algorithm as the hashes of the `password` column.
+- *Redirection vers l'espace d'administration (si `is_admin = true`) ou vers la vue "Mes
+  affectations" (si `is_admin = false`)* — done. `RoleBasedAuthenticationSuccessHandler` reads
+  the role carried by the authentication and sends an administrator to `/` and a collaborator to
+  `/mes-affectations`.
+- *Message d'erreur clair en cas d'identifiants invalides* — done. Spring Security redirects to
+  `/login?error`, where the login page displays *"Email ou mot de passe incorrect. Veuillez
+  réessayer."*.
 
-**This story blocks the public deployment.** See the deployment section of
-`documentation/architecture.md`.
+Beyond the criteria: the CSRF protection stays on, the logout is a `POST` on `/logout`, and the
+H2 console keeps its own chain in the `dev` profile only.
 
-### 2. Menu principal de navigation — Partial
+The screen "Mes affectations" does not exist yet (story 17): a collaborator who logs in lands on
+a `404` until that story is done. The rule is already in place, so the story only has to bring
+the screen.
 
-The four sections are present in the banner (`templates/fragments/layout.html`): Restaurants,
+### 2. Menu principal de navigation — Done
+
+The four sections are in the banner (`templates/fragments/layout.html`): Restaurants,
 Collaborateurs, Fonctions, Affectations. The menu **highlights the section of the page being
 displayed**, and the *Fonctions* link leads to the job position list.
 
-Not done: the sections are not yet hidden from non-administrators, there is no logout button,
-and only the Restaurants, Collaborateurs and Fonctions links point to a real page.
+Acceptance criteria:
+
+- *Le menu affiche les 4 sections* — done, in the order of the mockup.
+- *Ces sections sont masquées et inaccessibles pour un collaborateur non-administrateur* — done.
+  Each section of `views/NavBar.java` declares the roles that may reach it, and the menu is
+  built with the role of the connected user, read in `configurations/AuthenticatedRole.java`:
+  the three administration sections belong to the administrators, the assignments are also open
+  to the managers, and a collaborator reaches no section at all. The authorisation rules of
+  `SecurityConfiguration` forbid them the same way.
+- *Bouton de déconnexion visible* — done. The banner shows a `POST` form on `/logout`, next to
+  the email of the connected user (`templates/fragments/layout.html` and
+  `controllers/NavigationAdvice.java`). It is a form and not a link: Spring Security only
+  accepts a `POST` there, and the CSRF token has to be sent along with it.
+
+Beyond the criteria: the *Affectations* link still leads to a placeholder, and only the
+Restaurants, Collaborateurs and Fonctions links point to a real page — the story 16 gives the
+assignments their screen.
+
+The screen "Mes affectations" does not exist yet (story 17): a collaborator who logs in lands on
+a `404` until that story is done.
 
 ### 3. Liste des restaurants filtrable — Done
 
