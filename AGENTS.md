@@ -428,7 +428,9 @@ table above). Integration tests need no external service: H2 is embedded.
 
 The repository was initialised with `git init`. Use semantic commit prefixes
 (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) — for example
-`feat: add collaborator list with filters`. **Never push to `main`**; branch first and open a
-merge request.
+`feat: add collaborator list with filters`. Branch first and open a merge request.
+
+**Exception — this is a test project**: pushing to `main` is allowed on this repository, it is
+only a dev version.
 
 `build/` and `.gradle/` are ignored and must stay that way.
