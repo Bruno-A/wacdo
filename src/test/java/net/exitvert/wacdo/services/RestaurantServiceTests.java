@@ -194,4 +194,46 @@ class RestaurantServiceTests {
 
         assertThat(created.name()).isEqualTo(name);
     }
+
+    /**
+     * The detail screen shows the whole identity of a restaurant, its coordinates and its
+     * technical timestamps.
+     */
+    @Test
+    void returnsTheRestaurantOfTheGivenIdentifier() {
+        Restaurant restaurant = restaurantRepository.findAll().getFirst();
+
+        RestaurantDetail detail = restaurantService.findById(restaurant.getId());
+
+        assertThat(detail.id()).isEqualTo(restaurant.getId());
+        assertThat(detail.name()).isEqualTo(restaurant.getName());
+        assertThat(detail.address()).isEqualTo(restaurant.getAddress());
+        assertThat(detail.postalCode()).isEqualTo(restaurant.getPostalCode());
+        assertThat(detail.city()).isEqualTo(restaurant.getCity());
+        assertThat(detail.createdAt()).isEqualTo(restaurant.getCreatedAt());
+        assertThat(detail.updatedAt()).isEqualTo(restaurant.getUpdatedAt());
+        assertThat(detail.createdAt()).isNotNull();
+        assertThat(detail.updatedAt()).isNotNull();
+    }
+
+    @Test
+    void refusesARestaurantThatDoesNotExist() {
+        assertThatThrownBy(() -> restaurantService.findById(9999L))
+                .isInstanceOf(RestaurantNotFoundException.class)
+                .hasMessageContaining("9999");
+    }
+
+    /**
+     * A restaurant that is soft deleted has left the network: it has no screen any more.
+     */
+    @Test
+    void refusesASoftDeletedRestaurant() {
+        Restaurant deleted = restaurantRepository.findAll().getFirst();
+        Long id = deleted.getId();
+        deleted.setDeletedAt(LocalDateTime.now());
+        restaurantRepository.saveAndFlush(deleted);
+
+        assertThatThrownBy(() -> restaurantService.findById(id))
+                .isInstanceOf(RestaurantNotFoundException.class);
+    }
 }

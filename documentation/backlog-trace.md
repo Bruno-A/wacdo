@@ -11,7 +11,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 2 | Must Have | Menu principal de navigation | **Done** | `templates/fragments/layout.html`, `views/NavBar.java`, `controllers/NavigationAdvice.java` |
 | 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` |
 | 4 | Must Have | Créer un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html`, `templates/restaurants/form.html` |
-| 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
+| 5 | Must Have | Détail d'un restaurant et équipe en poste | **Partial** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`, `templates/restaurants/detail.html`, `templates/restaurants/list.html` |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
@@ -138,10 +138,32 @@ applies to the **active** restaurants: a restaurant that is soft deleted release
 > `uk_…` constraint, because the rule is about the active rows only — a constraint would
 > refuse the name of a closed restaurant forever.
 
-### 5. Détail d'un restaurant et équipe en poste — Todo
+### 5. Détail d'un restaurant et équipe en poste — Partial
 
-Needs the assignment query for the restaurant: only the collaborators with an active
-assignment (`end_date IS NULL`), filtered by job position, collaborator name and start date.
+`controllers/RestaurantController.java`, `services/RestaurantService.java`,
+`services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`,
+`templates/restaurants/detail.html` and `templates/restaurants/list.html`.
+
+Acceptance criteria:
+
+- *Affiche les coordonnées complètes du restaurant* — done. The screen `/restaurants/{id}` shows the
+  name, the address, the postal code and the city, and the technical timestamps of the row
+  (*Créé le* and *Modifié le*). Every restaurant of the listing is a link: clicking it opens its
+  detail.
+- *Liste uniquement les collaborateurs ayant une affectation active (`end_date IS NULL`) dans ce
+  restaurant* — **todo**. The team of the restaurant is not on the screen yet.
+- *Liste filtrable par poste, nom de collaborateur et date de début* — **todo**.
+
+Beyond the criteria: the detail has its own read model, `RestaurantDetail`, which carries the
+coordinates and the timestamps, while the listing keeps its own `RestaurantSummary`: the two
+screens do not share their data. A restaurant that is **soft deleted** has no screen: the service
+raises `RestaurantNotFoundException` and the controller answers `404` with the French error page,
+exactly like the functions do. The section *Restaurants* stays highlighted in the banner, the
+detail being a sub-page of the listing.
+
+> The demo rows are inserted with plain SQL, so the persistence layer does not manage their audit
+> timestamps: `data-dev.sql` fills `created_at` and `updated_at` itself. The application fills
+> them on its own for every row it creates.
 
 ### 6. Modifier un restaurant — Todo
 

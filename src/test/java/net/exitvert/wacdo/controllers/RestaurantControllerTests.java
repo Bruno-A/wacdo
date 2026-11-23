@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,6 +34,8 @@ import org.springframework.web.util.HtmlUtils;
 
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
+import net.exitvert.wacdo.services.RestaurantDetail;
+import net.exitvert.wacdo.services.RestaurantNotFoundException;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
 
@@ -176,6 +179,78 @@ class RestaurantControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Nouveau restaurant")))
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants/new\"")));
+    }
+
+    /**
+     * The acceptance criteria ask for a restaurant to be clickable, to open its detail.
+     */
+    @Test
+    void linksEveryRestaurantToItsDetail() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        mockMvc.perform(get("/restaurants"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("href=\"/restaurants/1\"")));
+    }
+
+    /**
+     * The detail shows the whole identity of the restaurant: its coordinates and its technical
+     * timestamps.
+     */
+    @Test
+    void rendersTheDetailOfARestaurant() throws Exception {
+        givenARestaurant();
+
+        mockMvc.perform(get("/restaurants/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("WacDO Paris - Bastille")))
+                .andExpect(content().string(Matchers.containsString("12 Rue de la Roquette")))
+                .andExpect(content().string(Matchers.containsString("75011")))
+                .andExpect(content().string(Matchers.containsString("Paris")))
+                .andExpect(content().string(Matchers.containsString("12/01/2026 09:30")))
+                .andExpect(content().string(Matchers.containsString("href=\"/restaurants\"")));
+    }
+
+    /**
+     * A restaurant that does not exist has no screen: the client is told that the page it asked
+     * for does not exist.
+     */
+    @Test
+    void answersNotFoundWhenTheRestaurantDoesNotExist() throws Exception {
+        when(restaurantService.findById(404L)).thenThrow(new RestaurantNotFoundException(404L));
+
+        mockMvc.perform(get("/restaurants/404"))
+                .andExpect(status().isNotFound());
+    }
+
+    /**
+     * The menu highlights the section of the page being displayed, and the detail is a
+     * sub-page of the restaurants.
+     */
+    @Test
+    void highlightsTheRestaurantsSectionOnTheDetail() throws Exception {
+        givenARestaurant();
+
+        String html = mockMvc.perform(get("/restaurants/1"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertMenuHighlights(html, "Restaurants", "Collaborateurs", "Fonctions");
+    }
+
+    /**
+     * The creation form keeps its own path: the detail of a restaurant does not swallow it.
+     */
+    @Test
+    void keepsTheCreationFormReachable() throws Exception {
+        mockMvc.perform(get("/restaurants/new"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Nouveau restaurant")));
+    }
+
+    private void givenARestaurant() {
+        RestaurantDetail detail = new RestaurantDetail(1L, "WacDO Paris - Bastille", "12 Rue de la Roquette",
+                "75011", "Paris", LocalDateTime.of(2026, 1, 12, 9, 30), LocalDateTime.of(2026, 1, 12, 9, 30));
+        when(restaurantService.findById(1L)).thenReturn(detail);
     }
 
     @Test

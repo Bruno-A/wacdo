@@ -81,3 +81,13 @@ VALUES (DATE '2023-09-01', NULL, 4, 3, 3);
 -- Past assignment (history)
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
 VALUES (DATE '2022-06-20', DATE '2024-12-31', 2, 1, 1);
+
+-- Technical timestamps
+--
+-- The rows above are inserted with plain SQL, so the persistence layer does not manage their
+-- audit timestamps: they are filled here. The application fills them on its own for every row
+-- it creates.
+UPDATE restaurant SET created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP;
+UPDATE employee SET created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP;
+UPDATE job_position SET created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP;
+UPDATE assignment SET created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP;

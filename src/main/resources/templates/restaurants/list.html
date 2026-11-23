@@ -46,8 +46,9 @@
         </div>
 
         <div class="flex flex-col gap-4">
-            <article th:each="restaurant : ${restaurants}"
-                     class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <a th:each="restaurant : ${restaurants}"
+               th:href="@{/restaurants/{id}(id=${restaurant.id})}"
+               class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-wacdo-yellowLight hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-wacdo-yellow transition-all">
                 <div class="flex items-center gap-4">
                     <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0"><span th:replace="~{fragments/icon :: restaurantIcon}"></span></div>
                     <div>
@@ -57,7 +58,8 @@
                         </p>
                     </div>
                 </div>
-            </article>
+                <span class="text-sm font-bold text-wacdo-red shrink-0">Voir la fiche →</span>
+            </a>
 
             <p th:if="${#lists.isEmpty(restaurants)}" class="text-sm text-wacdo-muted font-medium">
                 Aucun restaurant ne correspond aux filtres.

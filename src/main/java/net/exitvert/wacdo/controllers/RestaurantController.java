@@ -4,18 +4,24 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
+import net.exitvert.wacdo.services.RestaurantDetail;
+import net.exitvert.wacdo.services.RestaurantNotFoundException;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
 import net.exitvert.wacdo.views.FilterPanel;
@@ -65,6 +71,31 @@ public class RestaurantController {
         model.addAttribute("totalElements", results.getTotalElements());
         model.addAttribute("panel", filterPanel(name, postalCode, city));
         return "restaurants/list";
+    }
+
+    /**
+     * Displays the detail of a restaurant.
+     *
+     * @param id    the identifier of the restaurant
+     * @param model the model of the view
+     * @return the name of the template of the detail
+     */
+    @GetMapping("/restaurants/{id}")
+    public String detail(@PathVariable Long id, Model model) {
+        model.addAttribute("restaurant", restaurantService.findById(id));
+        return "restaurants/detail";
+    }
+
+    /**
+     * A restaurant that does not exist has no screen to display: the client is told that the
+     * page it asked for does not exist.
+     *
+     * @return the name of the template of the error page
+     */
+    @ExceptionHandler(RestaurantNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String restaurantNotFound() {
+        return "error/404";
     }
 
     /**

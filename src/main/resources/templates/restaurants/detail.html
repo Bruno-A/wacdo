@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Détail du restaurant')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-4xl mx-auto w-full px-4 lg:px-8 py-8 flex-1 flex flex-col gap-6">
+
+    <a th:href="@{/restaurants}"
+       class="self-start bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+        ← Retour à la liste
+    </a>
+
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <div class="flex items-center gap-4">
+            <div class="bg-amber-100 rounded-full w-16 h-16 border-2 border-wacdo-dark flex items-center justify-center text-3xl shrink-0">
+                <span th:replace="~{fragments/icon :: restaurantIcon}"></span>
+            </div>
+            <div>
+                <h2 class="brand-font text-2xl font-bold text-wacdo-dark" th:text="${restaurant.name}">Nom</h2>
+                <p class="text-sm text-wacdo-muted font-medium mt-0.5">Fiche du restaurant</p>
+            </div>
+        </div>
+
+        <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-wacdo-bg rounded-xl border-2 border-wacdo-dark p-4">
+                <dt class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Nom</dt>
+                <dd class="font-bold text-lg mt-1" th:text="${restaurant.name}">Nom</dd>
+            </div>
+            <div class="bg-wacdo-bg rounded-xl border-2 border-wacdo-dark p-4">
+                <dt class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Adresse</dt>
+                <dd class="font-bold text-lg mt-1" th:text="${restaurant.address}">Adresse</dd>
+            </div>
+            <div class="bg-wacdo-bg rounded-xl border-2 border-wacdo-dark p-4">
+                <dt class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Code postal</dt>
+                <dd class="font-bold text-lg mt-1" th:text="${restaurant.postalCode}">Code postal</dd>
+            </div>
+            <div class="bg-wacdo-bg rounded-xl border-2 border-wacdo-dark p-4">
+                <dt class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Ville</dt>
+                <dd class="font-bold text-lg mt-1" th:text="${restaurant.city}">Ville</dd>
+            </div>
+        </dl>
+
+        <div class="mt-6 pt-4 border-t-2 border-dashed border-wacdo-muted/30 flex flex-wrap gap-x-8 gap-y-2">
+            <p class="text-xs text-wacdo-muted font-semibold">
+                Créé le
+                <span th:text="${#temporals.format(restaurant.createdAt, 'dd/MM/yyyy HH:mm')} ?: '—'">01/01/2026 09:00</span>
+            </p>
+            <p class="text-xs text-wacdo-muted font-semibold">
+                Modifié le
+                <span th:text="${#temporals.format(restaurant.updatedAt, 'dd/MM/yyyy HH:mm')} ?: '—'">01/01/2026 09:00</span>
+            </p>
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

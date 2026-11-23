@@ -62,6 +62,24 @@ public class RestaurantService {
     }
 
     /**
+     * Returns the active restaurant of the given identifier.
+     *
+     * <p>A restaurant that is soft deleted has no screen: it has left the network, and it does
+     * not show up in the listings any more.
+     *
+     * @param id identifier of the restaurant
+     * @return the restaurant of the given identifier
+     * @throws RestaurantNotFoundException when no active restaurant carries that identifier
+     */
+    public RestaurantDetail findById(Long id) {
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .filter(candidate -> !candidate.isDeleted())
+                .orElseThrow(() -> new RestaurantNotFoundException(id));
+
+        return RestaurantDetail.from(restaurant);
+    }
+
+    /**
      * Creates a restaurant.
      *
      * <p>The fields are trimmed, and the name has to be free: no other active restaurant may
