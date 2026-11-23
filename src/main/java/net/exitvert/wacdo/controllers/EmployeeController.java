@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import net.exitvert.wacdo.services.DuplicateEmployeeEmailException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
+import net.exitvert.wacdo.services.MissingAdminPasswordException;
 import net.exitvert.wacdo.views.FilterPanel;
 
 /**
@@ -81,9 +82,10 @@ public class EmployeeController {
     /**
      * Creates the collaborator described by the form.
      *
-     * <p>The last name, the first name, the email and the hire date have to be filled in, and
-     * the email has to be free. When it is not, the form is displayed again with the reason of
-     * the refusal, and the values the user typed are kept.
+     * <p>The last name, the first name, the email and the hire date have to be filled in, the
+     * email has to be free, and an administrator has to have a password. When one of these
+     * rules refuses the creation, the form is displayed again with the reason of the refusal,
+     * and the values the user typed are kept.
      *
      * @param form              the form the browser sent
      * @param bindingResult     the errors the validation found in the form
@@ -104,6 +106,9 @@ public class EmployeeController {
         try {
             created = employeeService.create(form.getLastName(), form.getFirstName(), form.getEmail(),
                     form.getHireDate(), form.isAdmin(), form.getPassword());
+        } catch (MissingAdminPasswordException exception) {
+            bindingResult.rejectValue("password", "required", exception.getMessage());
+            return creationForm(form, model);
         } catch (DuplicateEmployeeEmailException exception) {
             bindingResult.rejectValue("email", "duplicate", exception.getMessage());
             return creationForm(form, model);

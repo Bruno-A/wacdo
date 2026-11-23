@@ -212,4 +212,33 @@ class EmployeeServiceTests {
 
         assertThat(created.email()).isEqualTo(email);
     }
+
+    /**
+     * An administrator reaches the administration screens, and only an authenticated user
+     * reaches them: an administrator without a password would have no account to connect with.
+     */
+    @Test
+    void refusesToCreateAnAdministratorWithoutAPassword() {
+        assertThatThrownBy(() -> employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr",
+                LocalDate.of(2026, 11, 23), true, "  "))
+                .isInstanceOf(MissingAdminPasswordException.class)
+                .hasMessageContaining("Un administrateur doit avoir un mot de passe");
+    }
+
+    /**
+     * An administrator with a password is an ordinary collaborator, with the rights of the
+     * administration.
+     */
+    @Test
+    void createsAnAdministratorWithAPassword() {
+        EmployeeSummary created = employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr",
+                LocalDate.of(2026, 11, 23), true, "collaborateur");
+
+        assertThat(created.admin()).isTrue();
+
+        Employee saved = employeeRepository.findByEmailIgnoreCaseAndDeletedAtIsNull("camille.martin@wacdo.fr")
+                .orElseThrow();
+
+        assertThat(new BCryptPasswordEncoder().matches("collaborateur", saved.getPassword())).isTrue();
+    }
 }

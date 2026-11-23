@@ -267,6 +267,18 @@ Beyond the criteria: the hire date is **pre-filled with the current date**, and 
 editable; the values are trimmed; and the creation ends with a redirect to the listing — the
 *Post/Redirect/Get* pattern — which displays a confirmation message.
 
+An **administrator has to have a password**: he reaches the administration screens, and only an
+authenticated user reaches them, so an administrator without a password would have no account to
+connect with. The rule is applied by the service, which raises `MissingAdminPasswordException`,
+and the refusal is displayed under the password field. A collaborator who is not an
+administrator may have no password at all — that is the case of the staff of the demo set
+(`password IS NULL`).
+
+> The password field cannot be cleared with a cross for the time being: the application has no
+> JavaScript, so a cross cannot appear according to the content of the field, and a plain link
+> would lose the values already typed. The field is cleared with the keyboard (`Ctrl+A`, then
+> `Suppr`).
+
 > The uniqueness of the email is **applied by the application and not by the database**: the
 > `uk_employee_email` constraint has been dropped by the migration
 > `V2__drop_employee_email_constraint.sql`, because the rule only applies to the active

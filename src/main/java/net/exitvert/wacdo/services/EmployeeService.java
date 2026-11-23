@@ -79,6 +79,9 @@ public class EmployeeService {
      * application, which is the case of the staff of the demo set. When there is a password, it
      * is hashed before being stored, and never kept in clear.
      *
+     * <p>An administrator is an exception: he reaches the administration screens, and only an
+     * authenticated user reaches them, so an administrator has to have a password.
+     *
      * @param lastName  the last name of the collaborator
      * @param firstName the first name of the collaborator
      * @param email     the email of the collaborator
@@ -87,10 +90,14 @@ public class EmployeeService {
      * @param password  the password of the collaborator, empty when it has no access
      * @return the created collaborator
      * @throws DuplicateEmployeeEmailException when the email is already taken
+     * @throws MissingAdminPasswordException    when an administrator has no password
      */
     @Transactional
     public EmployeeSummary create(String lastName, String firstName, String email, LocalDate hireDate,
             boolean admin, String password) {
+        String trimmedPassword = trim(password);
+        checkAdminHasAPassword(admin, trimmedPassword);
+
         String trimmedEmail = trim(email);
         checkEmailIsFree(trimmedEmail, null);
 
@@ -100,9 +107,25 @@ public class EmployeeService {
         employee.setEmail(trimmedEmail);
         employee.setHireDate(hireDate);
         employee.setAdmin(admin);
-        employee.setPassword(hash(password));
+        employee.setPassword(hash(trimmedPassword));
 
         return EmployeeSummary.from(employeeRepository.save(employee));
+    }
+
+    /**
+     * Checks that an administrator has a password.
+     *
+     * <p>The administrator reaches the administration screens, and only an authenticated user
+     * reaches them: an administrator without a password would have no account to connect with,
+     * and the rights could never be used.
+     *
+     * @param admin    whether the collaborator reaches the administration screens
+     * @param password the password of the collaborator, already trimmed
+     */
+    private void checkAdminHasAPassword(boolean admin, String password) {
+        if (admin && password.isEmpty()) {
+            throw new MissingAdminPasswordException();
+        }
     }
 
     /**
@@ -129,12 +152,11 @@ public class EmployeeService {
      * The hash of the password, or {@code null} when the collaborator has no access to the
      * application.
      *
-     * @param password the password to hash
+     * @param password the password to hash, already trimmed
      * @return the hash of the password, {@code null} when the password is blank
      */
     private String hash(String password) {
-        String trimmed = trim(password);
-        return trimmed.isEmpty() ? null : passwordEncoder.encode(trimmed);
+        return password.isEmpty() ? null : passwordEncoder.encode(password);
     }
 
     /**

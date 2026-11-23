@@ -87,8 +87,8 @@ its layer:
 
 A business failure is a **domain exception** (`DuplicateJobPositionTitleException`,
 `DuplicateRestaurantNameException`, `DuplicateEmployeeEmailException`,
-`JobPositionNotFoundException`), not an HTTP status: the service raises it, and the controller
-decides what the client receives — a field error, or a `404` page.
+`MissingAdminPasswordException`, `JobPositionNotFoundException`), not an HTTP status: the service
+raises it, and the controller decides what the client receives — a field error, or a `404` page.
 
 ---
 

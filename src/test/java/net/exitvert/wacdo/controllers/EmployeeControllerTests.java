@@ -37,6 +37,7 @@ import net.exitvert.wacdo.services.DuplicateEmployeeEmailException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
+import net.exitvert.wacdo.services.MissingAdminPasswordException;
 
 @WebMvcTest(EmployeeController.class)
 @AutoConfigureMockMvc
@@ -272,11 +273,12 @@ class EmployeeControllerTests {
                         .param("firstName", "Camille")
                         .param("email", "camille.martin@wacdo.fr")
                         .param("hireDate", "2026-11-23")
+                        .param("password", "collaborateur")
                         .param("admin", "true"))
                 .andExpect(status().is3xxRedirection());
 
         verify(employeeService).create("Martin", "Camille", "camille.martin@wacdo.fr",
-                LocalDate.of(2026, 11, 23), true, null);
+                LocalDate.of(2026, 11, 23), true, "collaborateur");
     }
 
     /**
@@ -308,6 +310,28 @@ class EmployeeControllerTests {
                 .param("hireDate", "2026-11-23"));
 
         assertThat(html).contains("Un collaborateur porte déjà l'email");
+    }
+
+    /**
+     * An administrator needs an account to reach the administration screens: the creation is
+     * refused, and the reason is displayed under the password field.
+     */
+    @Test
+    void refusesToCreateAnAdministratorWithoutAPassword() throws Exception {
+        when(employeeService.create(anyString(), anyString(), anyString(), any(), anyBoolean(), any()))
+                .thenThrow(new MissingAdminPasswordException());
+
+        String html = render(post("/employees").with(csrf())
+                .param("lastName", "Martin")
+                .param("firstName", "Camille")
+                .param("email", "camille.martin@wacdo.fr")
+                .param("hireDate", "2026-11-23")
+                .param("admin", "true"));
+
+        assertThat(html).contains("Un administrateur doit avoir un mot de passe");
+
+        verify(employeeService).create("Martin", "Camille", "camille.martin@wacdo.fr",
+                LocalDate.of(2026, 11, 23), true, null);
     }
 
     /**
