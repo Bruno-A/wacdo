@@ -82,6 +82,36 @@ VALUES (DATE '2023-09-01', NULL, 4, 3, 3);
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
 VALUES (DATE '2022-06-20', DATE '2024-12-31', 2, 1, 1);
 
+-- The team in post of the restaurant of Paris - Bastille
+--
+-- The ten collaborators without a password, who are the staff of the demo set, all work in that
+-- restaurant. The team holds eleven collaborators, so the listing of the team spans two pages
+-- and the pagination is exercised rather than merely implemented.
+--
+-- The start dates follow the hire date of the collaborator, and a rotation ends the day before
+-- the assignment that replaces it: nobody is in two places at the same time.
+INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id) VALUES
+    (DATE '2024-02-05', NULL, 12, 1, 1),
+    (DATE '2024-04-15', NULL, 13, 1, 3),
+    (DATE '2024-06-03', NULL, 5, 1, 3),
+    (DATE '2024-09-16', NULL, 8, 1, 1),
+    (DATE '2024-11-04', NULL, 14, 1, 1),
+    (DATE '2025-01-06', NULL, 9, 1, 2),
+    (DATE '2025-03-17', NULL, 7, 1, 1),
+    (DATE '2025-05-12', NULL, 11, 1, 3),
+    (DATE '2025-08-04', NULL, 6, 1, 1),
+    (DATE '2025-10-20', NULL, 10, 1, 3);
+
+-- Past assignments of that restaurant (history)
+--
+-- The rotations of the team: a collaborator who changed job position, or who was replaced in
+-- his position.
+INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id) VALUES
+    (DATE '2019-03-01', DATE '2024-09-10', 8, 1, 3),
+    (DATE '2020-08-03', DATE '2024-04-10', 13, 1, 1),
+    (DATE '2021-01-04', DATE '2025-07-31', 6, 1, 3),
+    (DATE '2021-04-01', DATE '2024-05-31', 5, 1, 1);
+
 -- Technical timestamps
 --
 -- The rows above are inserted with plain SQL, so the persistence layer does not manage their

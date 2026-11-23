@@ -41,19 +41,34 @@ class AssignmentServiceTests {
     private JobPositionRepository jobPositionRepository;
 
     /**
-     * The demo set gives an active assignment to Ronald McRoy in the restaurant of Paris - Bastille.
+     * The demo set gives the restaurant of Paris - Bastille a team of eleven collaborators, so
+     * the listing of the team spans two pages.
      */
     @Test
     void returnsTheCollaboratorsInPostOfTheRestaurant() {
         Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurantId("WacDO Paris - Bastille"), null,
                 null, null, 0);
 
-        assertThat(team.getTotalElements()).isEqualTo(1);
-        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName).containsExactly("McRoy");
-        assertThat(team.getContent()).extracting(AssignmentSummary::jobPositionTitle)
-                .containsExactly("Manager de Restaurant");
-        assertThat(team.getContent()).extracting(AssignmentSummary::startDate)
-                .containsExactly(LocalDate.of(2024, 1, 1));
+        assertThat(team.getTotalElements()).isEqualTo(11);
+        assertThat(team.getTotalPages()).isEqualTo(2);
+        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName)
+                .containsExactly("Blanc", "Chevalier", "Durand", "Fontaine", "Gauthier", "Girard", "Lefebvre",
+                        "McRoy", "Mercier", "Moreau");
+    }
+
+    /**
+     * The first page of the team holds ten collaborators, and the second one the last.
+     */
+    @Test
+    void splitsTheTeamAcrossPages() {
+        Long restaurant = restaurantId("WacDO Paris - Bastille");
+
+        Page<AssignmentSummary> first = assignmentService.findActiveTeam(restaurant, null, null, null, 0);
+        Page<AssignmentSummary> second = assignmentService.findActiveTeam(restaurant, null, null, null, 1);
+
+        assertThat(first.getContent()).hasSize(10);
+        assertThat(second.getContent()).hasSize(1);
+        assertThat(second.getContent()).extracting(AssignmentSummary::employeeLastName).containsExactly("Rousseau");
     }
 
     /**
@@ -81,7 +96,8 @@ class AssignmentServiceTests {
         Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurantId("WacDO Paris - Bastille"), null,
                 null, null, 0);
 
-        assertThat(team.getTotalElements()).isZero();
+        assertThat(team.getTotalElements()).isEqualTo(10);
+        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName).doesNotContain("McRoy");
     }
 
     @Test
@@ -151,10 +167,10 @@ class AssignmentServiceTests {
     }
 
     /**
-     * The team is paginated, like every other listing.
+     * A team bigger than a page is paginated, like every other listing.
      */
     @Test
-    void splitsTheTeamAcrossPages() {
+    void splitsALargeTeamAcrossPages() {
         Restaurant restaurant = restaurant("WacDO Test - Equipe");
         JobPosition jobPosition = jobPositionRepository.findAll().getFirst();
         List<Employee> collaborators = employeeRepository.findAll().stream().limit(12).toList();

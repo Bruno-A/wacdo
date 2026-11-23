@@ -284,7 +284,7 @@ can still say "Administrateur".
 ## Demo data (dev only)
 
 `src/main/resources/data-dev.sql` holds a French demo set (24 restaurants, 3 job positions,
-14 collaborators, 4 assignments). It is loaded because `application-dev.properties` points
+14 collaborators, 18 assignments). It is loaded because `application-dev.properties` points
 `spring.sql.init.data-locations` at it.
 
 The 24 restaurants and the 14 collaborators are deliberate: the lists are paginated 10 rows per
@@ -292,6 +292,12 @@ page, so the datasets have to span several pages for the pagination to be exerci
 first restaurants are the historical demo set and the assignments refer to them by id (1, 2, 3),
 so **they must keep their position** when the dataset grows. The same goes for the four first
 collaborators: the assignments refer to them by id (1, 2 and 4).
+
+The 18 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
+**eleven collaborators in post** — the ten staff and Ronald McRoy — so the team of the detail
+screen spans two pages. The other assignments are the past ones: the rotations of that team, and
+the assignment of Alice Laitue in the restaurant of Bordeaux - Lac. **Pierre Patate keeps no
+assignment at all**: he is the "collaborateur non affecté" of the story 11.
 
 **It is never loaded in production**: `application-prod.properties` sets
 `spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with
@@ -307,7 +313,8 @@ Demo credentials (BCrypt hashes of `wacdo` / `collaborateur`):
 | Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
 The ten other collaborators of the demo set have no password: they are staff without access to
-the application, which is what the `password IS NULL` case of the backlog describes.
+the application, which is what the `password IS NULL` case of the backlog describes. They are
+the team of the restaurant of Paris - Bastille.
 
 ## Profiles
 

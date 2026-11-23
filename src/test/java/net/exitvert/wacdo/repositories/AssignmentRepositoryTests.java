@@ -27,20 +27,23 @@ class AssignmentRepositoryTests {
 
     @Test
     void demoDataIsSeededInDevelopment() {
-        assertThat(assignmentRepository.count()).isEqualTo(4);
+        assertThat(assignmentRepository.count()).isEqualTo(18);
     }
 
     /**
-     * The team of a restaurant holds the assignments that are still running, and only them.
+     * The team of the restaurant of Paris - Bastille holds eleven collaborators, so the listing
+     * of the team spans two pages.
      */
     @Test
     void filtersOnTheRestaurantAndOnTheRunningAssignments() {
         Specification<Assignment> filters = AssignmentSpecifications.forRestaurant(1L)
-                .and(AssignmentSpecifications.active());
+                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.sortByEmployeeName());
 
-        assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 10)))
+        assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 20)))
                 .extracting(assignment -> assignment.getEmployee().getLastName())
-                .containsExactly("McRoy");
+                .containsExactly("Blanc", "Chevalier", "Durand", "Fontaine", "Gauthier", "Girard", "Lefebvre",
+                        "McRoy", "Mercier", "Moreau", "Rousseau");
     }
 
     /**
@@ -57,7 +60,10 @@ class AssignmentRepositoryTests {
                 .and(AssignmentSpecifications.active())
                 .and(AssignmentSpecifications.employeeNotDeleted());
 
-        assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
+        assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(assignment -> assignment.getEmployee().getLastName())
+                .doesNotContain("McRoy")
+                .hasSize(10);
     }
 
     /**
@@ -95,6 +101,6 @@ class AssignmentRepositoryTests {
                 .and(AssignmentSpecifications.active())
                 .and(AssignmentSpecifications.withTeam());
 
-        assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
+        assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 20))).hasSize(11);
     }
 }
