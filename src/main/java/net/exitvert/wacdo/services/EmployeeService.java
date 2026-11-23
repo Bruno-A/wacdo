@@ -1,6 +1,7 @@
 package net.exitvert.wacdo.services;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -71,9 +72,9 @@ public class EmployeeService {
     /**
      * Creates a collaborator.
      *
-     * <p>The fields are trimmed, and the email has to be free: no other active collaborator may
-     * carry the same email, neither with another case nor with another accent. A collaborator
-     * that is soft deleted does not hold its email any more.
+     * <p>The fields are trimmed, the last name is stored in upper case, and the email has to be
+     * free: no other active collaborator may carry the same email, neither with another case nor
+     * with another accent. A collaborator that is soft deleted does not hold its email any more.
      *
      * <p>The password is optional: a collaborator without a password has no access to the
      * application, which is the case of the staff of the demo set. When there is a password, it
@@ -102,7 +103,7 @@ public class EmployeeService {
         checkEmailIsFree(trimmedEmail, null);
 
         Employee employee = new Employee();
-        employee.setLastName(trim(lastName));
+        employee.setLastName(upperCase(trim(lastName)));
         employee.setFirstName(trim(firstName));
         employee.setEmail(trimmedEmail);
         employee.setHireDate(hireDate);
@@ -167,5 +168,19 @@ public class EmployeeService {
      */
     private static String trim(String text) {
         return text == null ? "" : text.trim();
+    }
+
+    /**
+     * The text in upper case, which is how the last name of a collaborator is stored.
+     *
+     * <p>The upper case is the French one, and the accents are kept: "Éloïse" is stored as
+     * "ÉLOÏSE". The {@link Locale#ROOT} locale is used on purpose: the Turkish one would turn
+     * the dotless i into another letter.
+     *
+     * @param text the text to put in upper case
+     * @return the text in upper case, empty when the text is {@code null}
+     */
+    private static String upperCase(String text) {
+        return text == null ? "" : text.toUpperCase(Locale.ROOT);
     }
 }

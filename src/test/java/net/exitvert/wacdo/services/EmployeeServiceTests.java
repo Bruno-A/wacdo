@@ -34,7 +34,7 @@ class EmployeeServiceTests {
 
         assertThat(results.getTotalElements()).isEqualTo(14);
         assertThat(namesOf(results)).isSorted()
-                .contains("Frite Julie", "McRoy Ronald");
+                .contains("FRITE Julie", "MCROY Ronald");
     }
 
     @Test
@@ -57,7 +57,7 @@ class EmployeeServiceTests {
         }
 
         assertThat(names).hasSize(14).doesNotHaveDuplicates()
-                .contains("McRoy Ronald");
+                .contains("MCROY Ronald");
     }
 
     @Test
@@ -71,11 +71,11 @@ class EmployeeServiceTests {
     void combinesTheFilterCriteria() {
         Page<EmployeeSummary> results = employeeService.search("mcroy", "ronald", "wacdo.fr", 0);
 
-        assertThat(results.getContent()).extracting(EmployeeSummary::lastName).containsExactly("McRoy");
+        assertThat(results.getContent()).extracting(EmployeeSummary::lastName).containsExactly("MCROY");
     }
 
     /**
-     * A French user types "chloe" without the accent and still expects to find Chloé Girard.
+     * A French user types "chloe" without the accent and still expects to find Chloé GIRARD.
      */
     @Test
     void filtersOnFirstNameIgnoringTheAccents() {
@@ -149,11 +149,35 @@ class EmployeeServiceTests {
                 LocalDate.of(2026, 11, 23), false, null);
 
         assertThat(created.id()).isNotNull();
-        assertThat(created.lastName()).isEqualTo("Martin");
+        assertThat(created.lastName()).isEqualTo("MARTIN");
         assertThat(created.firstName()).isEqualTo("Camille");
         assertThat(created.email()).isEqualTo("camille.martin@wacdo.fr");
         assertThat(created.hireDate()).isEqualTo(LocalDate.of(2026, 11, 23));
         assertThat(created.admin()).isFalse();
+    }
+
+    /**
+     * The last name is stored in upper case, so that the last name of a collaborator is told
+     * apart from the first name at a glance.
+     */
+    @Test
+    void storesTheLastNameInUpperCase() {
+        EmployeeSummary created = employeeService.create("dupont", "Marie", "marie.dupont@wacdo.fr",
+                LocalDate.of(2026, 11, 23), false, null);
+
+        assertThat(created.lastName()).isEqualTo("DUPONT");
+    }
+
+    /**
+     * The upper case keeps the accents, and it is the French one: the dotless i of the Turkish
+     * locale is not used here.
+     */
+    @Test
+    void storesTheLastNameInUpperCaseKeepingTheAccents() {
+        EmployeeSummary created = employeeService.create("Éloïse", "Zoé", "zoe.eloise@wacdo.fr",
+                LocalDate.of(2026, 11, 23), false, null);
+
+        assertThat(created.lastName()).isEqualTo("ÉLOÏSE");
     }
 
     /**

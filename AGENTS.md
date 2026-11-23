@@ -294,9 +294,9 @@ so **they must keep their position** when the dataset grows. The same goes for t
 collaborators: the assignments refer to them by id (1, 2 and 4).
 
 The 18 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
-**eleven collaborators in post** — the ten staff and Ronald McRoy — so the team of the detail
+**eleven collaborators in post** — the ten staff and Ronald MCROY — so the team of the detail
 screen spans two pages. The other assignments are the past ones: the rotations of that team, and
-the assignment of Alice Laitue in the restaurant of Bordeaux - Lac. **Pierre Patate keeps no
+the assignment of Alice LAITUE in the restaurant of Bordeaux - Lac. **Pierre PATATE keeps no
 assignment at all**: he is the "collaborateur non affecté" of the story 11.
 
 **It is never loaded in production**: `application-prod.properties` sets
@@ -307,10 +307,13 @@ Demo credentials (BCrypt hashes of `wacdo` / `collaborateur`):
 
 | Collaborateur | Email | Mot de passe | Rôle |
 |---|---|---|---|
-| Ronald McRoy | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
-| Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
-| Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
-| Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
+| Ronald MCROY | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
+| Alice LAITUE | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
+| Pierre PATATE | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
+| Julie FRITE | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
+
+The last names are in upper case, like the ones the creation form stores. The emails keep their
+lower case.
 
 The ten other collaborators of the demo set have no password: they are staff without access to
 the application, which is what the `password IS NULL` case of the backlog describes. They are
@@ -339,6 +342,9 @@ demo set reappear automatically.
 - Dates to the user: `dd/MM/yyyy`, and the timestamps `dd/MM/yyyy à HH:mm`. The format is defined
   once, in the `fragments/date.html` fragment: `date(value)` and `timestamp(value)` are the only
   way to display a date in a template, so that every screen shows them the same way.
+- The **last name of a collaborator is stored in upper case**: "Durand" is stored as "DURAND",
+  so that the last name is told apart from the first name at a glance. The rule belongs to
+  `services/EmployeeService.java`, and the accents are kept ("Éloïse" → "ÉLOÏSE").
 - The **date inputs** stay native (`<input type="date">`), with their calendar. Their format is
   the one of the browser — Chrome ignores the language of the page — so a French browser shows
   `jj/mm/aaaa` and an English one shows `mm/dd/yyyy`. The value they send is always the ISO one,

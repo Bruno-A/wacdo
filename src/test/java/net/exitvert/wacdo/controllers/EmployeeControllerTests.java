@@ -69,11 +69,11 @@ class EmployeeControllerTests {
 
     @Test
     void rendersTheListWithoutAnyResetLinkWhenNoCriterionIsApplied() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Durand Camille")))
+                .andExpect(content().string(Matchers.containsString("DURAND Camille")))
                 .andExpect(content().string(Matchers.containsString("marie@wacdo.fr")))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Réinitialiser le filtre"))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString(">Réinitialiser<"))));
@@ -85,7 +85,7 @@ class EmployeeControllerTests {
      */
     @Test
     void highlightsTheCollaboratorsSectionInTheMenu() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         String html = mockMvc.perform(get("/employees"))
                 .andReturn().getResponse().getContentAsString();
@@ -99,7 +99,7 @@ class EmployeeControllerTests {
      */
     @Test
     void focusesTheFirstFieldOfTheFilterPanel() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         String html = mockMvc.perform(get("/employees"))
                 .andReturn().getResponse().getContentAsString();
@@ -112,7 +112,7 @@ class EmployeeControllerTests {
     /** The dates are shown to the user in the French format, day first. */
     @Test
     void rendersTheHireDateInTheFrenchFormat() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees"))
                 .andExpect(status().isOk())
@@ -122,7 +122,7 @@ class EmployeeControllerTests {
 
     @Test
     void offersAResetLinkOnEachAppliedCriterion() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees").param("lastName", "Durand").param("email", "marie@wacdo.fr"))
                 .andExpect(status().isOk())
@@ -133,7 +133,7 @@ class EmployeeControllerTests {
 
     @Test
     void theResetLinkOfACriterionDropsOnlyThatCriterion() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees").param("lastName", "Durand").param("firstName", "Camille")
                 .param("email", "marie@wacdo.fr"))
@@ -151,7 +151,7 @@ class EmployeeControllerTests {
 
     @Test
     void offersAGlobalResetWhenACriterionIsApplied() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees").param("lastName", "Durand"))
                 .andExpect(status().isOk())
@@ -161,7 +161,7 @@ class EmployeeControllerTests {
 
     @Test
     void doesNotFailOnANegativePageNumber() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees").param("page", "-1"))
                 .andExpect(status().isOk());
@@ -174,7 +174,7 @@ class EmployeeControllerTests {
      */
     @Test
     void keepsTheInputOutOfAnyWrapperElement() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         String html = mockMvc.perform(get("/employees").param("lastName", "Durand"))
                 .andReturn().getResponse().getContentAsString();
@@ -195,7 +195,7 @@ class EmployeeControllerTests {
      */
     @Test
     void offersACreationButtonOnTheListing() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees"))
                 .andExpect(status().isOk())
@@ -339,12 +339,12 @@ class EmployeeControllerTests {
      */
     @Test
     void confirmsTheCreationOnTheListing() throws Exception {
-        givenCollaborators("Durand Camille");
+        givenCollaborators("DURAND Camille");
 
         String html = render(get("/employees")
-                .flashAttr("successMessage", "Le collaborateur « Durand Camille » a été créé."));
+                .flashAttr("successMessage", "Le collaborateur « DURAND Camille » a été créé."));
 
-        assertThat(html).contains("Le collaborateur « Durand Camille » a été créé.");
+        assertThat(html).contains("Le collaborateur « DURAND Camille » a été créé.");
     }
 
     /**

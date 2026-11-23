@@ -42,8 +42,8 @@ class AssignmentRepositoryTests {
 
         assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 20)))
                 .extracting(assignment -> assignment.getEmployee().getLastName())
-                .containsExactly("Blanc", "Chevalier", "Durand", "Fontaine", "Gauthier", "Girard", "Lefebvre",
-                        "McRoy", "Mercier", "Moreau", "Rousseau");
+                .containsExactly("BLANC", "CHEVALIER", "DURAND", "FONTAINE", "GAUTHIER", "GIRARD", "LEFEBVRE",
+                        "MCROY", "MERCIER", "MOREAU", "ROUSSEAU");
     }
 
     /**
@@ -52,7 +52,7 @@ class AssignmentRepositoryTests {
     @Test
     void leavesTheSoftDeletedCollaboratorsOut() {
         Employee mcroi = employeeRepository.findAll().stream()
-                .filter(employee -> "McRoy".equals(employee.getLastName())).findFirst().orElseThrow();
+                .filter(employee -> "MCROY".equals(employee.getLastName())).findFirst().orElseThrow();
         mcroi.setDeletedAt(LocalDateTime.now());
         employeeRepository.saveAndFlush(mcroi);
 
@@ -62,7 +62,7 @@ class AssignmentRepositoryTests {
 
         assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 10)))
                 .extracting(assignment -> assignment.getEmployee().getLastName())
-                .doesNotContain("McRoy")
+                .doesNotContain("MCROY")
                 .hasSize(10);
     }
 

@@ -52,8 +52,8 @@ class AssignmentServiceTests {
         assertThat(team.getTotalElements()).isEqualTo(11);
         assertThat(team.getTotalPages()).isEqualTo(2);
         assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName)
-                .containsExactly("Blanc", "Chevalier", "Durand", "Fontaine", "Gauthier", "Girard", "Lefebvre",
-                        "McRoy", "Mercier", "Moreau");
+                .containsExactly("BLANC", "CHEVALIER", "DURAND", "FONTAINE", "GAUTHIER", "GIRARD", "LEFEBVRE",
+                        "MCROY", "MERCIER", "MOREAU");
     }
 
     /**
@@ -68,7 +68,7 @@ class AssignmentServiceTests {
 
         assertThat(first.getContent()).hasSize(10);
         assertThat(second.getContent()).hasSize(1);
-        assertThat(second.getContent()).extracting(AssignmentSummary::employeeLastName).containsExactly("Rousseau");
+        assertThat(second.getContent()).extracting(AssignmentSummary::employeeLastName).containsExactly("ROUSSEAU");
     }
 
     /**
@@ -79,7 +79,7 @@ class AssignmentServiceTests {
         Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurantId("WacDO Paris - Bastille"), null,
                 null, null, 0);
 
-        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName).doesNotContain("Laitue");
+        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName).doesNotContain("LAITUE");
     }
 
     /**
@@ -89,7 +89,7 @@ class AssignmentServiceTests {
     @Test
     void leavesTheSoftDeletedCollaboratorsOutOfTheTeam() {
         Employee mcroi = employeeRepository.findAll().stream()
-                .filter(employee -> "McRoy".equals(employee.getLastName())).findFirst().orElseThrow();
+                .filter(employee -> "MCROY".equals(employee.getLastName())).findFirst().orElseThrow();
         mcroi.setDeletedAt(LocalDateTime.now());
         employeeRepository.saveAndFlush(mcroi);
 
@@ -97,9 +97,13 @@ class AssignmentServiceTests {
                 null, null, 0);
 
         assertThat(team.getTotalElements()).isEqualTo(10);
-        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName).doesNotContain("McRoy");
+        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName).doesNotContain("MCROY");
     }
 
+    /**
+     * The filter ignores the case: the last name is stored in upper case, and "Laitue" still
+     * finds "LAITUE".
+     */
     @Test
     void filtersOnTheNameOfTheCollaborator() {
         Long restaurant = restaurantId("WacDO Bordeaux - Lac");

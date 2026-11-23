@@ -279,7 +279,7 @@ class RestaurantControllerTests {
                 "75011", "Paris", LocalDateTime.of(2026, 1, 12, 9, 30), LocalDateTime.of(2026, 1, 12, 9, 30));
         when(restaurantService.findById(1L)).thenReturn(detail);
 
-        AssignmentSummary assignment = new AssignmentSummary(10L, 2L, "Laitue", "Alice", "Équipier polyvalent",
+        AssignmentSummary assignment = new AssignmentSummary(10L, 2L, "LAITUE", "Alice", "Équipier polyvalent",
                 LocalDate.of(2025, 2, 1));
         when(assignmentService.findActiveTeam(eq(1L), any(), any(), any(), anyInt()))
                 .thenReturn(new PageImpl<>(List.of(assignment), PageRequest.of(0, 10), 1));
@@ -294,7 +294,7 @@ class RestaurantControllerTests {
 
         mockMvc.perform(get("/restaurants/1"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(Matchers.containsString("Laitue Alice")))
+                .andExpect(content().string(Matchers.containsString("LAITUE Alice")))
                 .andExpect(content().string(Matchers.containsString("Équipier polyvalent")))
                 .andExpect(content().string(Matchers.containsString("01/02/2025")))
                 .andExpect(content().string(Matchers.containsString("1 collaborateur(s) en poste")));

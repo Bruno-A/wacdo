@@ -43,32 +43,35 @@ INSERT INTO restaurant (name, address, postal_code, city) VALUES
     ('WacDO Tours - Plumereau', '9 Place Plumereau', '37000', 'Tours');
 
 -- Collaborators. Passwords are BCrypt hashes of "wacdo" / "collaborateur".
+--
+-- The last names are in upper case, like the ones the creation form stores. The emails keep
+-- their lower case, which is what the usual email providers do.
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
-VALUES ('McRoy', 'Ronald', 'ronald.mcroy@wacdo.fr', DATE '2019-03-12', TRUE,
+VALUES ('MCROY', 'Ronald', 'ronald.mcroy@wacdo.fr', DATE '2019-03-12', TRUE,
         '$2a$10$m39cvqncmLbmP9SWKEeps.eM5elefvx1XfZfcH099AfPqNxrOWhiy');
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
-VALUES ('Laitue', 'Alice', 'alice.laitue@wacdo.fr', DATE '2023-11-05', FALSE,
+VALUES ('LAITUE', 'Alice', 'alice.laitue@wacdo.fr', DATE '2023-11-05', FALSE,
         '$2a$10$Ob2RSbl2ob.JZpBCOhqeeeARFiKOx73ShtiXlrL04.HMOYXSOILya');
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
-VALUES ('Patate', 'Pierre', 'pierre.patate@wacdo.fr', DATE '2026-01-10', FALSE, NULL);
+VALUES ('PATATE', 'Pierre', 'pierre.patate@wacdo.fr', DATE '2026-01-10', FALSE, NULL);
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
-VALUES ('Frite', 'Julie', 'julie.frite@wacdo.fr', DATE '2022-06-20', FALSE,
+VALUES ('FRITE', 'Julie', 'julie.frite@wacdo.fr', DATE '2022-06-20', FALSE,
         '$2a$10$Ob2RSbl2ob.JZpBCOhqeeeARFiKOx73ShtiXlrL04.HMOYXSOILya');
 
 -- The rest of the team, to give the listing enough rows to paginate. They come after the four
 -- above, which keep their ids because the assignments refer to them by id (1, 2 and 4).
 -- None of them has a password: they are staff without access to the application.
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password) VALUES
-    ('Durand', 'Camille', 'camille.durand@wacdo.fr', DATE '2021-03-15', FALSE, NULL),
-    ('Moreau', 'Lucas', 'lucas.moreau@wacdo.fr', DATE '2020-09-01', FALSE, NULL),
-    ('Lefebvre', 'Emma', 'emma.lefebvre@wacdo.fr', DATE '2022-05-23', FALSE, NULL),
-    ('Fontaine', 'Hugo', 'hugo.fontaine@wacdo.fr', DATE '2018-11-12', FALSE, NULL),
-    ('Girard', 'Chloé', 'chloe.girard@wacdo.fr', DATE '2024-01-08', FALSE, NULL),
-    ('Rousseau', 'Théo', 'theo.rousseau@wacdo.fr', DATE '2023-06-19', FALSE, NULL),
-    ('Mercier', 'Manon', 'manon.mercier@wacdo.fr', DATE '2021-10-04', FALSE, NULL),
-    ('Blanc', 'Nathan', 'nathan.blanc@wacdo.fr', DATE '2022-02-28', FALSE, NULL),
-    ('Chevalier', 'Léa', 'lea.chevalier@wacdo.fr', DATE '2020-07-06', FALSE, NULL),
-    ('Gauthier', 'Antoine', 'antoine.gauthier@wacdo.fr', DATE '2023-12-11', FALSE, NULL);
+    ('DURAND', 'Camille', 'camille.durand@wacdo.fr', DATE '2021-03-15', FALSE, NULL),
+    ('MOREAU', 'Lucas', 'lucas.moreau@wacdo.fr', DATE '2020-09-01', FALSE, NULL),
+    ('LEFEBVRE', 'Emma', 'emma.lefebvre@wacdo.fr', DATE '2022-05-23', FALSE, NULL),
+    ('FONTAINE', 'Hugo', 'hugo.fontaine@wacdo.fr', DATE '2018-11-12', FALSE, NULL),
+    ('GIRARD', 'Chloé', 'chloe.girard@wacdo.fr', DATE '2024-01-08', FALSE, NULL),
+    ('ROUSSEAU', 'Théo', 'theo.rousseau@wacdo.fr', DATE '2023-06-19', FALSE, NULL),
+    ('MERCIER', 'Manon', 'manon.mercier@wacdo.fr', DATE '2021-10-04', FALSE, NULL),
+    ('BLANC', 'Nathan', 'nathan.blanc@wacdo.fr', DATE '2022-02-28', FALSE, NULL),
+    ('CHEVALIER', 'Léa', 'lea.chevalier@wacdo.fr', DATE '2020-07-06', FALSE, NULL),
+    ('GAUTHIER', 'Antoine', 'antoine.gauthier@wacdo.fr', DATE '2023-12-11', FALSE, NULL);
 
 -- Current assignments (end_date IS NULL)
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)

@@ -266,7 +266,7 @@ on its own with a `✕` link, plus a global "Réinitialiser", and the panel is t
 collaborators, so the listing spans two pages and the pagination is exercised rather than merely
 implemented.
 
-The filters and the sort ignore the case **and the accents**: "chloe" finds Chloé Girard, and
+The filters and the sort ignore the case **and the accents**: "chloe" finds Chloé GIRARD, and
 the listing is sorted by last name, the French way.
 
 The three separate criteria of the backlog were preferred over the single "Recherche globale"
@@ -305,6 +305,12 @@ Acceptance criteria:
 Beyond the criteria: the hire date is **pre-filled with the current date**, and stays
 editable; the values are trimmed; and the creation ends with a redirect to the listing — the
 *Post/Redirect/Get* pattern — which displays a confirmation message.
+
+The **last name is stored in upper case** ("Durand" becomes "DURAND"), so that the last name is
+told apart from the first name at a glance. The rule belongs to the service, which stores the
+name as it is written on the form, with the accents kept ("Éloïse" → "ÉLOÏSE"). The form tells
+the user about it, under the field. The filters and the sorts ignore the case, so searching
+"durand" still finds "DURAND".
 
 An **administrator has to have a password**: he reaches the administration screens, and only an
 authenticated user reaches them, so an administrator without a password would have no account to

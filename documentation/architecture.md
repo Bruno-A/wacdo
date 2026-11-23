@@ -378,6 +378,24 @@ The **uniqueness of a job position title** goes through it as well
 > request can only sort on a column. The specification leaves the count query alone: an
 > `ORDER BY` on an aggregate is rejected by PostgreSQL.
 
+### The last name in upper case
+
+The **last name of a collaborator is stored in upper case**: "Durand" is stored as "DURAND", so
+that the last name is told apart from the first name at a glance, on the listing as well as on
+the team of a restaurant.
+
+It is a **domain rule**, not a display detail: it lives in `EmployeeService.create`, next to
+the other rules of the collaborators (the trimming of the fields, the uniqueness of the email,
+the password of an administrator). The controller passes the name the user typed, and the
+service is the one that decides how it is stored.
+
+The upper case is the French one and **the accents are kept**: "Éloïse" is stored as "ÉLOÏSE".
+The `Locale.ROOT` locale is used on purpose, because the Turkish one would turn the dotless i
+into another letter.
+
+Nothing else is affected: the filters and the sorts ignore the case, so searching "durand"
+still finds "DURAND", and the alphabetical order of the listing is unchanged.
+
 ### Lazy loading
 `spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
 that keeps a session open during rendering hides N+1 query problems until they reach production.

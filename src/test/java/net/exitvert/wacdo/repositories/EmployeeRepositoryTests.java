@@ -86,7 +86,7 @@ class EmployeeRepositoryTests {
     }
 
     /**
-     * A French user types "chloe" without the accent and still expects to find Chloé Girard.
+     * A French user types "chloe" without the accent and still expects to find Chloé GIRARD.
      */
     @Test
     void filtersOnFirstNameIgnoringTheAccents() {

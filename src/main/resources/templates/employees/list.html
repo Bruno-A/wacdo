@@ -11,7 +11,7 @@
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
             <h2 class="font-bold text-lg mb-4">Filtrer l'Équipe</h2>
             <form th:action="@{/employees}" method="get" class="space-y-4">
-                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Nom', 'lastName', 'Durand', true)}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Nom', 'lastName', 'DURAND', true)}"></div>
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Prénom', 'firstName', 'Marie', false)}"></div>
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Email', 'email', 'marie@wacdo.fr', false)}"></div>
                 <div class="flex gap-2 mt-2">
