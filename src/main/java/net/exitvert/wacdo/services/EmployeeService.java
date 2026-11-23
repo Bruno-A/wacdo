@@ -1,8 +1,11 @@
 package net.exitvert.wacdo.services;
 
+import java.time.LocalDate;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,13 +29,17 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 
+    private final PasswordEncoder passwordEncoder;
+
     /**
      * Builds the service holding the rules of the collaborators.
      *
      * @param employeeRepository the repository of the collaborators
+     * @param passwordEncoder    the encoder hashing the passwords
      */
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public EmployeeService(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder) {
         this.employeeRepository = employeeRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -59,5 +66,84 @@ public class EmployeeService {
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return employeeRepository.findAll(filters, pageRequest).map(EmployeeSummary::from);
+    }
+
+    /**
+     * Creates a collaborator.
+     *
+     * <p>The fields are trimmed, and the email has to be free: no other active collaborator may
+     * carry the same email, neither with another case nor with another accent. A collaborator
+     * that is soft deleted does not hold its email any more.
+     *
+     * <p>The password is optional: a collaborator without a password has no access to the
+     * application, which is the case of the staff of the demo set. When there is a password, it
+     * is hashed before being stored, and never kept in clear.
+     *
+     * @param lastName  the last name of the collaborator
+     * @param firstName the first name of the collaborator
+     * @param email     the email of the collaborator
+     * @param hireDate  the date the collaborator was hired
+     * @param admin     whether the collaborator reaches the administration screens
+     * @param password  the password of the collaborator, empty when it has no access
+     * @return the created collaborator
+     * @throws DuplicateEmployeeEmailException when the email is already taken
+     */
+    @Transactional
+    public EmployeeSummary create(String lastName, String firstName, String email, LocalDate hireDate,
+            boolean admin, String password) {
+        String trimmedEmail = trim(email);
+        checkEmailIsFree(trimmedEmail, null);
+
+        Employee employee = new Employee();
+        employee.setLastName(trim(lastName));
+        employee.setFirstName(trim(firstName));
+        employee.setEmail(trimmedEmail);
+        employee.setHireDate(hireDate);
+        employee.setAdmin(admin);
+        employee.setPassword(hash(password));
+
+        return EmployeeSummary.from(employeeRepository.save(employee));
+    }
+
+    /**
+     * Checks that no other active collaborator carries the given email.
+     *
+     * @param email      the email to check, already trimmed
+     * @param excludedId the identifier of the collaborator allowed to carry that email, or
+     *                   {@code null} when a new collaborator is being created
+     */
+    private void checkEmailIsFree(String email, Long excludedId) {
+        Specification<Employee> sameEmail = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.hasFoldedEmail(email));
+
+        if (excludedId != null) {
+            sameEmail = sameEmail.and(EmployeeSpecifications.idNot(excludedId));
+        }
+
+        if (employeeRepository.exists(sameEmail)) {
+            throw new DuplicateEmployeeEmailException(email);
+        }
+    }
+
+    /**
+     * The hash of the password, or {@code null} when the collaborator has no access to the
+     * application.
+     *
+     * @param password the password to hash
+     * @return the hash of the password, {@code null} when the password is blank
+     */
+    private String hash(String password) {
+        String trimmed = trim(password);
+        return trimmed.isEmpty() ? null : passwordEncoder.encode(trimmed);
+    }
+
+    /**
+     * The text without its surrounding blanks, since a field is never padded.
+     *
+     * @param text the text to trim
+     * @return the trimmed text, empty when the text is {@code null}
+     */
+    private static String trim(String text) {
+        return text == null ? "" : text.trim();
     }
 }

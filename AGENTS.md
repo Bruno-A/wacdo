@@ -166,10 +166,10 @@ Typical new-screen recipe:
 
 ## Where the project stands
 
-Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 8 (job position list with
-filters), 9 (job position creation and edition) and 10 (collaborator list with filters) are
-**done**. Every other story is todo. `documentation/backlog-trace.md` holds the per-story detail
-and must be kept in sync.
+Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
+8 (job position list with filters), 9 (job position creation and edition), 10 (collaborator
+list with filters) and 12 (collaborator creation) are **done**. Every other story is todo.
+`documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
 there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and

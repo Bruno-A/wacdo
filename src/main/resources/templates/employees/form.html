@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Collaborateurs')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-3xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
+
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Nouveau collaborateur</h2>
+        <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
+            Le nom, le prénom, l'email et la date d'embauche sont obligatoires, et l'email doit
+            être unique. Le mot de passe est facultatif : sans mot de passe, le collaborateur
+            n'a pas accès à l'application.
+        </p>
+
+        <!--
+            The label, the input and the error message are siblings inside a single container:
+            an input nested in an extra element loses its "textbox" role in the accessibility
+            tree, and screen readers stop announcing it as a field.
+
+            The first field takes the focus when the page opens, so that the user can type
+            without clicking it first. The autofocus attribute is enough for that: the
+            application has no JavaScript.
+        -->
+        <form th:object="${form}" th:action="${action}" method="post" class="space-y-4">
+            <div>
+                <label for="lastName" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Nom</label>
+                <input type="text" id="lastName" th:field="*{lastName}" placeholder="Durand" autofocus
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    Le nom du collaborateur est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="firstName" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Prénom</label>
+                <input type="text" id="firstName" th:field="*{firstName}" placeholder="Camille"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    Le prénom du collaborateur est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="email" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Email</label>
+                <input type="email" id="email" th:field="*{email}" placeholder="camille.durand@wacdo.fr"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    L'email du collaborateur est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="hireDate" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Date d'embauche</label>
+                <input type="date" id="hireDate" th:field="*{hireDate}"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('hireDate')}" th:errors="*{hireDate}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    La date d'embauche du collaborateur est obligatoire.
+                </p>
+            </div>
+
+            <!--
+                The property of the rights is named "admin": the form binder knows it by that
+                name, and not by "isAdmin".
+            -->
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="admin" th:field="*{admin}"
+                       class="w-4 h-4 accent-wacdo-red">
+                <label for="admin" class="text-sm font-bold text-wacdo-dark">Administrateur</label>
+            </div>
+
+            <div>
+                <label for="password" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Mot de passe</label>
+                <input type="password" id="password" th:field="*{password}" placeholder="Mot de passe du collaborateur"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p class="text-xs text-wacdo-muted font-medium mt-1">
+                    Laissez le champ vide si le collaborateur n'a pas accès à l'application.
+                </p>
+                <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    Le mot de passe ne peut pas dépasser 255 caractères.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit"
+                        class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Enregistrer
+                </button>
+                <a th:href="@{/employees}"
+                   class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

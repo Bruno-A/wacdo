@@ -3,9 +3,15 @@ package net.exitvert.wacdo.controllers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
@@ -22,7 +28,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.util.HtmlUtils;
 
+import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
@@ -137,15 +146,7 @@ class RestaurantControllerTests {
         String html = mockMvc.perform(get("/restaurants").param("name", "Bastille"))
                 .andReturn().getResponse().getContentAsString();
 
-        Matcher labelTag = Pattern.compile("<label[^>]*for=\"name\"[^>]*>.*?</label>", Pattern.DOTALL).matcher(html);
-        Matcher inputTag = Pattern.compile("<input[^>]*id=\"name\"[^>]*>").matcher(html);
-
-        assertThat(labelTag.find()).isTrue();
-        assertThat(inputTag.find()).isTrue();
-
-        // Nothing may open an element between the label and the input.
-        String between = html.substring(labelTag.end(), inputTag.start());
-        assertThat(between).doesNotContain("<");
+        assertInputIsNotWrapped(html, "name");
     }
 
     /**
@@ -162,5 +163,149 @@ class RestaurantControllerTests {
         FormAssertions.assertFieldIsFocused(html, "name");
         FormAssertions.assertFieldIsNotFocused(html, "postalCode");
         FormAssertions.assertFieldIsNotFocused(html, "city");
+    }
+
+    /**
+     * The acceptance criteria ask for a creation button on the listing.
+     */
+    @Test
+    void offersACreationButtonOnTheListing() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        mockMvc.perform(get("/restaurants"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Nouveau restaurant")))
+                .andExpect(content().string(Matchers.containsString("href=\"/restaurants/new\"")));
+    }
+
+    @Test
+    void rendersTheCreationForm() throws Exception {
+        mockMvc.perform(get("/restaurants/new"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Nouveau restaurant")))
+                .andExpect(content().string(Matchers.containsString("action=\"/restaurants\"")))
+                .andExpect(content().string(Matchers.containsString("Enregistrer")))
+                .andExpect(content().string(Matchers.containsString("Annuler")));
+    }
+
+    /**
+     * The first field of the form takes the focus, so that the user can type without clicking
+     * the field first. The other fields do not.
+     */
+    @Test
+    void focusesTheFirstFieldOfTheCreationForm() throws Exception {
+        String html = mockMvc.perform(get("/restaurants/new"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "name");
+        FormAssertions.assertFieldIsNotFocused(html, "address");
+        FormAssertions.assertFieldIsNotFocused(html, "postalCode");
+        FormAssertions.assertFieldIsNotFocused(html, "city");
+    }
+
+    @Test
+    void keepsTheInputOfTheCreationFormOutOfAnyWrapperElement() throws Exception {
+        String html = mockMvc.perform(get("/restaurants/new"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertInputIsNotWrapped(html, "name");
+        assertInputIsNotWrapped(html, "address");
+        assertInputIsNotWrapped(html, "postalCode");
+        assertInputIsNotWrapped(html, "city");
+    }
+
+    @Test
+    void createsARestaurant() throws Exception {
+        when(restaurantService.create(anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(new RestaurantSummary(9L, "WacDO Lyon - Presqu'Île", "4 Place Bellecour", "69002", "Lyon"));
+
+        mockMvc.perform(post("/restaurants").with(csrf())
+                        .param("name", "WacDO Lyon - Presqu'Île")
+                        .param("address", "4 Place Bellecour")
+                        .param("postalCode", "69002")
+                        .param("city", "Lyon"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/restaurants"));
+
+        verify(restaurantService).create("WacDO Lyon - Presqu'Île", "4 Place Bellecour", "69002", "Lyon");
+    }
+
+    /**
+     * The name, the address, the postal code and the city are mandatory: the form is displayed
+     * again, with the reason of the refusal.
+     */
+    @Test
+    void refusesToCreateARestaurantWithoutAMandatoryField() throws Exception {
+        String html = render(post("/restaurants").with(csrf())
+                .param("name", "  ")
+                .param("address", "4 Place Bellecour")
+                .param("postalCode", "69002")
+                .param("city", "Lyon"));
+
+        assertThat(html).contains("Le nom du restaurant est obligatoire.");
+
+        verify(restaurantService, never()).create(anyString(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void refusesToCreateARestaurantWhoseNameIsAlreadyTaken() throws Exception {
+        when(restaurantService.create(anyString(), anyString(), anyString(), anyString()))
+                .thenThrow(new DuplicateRestaurantNameException("WacDO Lyon - Presqu'Île"));
+
+        String html = render(post("/restaurants").with(csrf())
+                .param("name", "WacDO Lyon - Presqu'Île")
+                .param("address", "4 Place Bellecour")
+                .param("postalCode", "69002")
+                .param("city", "Lyon"));
+
+        assertThat(html).contains("Un restaurant porte déjà le nom");
+    }
+
+    /**
+     * After a creation, the listing confirms it.
+     */
+    @Test
+    void confirmsTheCreationOnTheListing() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        String html = render(get("/restaurants")
+                .flashAttr("successMessage", "Le restaurant « WacDO Lyon - Presqu'Île » a été créé."));
+
+        assertThat(html).contains("Le restaurant « WacDO Lyon - Presqu'Île » a été créé.");
+    }
+
+    /**
+     * Asserts that the label and the input of the field are siblings: nothing may open an
+     * element between them.
+     *
+     * @param html the rendered page
+     * @param name the identifier of the field
+     */
+    private static void assertInputIsNotWrapped(String html, String name) {
+        Matcher labelTag = Pattern.compile("<label[^>]*for=\"" + name + "\"[^>]*>.*?</label>", Pattern.DOTALL)
+                .matcher(html);
+        Matcher inputTag = Pattern.compile("<input[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
+
+        assertThat(labelTag.find()).isTrue();
+        assertThat(inputTag.find()).isTrue();
+
+        // Nothing may open an element between the label and the input.
+        String between = html.substring(labelTag.end(), inputTag.start());
+        assertThat(between).doesNotContain("<");
+    }
+
+    /**
+     * The rendered page, with the HTML entities resolved.
+     *
+     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
+     * so the assertions read what the browser reads.
+     *
+     * @param request the request to render
+     * @return the rendered page
+     * @throws Exception when the request fails
+     */
+    private String render(MockHttpServletRequestBuilder request) throws Exception {
+        return HtmlUtils.htmlUnescape(mockMvc.perform(request)
+                .andReturn().getResponse().getContentAsString());
     }
 }

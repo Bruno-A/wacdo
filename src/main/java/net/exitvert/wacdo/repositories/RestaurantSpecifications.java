@@ -71,6 +71,33 @@ public final class RestaurantSpecifications {
     }
 
     /**
+     * Restrict the query to the restaurants whose name is the given one.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides, so that "wacdo lille
+     * - vieux-lille" and "WacDO Lille - Vieux-Lille" are the same name. It is what makes the
+     * name unique for the user, and not only for the database.
+     *
+     * @param name the name to look for
+     * @return the specification of the restaurants whose name is the given one
+     */
+    public static Specification<Restaurant> hasFoldedName(String name) {
+        return (root, query, builder) -> builder.equal(
+                FrenchText.folded(builder, root.get("name")), FrenchText.fold(name));
+    }
+
+    /**
+     * Restrict the query to the restaurants that are not the given one.
+     *
+     * <p>It lets a restaurant keep its own name while being edited.
+     *
+     * @param id the identifier of the restaurant to leave out
+     * @return the specification of the restaurants that are not the given one
+     */
+    public static Specification<Restaurant> idNot(Long id) {
+        return (root, query, builder) -> builder.notEqual(root.get("id"), id);
+    }
+
+    /**
      * Sort the restaurants by name, ignoring the case and the accents.
      *
      * <p>A plain sort would place "WacDO Orléans - Cathédrale" after the restaurants whose

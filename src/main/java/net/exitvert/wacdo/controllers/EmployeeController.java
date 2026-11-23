@@ -6,9 +6,16 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.validation.Valid;
+
+import net.exitvert.wacdo.services.DuplicateEmployeeEmailException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.views.FilterPanel;
@@ -58,6 +65,67 @@ public class EmployeeController {
         model.addAttribute("totalElements", results.getTotalElements());
         model.addAttribute("panel", filterPanel(lastName, firstName, email));
         return "employees/list";
+    }
+
+    /**
+     * Displays the form creating a collaborator.
+     *
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    @GetMapping("/employees/new")
+    public String creationForm(Model model) {
+        return creationForm(new EmployeeForm(), model);
+    }
+
+    /**
+     * Creates the collaborator described by the form.
+     *
+     * <p>The last name, the first name, the email and the hire date have to be filled in, and
+     * the email has to be free. When it is not, the form is displayed again with the reason of
+     * the refusal, and the values the user typed are kept.
+     *
+     * @param form              the form the browser sent
+     * @param bindingResult     the errors the validation found in the form
+     * @param model             the model of the view
+     * @param redirectAttributes the attributes carried to the listing after the creation
+     * @return the name of the template of the form, or the redirect to the listing
+     */
+    @PostMapping("/employees")
+    public String create(@Valid @ModelAttribute("form") EmployeeForm form,
+            BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            return creationForm(form, model);
+        }
+
+        EmployeeSummary created;
+
+        try {
+            created = employeeService.create(form.getLastName(), form.getFirstName(), form.getEmail(),
+                    form.getHireDate(), form.isAdmin(), form.getPassword());
+        } catch (DuplicateEmployeeEmailException exception) {
+            bindingResult.rejectValue("email", "duplicate", exception.getMessage());
+            return creationForm(form, model);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Le collaborateur « " + created.lastName() + " " + created.firstName() + " » a été créé.");
+
+        return "redirect:/employees";
+    }
+
+    /**
+     * The creation form, holding the values the user typed.
+     *
+     * @param form  the form of the collaborator being created
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    private String creationForm(EmployeeForm form, Model model) {
+        model.addAttribute("form", form);
+        model.addAttribute("action", "/employees");
+        return "employees/form";
     }
 
     /**

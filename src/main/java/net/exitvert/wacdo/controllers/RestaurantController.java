@@ -6,9 +6,16 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.validation.Valid;
+
+import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
 import net.exitvert.wacdo.views.FilterPanel;
@@ -58,6 +65,67 @@ public class RestaurantController {
         model.addAttribute("totalElements", results.getTotalElements());
         model.addAttribute("panel", filterPanel(name, postalCode, city));
         return "restaurants/list";
+    }
+
+    /**
+     * Displays the form creating a restaurant.
+     *
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    @GetMapping("/restaurants/new")
+    public String creationForm(Model model) {
+        return creationForm(new RestaurantForm(), model);
+    }
+
+    /**
+     * Creates the restaurant described by the form.
+     *
+     * <p>The name, the address, the postal code and the city have to be filled in, and the name
+     * has to be free. When it is not, the form is displayed again with the reason of the
+     * refusal, and the values the user typed are kept.
+     *
+     * @param form              the form the browser sent
+     * @param bindingResult     the errors the validation found in the form
+     * @param model             the model of the view
+     * @param redirectAttributes the attributes carried to the listing after the creation
+     * @return the name of the template of the form, or the redirect to the listing
+     */
+    @PostMapping("/restaurants")
+    public String create(@Valid @ModelAttribute("form") RestaurantForm form,
+            BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            return creationForm(form, model);
+        }
+
+        RestaurantSummary created;
+
+        try {
+            created = restaurantService.create(form.getName(), form.getAddress(), form.getPostalCode(),
+                    form.getCity());
+        } catch (DuplicateRestaurantNameException exception) {
+            bindingResult.rejectValue("name", "duplicate", exception.getMessage());
+            return creationForm(form, model);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Le restaurant « " + created.name() + " » a été créé.");
+
+        return "redirect:/restaurants";
+    }
+
+    /**
+     * The creation form, holding the values the user typed.
+     *
+     * @param form  the form of the restaurant being created
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    private String creationForm(RestaurantForm form, Model model) {
+        model.addAttribute("form", form);
+        model.addAttribute("action", "/restaurants");
+        return "restaurants/form";
     }
 
     /**

@@ -71,6 +71,33 @@ public final class EmployeeSpecifications {
     }
 
     /**
+     * Restrict the query to the collaborators whose email is the given one.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides, so that
+     * "ronald.mcroy@wacdo.fr" and "Ronald.McRoy@wacdo.fr" are the same email. It is what makes
+     * the email unique for the user, and not only for the database.
+     *
+     * @param email the email to look for
+     * @return the specification of the collaborators whose email is the given one
+     */
+    public static Specification<Employee> hasFoldedEmail(String email) {
+        return (root, query, builder) -> builder.equal(
+                FrenchText.folded(builder, root.get("email")), FrenchText.fold(email));
+    }
+
+    /**
+     * Restrict the query to the collaborators that are not the given one.
+     *
+     * <p>It lets a collaborator keep its own email while being edited.
+     *
+     * @param id the identifier of the collaborator to leave out
+     * @return the specification of the collaborators that are not the given one
+     */
+    public static Specification<Employee> idNot(Long id) {
+        return (root, query, builder) -> builder.notEqual(root.get("id"), id);
+    }
+
+    /**
      * Sort the collaborators by last name, ignoring the case and the accents.
      *
      * <p>A plain sort would place "Lefèvre" after the names starting with a later letter,

@@ -1,6 +1,7 @@
 package net.exitvert.wacdo.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -141,5 +142,56 @@ class RestaurantServiceTests {
 
     private static List<String> namesOf(Page<RestaurantSummary> page) {
         return page.getContent().stream().map(RestaurantSummary::name).toList();
+    }
+
+    @Test
+    void createsARestaurant() {
+        RestaurantSummary created = restaurantService.create("  WacDO Test - Cas  ", " 1 Rue du Test ", " 75000 ",
+                " Testville ");
+
+        assertThat(created.id()).isNotNull();
+        assertThat(created.name()).isEqualTo("WacDO Test - Cas");
+        assertThat(created.address()).isEqualTo("1 Rue du Test");
+        assertThat(created.postalCode()).isEqualTo("75000");
+        assertThat(created.city()).isEqualTo("Testville");
+    }
+
+    /**
+     * The technical timestamps are filled by the persistence layer.
+     */
+    @Test
+    void createsARestaurantWithItsTechnicalTimestamps() {
+        RestaurantSummary created = restaurantService.create("WacDO Test - Cas", "1 Rue du Test", "75000", "Testville");
+
+        Restaurant saved = restaurantRepository.findById(created.id()).orElseThrow();
+
+        assertThat(saved.getCreatedAt()).isNotNull();
+        assertThat(saved.getUpdatedAt()).isNotNull();
+    }
+
+    /**
+     * The name of a restaurant is unique, and the comparison ignores the case and the accents.
+     */
+    @Test
+    void refusesToCreateARestaurantWhoseNameIsAlreadyTaken() {
+        assertThatThrownBy(() -> restaurantService.create("wacdo lille - vieux-lille", "1 Rue du Test", "59000", "Lille"))
+                .isInstanceOf(DuplicateRestaurantNameException.class)
+                .hasMessageContaining("porte déjà le nom");
+    }
+
+    /**
+     * A restaurant that is soft deleted does not hold its name any more: the name of a closed
+     * establishment can be given to a new one.
+     */
+    @Test
+    void allowsTheNameOfASoftDeletedRestaurant() {
+        Restaurant deleted = restaurantRepository.findAll().getFirst();
+        String name = deleted.getName();
+        deleted.setDeletedAt(LocalDateTime.now());
+        restaurantRepository.saveAndFlush(deleted);
+
+        RestaurantSummary created = restaurantService.create(name, "1 Rue du Test", "75000", "Testville");
+
+        assertThat(created.name()).isEqualTo(name);
     }
 }

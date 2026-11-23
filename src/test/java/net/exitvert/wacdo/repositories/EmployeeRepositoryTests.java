@@ -144,4 +144,32 @@ class EmployeeRepositoryTests {
                 .getContent()).extracting(Employee::getEmail)
                 .doesNotContain("supprime.test@wacdo.fr");
     }
+
+    /**
+     * The email of a collaborator is unique, and the comparison ignores the case.
+     */
+    @Test
+    void findsTheCollaboratorByFoldedEmail() {
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.hasFoldedEmail("RONALD.MCROY@WACDO.FR"));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Employee::getEmail)
+                .containsExactly("ronald.mcroy@wacdo.fr");
+    }
+
+    /**
+     * A collaborator keeps its own email while it is edited.
+     */
+    @Test
+    void leavesTheCollaboratorOutOfTheSearchWhenItIsExcluded() {
+        Employee collaborator = employeeRepository.findAll().getFirst();
+        Long id = collaborator.getId();
+
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.hasFoldedEmail(collaborator.getEmail()))
+                .and(EmployeeSpecifications.idNot(id));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
+    }
 }

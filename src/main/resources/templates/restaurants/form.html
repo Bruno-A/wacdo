@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Restaurants')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-3xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
+
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Nouveau restaurant</h2>
+        <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
+            Le nom, l'adresse, le code postal et la ville sont obligatoires, et le nom doit être
+            unique dans le réseau.
+        </p>
+
+        <!--
+            The label, the input and the error message are siblings inside a single container:
+            an input nested in an extra element loses its "textbox" role in the accessibility
+            tree, and screen readers stop announcing it as a field.
+
+            The first field takes the focus when the page opens, so that the user can type
+            without clicking it first. The autofocus attribute is enough for that: the
+            application has no JavaScript.
+        -->
+        <form th:object="${form}" th:action="${action}" method="post" class="space-y-4">
+            <div>
+                <label for="name" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Nom</label>
+                <input type="text" id="name" th:field="*{name}" placeholder="WacDO Paris - Bastille" autofocus
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    Le nom du restaurant est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="address" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Adresse</label>
+                <input type="text" id="address" th:field="*{address}" placeholder="12 Rue de la Roquette"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('address')}" th:errors="*{address}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    L'adresse du restaurant est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="postalCode" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Code postal</label>
+                <input type="text" id="postalCode" th:field="*{postalCode}" placeholder="75011"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    Le code postal du restaurant est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="city" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Ville</label>
+                <input type="text" id="city" th:field="*{city}" placeholder="Paris"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('city')}" th:errors="*{city}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    La ville du restaurant est obligatoire.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit"
+                        class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Enregistrer
+                </button>
+                <a th:href="@{/restaurants}"
+                   class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

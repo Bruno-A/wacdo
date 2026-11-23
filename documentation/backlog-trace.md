@@ -10,7 +10,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 1 | Must Have | Se connecter avec email et mot de passe | **Done** | `configurations/SecurityConfiguration.java`, `services/EmployeeUserDetailsService.java`, `controllers/LoginController.java`, `templates/login.html` |
 | 2 | Must Have | Menu principal de navigation | **Done** | `templates/fragments/layout.html`, `views/NavBar.java`, `controllers/NavigationAdvice.java` |
 | 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` |
-| 4 | Must Have | Créer un restaurant | Todo | — |
+| 4 | Must Have | Créer un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html`, `templates/restaurants/form.html` |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | Todo | — |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
@@ -18,7 +18,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 9 | Must Have | Créer et éditer une fonction | **Done** | `controllers/JobPositionController.java`, `controllers/JobPositionForm.java`, `services/JobPositionService.java`, `templates/job-positions/form.html` |
 | 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
 | 11 | Should Have | Collaborateurs non affectés | Todo | — |
-| 12 | Must Have | Créer un collaborateur | Todo | — |
+| 12 | Must Have | Créer un collaborateur | **Done** | `controllers/EmployeeController.java`, `controllers/EmployeeForm.java`, `services/EmployeeService.java`, `services/DuplicateEmployeeEmailException.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html`, `templates/employees/form.html` |
 | 13 | Must Have | Détail d'un collaborateur et historique | Todo | — |
 | 14 | Must Have | Modifier un collaborateur et l'affecter | Todo | — |
 | 15 | Must Have | Modifier une affectation en cours | Todo | — |
@@ -107,10 +107,36 @@ The filters and the sort ignore the case **and the accents**: "orleans" finds th
 Orléans, "chateau" finds "WacDO Angers - Château", and the listing is sorted the French way.
 See the section *Case and accent insensitive comparisons* of `documentation/architecture.md`.
 
-### 4. Créer un restaurant — Todo
+### 4. Créer un restaurant — Done
 
-Needs a form, a `POST` handler and a service to apply the mandatory-field rules. The schema
-already has the four mandatory columns as `NOT NULL`.
+`controllers/RestaurantController.java`, `controllers/RestaurantForm.java`,
+`services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`,
+`repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` and
+`templates/restaurants/form.html`.
+
+Acceptance criteria:
+
+- *Bouton "Créer" accessible depuis la liste des restaurants* — done, the listing offers a
+  **« + Nouveau restaurant »** button, leading to the creation form of a restaurant.
+- *Validation des champs obligatoires (nom, adresse, code postal, ville)* — done, the four
+  fields are mandatory (`@NotBlank`), and the French message of the refusal is displayed
+  under the field the user left empty.
+- *Enregistrement en base avec created_at et updated_at auto-générés* — done, the persistence
+  layer fills both technical timestamps on its own.
+
+Beyond the criteria: the form is a plain `RestaurantForm` bound by the controller, the values
+are trimmed, and the creation ends with a redirect to the listing — the *Post/Redirect/Get*
+pattern — which displays a confirmation message.
+
+The **name of a restaurant is unique**, and the comparison ignores the case and the accents:
+"wacdo lille - vieux-lille" is refused when "WacDO Lille - Vieux-Lille" exists, and the
+refusal is displayed under the name field, with the values the user typed kept. The rule only
+applies to the **active** restaurants: a restaurant that is soft deleted releases its name.
+
+> The uniqueness is checked in the application, with the same folding as the filters: the
+> `hasFoldedName` specification compares the folded name. The restaurant table carries no
+> `uk_…` constraint, because the rule is about the active rows only — a constraint would
+> refuse the name of a closed restaurant forever.
 
 ### 5. Détail d'un restaurant et équipe en poste — Todo
 
@@ -215,10 +241,38 @@ are not on this screen yet.
 Needs the sub-query returning the active collaborators with no active assignment
 (`end_date IS NULL`). The "non affecté" status is visible in the mockup as a distinct badge.
 
-### 12. Créer un collaborateur — Todo
+### 12. Créer un collaborateur — Done
 
-Needs the form, the mandatory-field validation (`nom`, `prénom`, `email` unique, `date
-d'embauche`), the BCrypt hashing of the optional password, and the `is_admin` checkbox.
+`controllers/EmployeeController.java`, `controllers/EmployeeForm.java`,
+`services/EmployeeService.java`, `services/DuplicateEmployeeEmailException.java`,
+`repositories/EmployeeSpecifications.java`, `templates/employees/list.html` and
+`templates/employees/form.html`.
+
+Acceptance criteria:
+
+- *Validation des champs obligatoires (nom, prénom, email unique, date d'embauche)* — done,
+  the four fields are mandatory (`@NotBlank`, `@NotNull`), the email is checked with `@Email`,
+  and it is unique among the **active** collaborators: the comparison ignores the case and the
+  accents, so "RONALD.MCROY@WACDO.FR" is refused when "ronald.mcroy@wacdo.fr" exists. The
+  refusal is displayed under the email field.
+- *Possibilité de définir un mot de passe (haché en base) pour activer son compte
+  collaborateur* — done, the password is optional and **hashed with BCrypt** by the service
+  before it is stored. A blank password means that the collaborator has no access to the
+  application, which is the case of the staff of the demo set (`password IS NULL`).
+- *Possibilité de cocher is_admin pour lui donner les droits d'administration* — done, the
+  form carries an **Administrateur** checkbox. The form binder knows the property as `admin`,
+  and not as `isAdmin`.
+
+Beyond the criteria: the hire date is **pre-filled with the current date**, and stays
+editable; the values are trimmed; and the creation ends with a redirect to the listing — the
+*Post/Redirect/Get* pattern — which displays a confirmation message.
+
+> The uniqueness of the email is **applied by the application and not by the database**: the
+> `uk_employee_email` constraint has been dropped by the migration
+> `V2__drop_employee_email_constraint.sql`, because the rule only applies to the active
+> collaborators. A constraint would have refused the email of a collaborator who left the
+> company, when the rule says it can be given to a new one. The `hasFoldedEmail`
+> specification compares the folded email, exactly like the filters do.
 
 ### 13. Détail d'un collaborateur et historique — Todo
 

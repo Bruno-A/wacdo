@@ -23,7 +23,14 @@ public class Employee extends SoftDeletableEntity {
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @Column(name = "email", nullable = false, unique = true)
+    /**
+     * The email of the collaborator.
+     *
+     * <p>It is unique among the collaborators that are not soft deleted, but the rule is
+     * applied by the application and not by the database: a deleted collaborator does not hold
+     * its email any more.
+     */
+    @Column(name = "email", nullable = false)
     private String email;
 
     @Column(name = "hire_date", nullable = false)

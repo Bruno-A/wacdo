@@ -124,4 +124,32 @@ class RestaurantRepositoryTests {
         restaurant.setCity("Testville");
         return restaurant;
     }
+
+    /**
+     * The name of a restaurant is unique, and the comparison ignores the case and the accents.
+     */
+    @Test
+    void findsTheRestaurantByFoldedName() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.hasFoldedName("wacdo lille - vieux-lille"));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Restaurant::getName)
+                .containsExactly("WacDO Lille - Vieux-Lille");
+    }
+
+    /**
+     * A restaurant keeps its own name while it is edited.
+     */
+    @Test
+    void leavesTheRestaurantOutOfTheSearchWhenItIsExcluded() {
+        Restaurant restaurant = restaurantRepository.findAll().getFirst();
+        Long id = restaurant.getId();
+
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.hasFoldedName(restaurant.getName()))
+                .and(RestaurantSpecifications.idNot(id));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
+    }
 }

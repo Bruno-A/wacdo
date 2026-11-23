@@ -81,11 +81,12 @@ its layer:
 
 | Step | Layer | What it does |
 |---|---|---|
-| The form | `controllers` | `JobPositionForm` holds the fields the browser sends, with the validation annotations and their French messages |
+| The form | `controllers` | `JobPositionForm`, `RestaurantForm` and `EmployeeForm` hold the fields the browser sends, with the validation annotations and their French messages |
 | The rule | `services` | The service decides whether the operation is allowed, and raises a domain exception when it is not |
 | The outcome | `controllers` | The controller catches the exception, puts the reason on the field and displays the form again |
 
 A business failure is a **domain exception** (`DuplicateJobPositionTitleException`,
+`DuplicateRestaurantNameException`, `DuplicateEmployeeEmailException`,
 `JobPositionNotFoundException`), not an HTTP status: the service raises it, and the controller
 decides what the client receives — a field error, or a `404` page.
 
@@ -278,6 +279,27 @@ The rules from the backlog:
 These rules are enforced in the service layer, not in the database, so that the refusal can
 carry an explicit French error message.
 
+### The uniqueness rules
+Two keys are unique, and both rules are **applied by the application**, not by the database:
+
+- the **name of a restaurant** (`hasFoldedName`);
+- the **email of a collaborator** (`hasFoldedEmail`).
+
+The comparison ignores the case and the accents, exactly like the filters: "wacdo lille -
+vieux-lille" is refused when "WacDO Lille - Vieux-Lille" exists. The specifications compare
+the folded value, so the check behaves the same on H2 and on PostgreSQL.
+
+The rules only apply to the rows that are **not soft deleted**: a closed restaurant and a
+collaborator who left the company release their name and their email. This is why the
+`uk_employee_email` constraint has been dropped by the migration
+`V2__drop_employee_email_constraint.sql` — a database constraint would refuse the duplicate
+rows the application already refuses with a readable message under the field, and it would
+hold the email of a deleted collaborator forever. The `unique = true` of the entity went with
+it, because it only mirrors the constraint of the migration.
+
+The `uk_job_position_title` constraint remains: a job position is never soft deleted, so the
+rule and the constraint agree.
+
 ### Assignments
 An `Assignment` links a collaborator, a restaurant and a job position, from `start_date` to
 `end_date`. **An assignment is active while `end_date IS NULL`** — the backlog's own wording.
@@ -421,10 +443,16 @@ directly.
 
 #### The creation and edition forms
 
-A form screen (`templates/job-positions/form.html`) renders a single card with the fields, the
-error messages and the two buttons — **« Enregistrer »** and **« Annuler »**. The same template
-serves the creation and the edition: the controller tells it, through the `editing` model
-attribute, which one it is, and which URL the form posts to.
+A form screen (`templates/job-positions/form.html`, `templates/restaurants/form.html`,
+`templates/employees/form.html`) renders a single card with the fields, the error messages and
+the two buttons — **« Enregistrer »** and **« Annuler »**. The job position template serves the
+creation and the edition: the controller tells it, through the `editing` model attribute, which
+one it is, and which URL the form posts to. The restaurant and the collaborator screens only
+create a row for now, so their templates carry the creation only.
+
+Each listing offers the button that opens its creation form — **« + Nouvelle fonction »**,
+**« + Nouveau restaurant »** and **« + Nouveau collaborateur »** — and the listing displays the
+confirmation message of a successful creation.
 
 The form follows the **Post/Redirect/Get** pattern: a successful submission redirects to the
 listing, which then displays a confirmation message carried by a flash attribute. The user can
@@ -590,6 +618,12 @@ refreshed by an edition and that an unknown identifier is refused;
 `JobPositionControllerTests` checks the forms, the validation messages, the redirects and the
 `404` page.
 
+The creation of a restaurant and of a collaborator follows the same flow, and is covered the
+same way: `RestaurantServiceTests` and `EmployeeServiceTests` check that the row is created,
+that a duplicate name or email is refused — the comparison ignores the case and the accents,
+and the deleted rows are left out — and that the password is hashed; the two controller tests
+check the creation button, the form, the validation messages and the redirect.
+
 The `@WebMvcTest` slices name the controller they cover (`@WebMvcTest(EmployeeController.class)`).
 A slice that names none loads every controller of the application, and would then require a mock
 for every service of the application.
@@ -618,6 +652,6 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 17, 16 |
-| Only three listings are implemented | The other screens do not exist yet | 4 to 7, 11 to 17 |
-| The forms of the other screens are not validated yet | The mandatory-field rules are not applied | 4, 12, 14 |
+| Only three listings are implemented | The other screens do not exist yet | 5 to 7, 11, 13 to 17 |
+| The edition screens do not exist yet | A restaurant and a collaborator cannot be edited | 6, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

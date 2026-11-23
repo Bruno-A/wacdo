@@ -1,7 +1,9 @@
 package net.exitvert.wacdo.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import net.exitvert.wacdo.models.Employee;
@@ -138,5 +141,75 @@ class EmployeeServiceTests {
         return page.getContent().stream()
                 .map(summary -> summary.lastName() + " " + summary.firstName())
                 .toList();
+    }
+
+    @Test
+    void createsACollaborator() {
+        EmployeeSummary created = employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr",
+                LocalDate.of(2026, 11, 23), false, null);
+
+        assertThat(created.id()).isNotNull();
+        assertThat(created.lastName()).isEqualTo("Martin");
+        assertThat(created.firstName()).isEqualTo("Camille");
+        assertThat(created.email()).isEqualTo("camille.martin@wacdo.fr");
+        assertThat(created.hireDate()).isEqualTo(LocalDate.of(2026, 11, 23));
+        assertThat(created.admin()).isFalse();
+    }
+
+    /**
+     * The password is stored hashed, and never in clear.
+     */
+    @Test
+    void hashesThePasswordOfTheCollaborator() {
+        employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr", LocalDate.of(2026, 11, 23), false,
+                "collaborateur");
+
+        Employee saved = employeeRepository.findByEmailIgnoreCaseAndDeletedAtIsNull("camille.martin@wacdo.fr")
+                .orElseThrow();
+
+        assertThat(saved.getPassword()).isNotNull().isNotEqualTo("collaborateur");
+        assertThat(new BCryptPasswordEncoder().matches("collaborateur", saved.getPassword())).isTrue();
+    }
+
+    /**
+     * A collaborator without a password has no access to the application, which is the case of
+     * the staff of the demo set.
+     */
+    @Test
+    void leavesThePasswordEmptyWhenTheCollaboratorHasNoAccess() {
+        employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr", LocalDate.of(2026, 11, 23), false, "  ");
+
+        Employee saved = employeeRepository.findByEmailIgnoreCaseAndDeletedAtIsNull("camille.martin@wacdo.fr")
+                .orElseThrow();
+
+        assertThat(saved.getPassword()).isNull();
+    }
+
+    /**
+     * The email of a collaborator is unique, and the comparison ignores the case.
+     */
+    @Test
+    void refusesToCreateACollaboratorWhoseEmailIsAlreadyTaken() {
+        assertThatThrownBy(() -> employeeService.create("McRoy", "Ronald", "RONALD.MCROY@WACDO.FR",
+                LocalDate.of(2026, 11, 23), false, null))
+                .isInstanceOf(DuplicateEmployeeEmailException.class)
+                .hasMessageContaining("porte déjà l'email");
+    }
+
+    /**
+     * A collaborator that is soft deleted does not hold its email any more: the email of a
+     * collaborator who left the company can be given to a new one.
+     */
+    @Test
+    void allowsTheEmailOfASoftDeletedCollaborator() {
+        Employee deleted = employeeRepository.findAll().getFirst();
+        String email = deleted.getEmail();
+        deleted.setDeletedAt(LocalDateTime.now());
+        employeeRepository.saveAndFlush(deleted);
+
+        EmployeeSummary created = employeeService.create("Testa", "Zola", email, LocalDate.of(2026, 11, 23), false,
+                null);
+
+        assertThat(created.email()).isEqualTo(email);
     }
 }

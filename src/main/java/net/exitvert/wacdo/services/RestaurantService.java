@@ -60,4 +60,62 @@ public class RestaurantService {
 
         return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
     }
+
+    /**
+     * Creates a restaurant.
+     *
+     * <p>The fields are trimmed, and the name has to be free: no other active restaurant may
+     * carry the same name, neither with another case nor with another accent. A restaurant that
+     * is soft deleted does not hold its name any more.
+     *
+     * @param name       the name of the restaurant
+     * @param address    the address of the restaurant
+     * @param postalCode the postal code of the restaurant
+     * @param city       the city of the restaurant
+     * @return the created restaurant
+     * @throws DuplicateRestaurantNameException when the name is already taken
+     */
+    @Transactional
+    public RestaurantSummary create(String name, String address, String postalCode, String city) {
+        String trimmedName = trim(name);
+        checkNameIsFree(trimmedName, null);
+
+        Restaurant restaurant = new Restaurant();
+        restaurant.setName(trimmedName);
+        restaurant.setAddress(trim(address));
+        restaurant.setPostalCode(trim(postalCode));
+        restaurant.setCity(trim(city));
+
+        return RestaurantSummary.from(restaurantRepository.save(restaurant));
+    }
+
+    /**
+     * Checks that no other active restaurant carries the given name.
+     *
+     * @param name       the name to check, already trimmed
+     * @param excludedId the identifier of the restaurant allowed to carry that name, or
+     *                   {@code null} when a new restaurant is being created
+     */
+    private void checkNameIsFree(String name, Long excludedId) {
+        Specification<Restaurant> sameName = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.hasFoldedName(name));
+
+        if (excludedId != null) {
+            sameName = sameName.and(RestaurantSpecifications.idNot(excludedId));
+        }
+
+        if (restaurantRepository.exists(sameName)) {
+            throw new DuplicateRestaurantNameException(name);
+        }
+    }
+
+    /**
+     * The text without its surrounding blanks, since a field is never padded.
+     *
+     * @param text the text to trim
+     * @return the trimmed text, empty when the text is {@code null}
+     */
+    private static String trim(String text) {
+        return text == null ? "" : text.trim();
+    }
 }

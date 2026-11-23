@@ -183,8 +183,10 @@ DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacd
 ## État d'avancement
 
 Le projet est en cours de développement. Sur les 19 user stories du backlog, la liste des
-restaurants (story 3), la liste des collaborateurs (story 10) et la liste des fonctions (story 8)
-sont terminées, et le menu principal (story 2) est partiellement en place.
+restaurants (story 3), la création d'un restaurant (story 4), la liste des collaborateurs
+(story 10), la création d'un collaborateur (story 12), la liste des fonctions (story 8) et la
+création et l'édition d'une fonction (story 9) sont terminées, et le menu principal (story 2)
+est partiellement en place.
 Le détail est dans [`documentation/backlog-trace.md`](documentation/backlog-trace.md).
 
 > **Avant toute mise en ligne publique**, l'authentification (stories 1 et 2) doit être
