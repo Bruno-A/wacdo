@@ -1,5 +1,6 @@
 package net.exitvert.wacdo.repositories;
 
+import java.util.List;
 import java.util.function.BiFunction;
 
 import org.springframework.data.jpa.domain.Specification;
@@ -7,6 +8,7 @@ import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Root;
 
 /**
@@ -30,21 +32,28 @@ public final class SortSpecification {
      */
     public static <T> Specification<T> byFoldedColumn(
             BiFunction<Root<T>, CriteriaBuilder, Expression<String>> column) {
-        return (root, query, builder) -> {
-            if (!isCountQuery(query)) {
-                query.orderBy(builder.asc(column.apply(root, builder)));
-            }
-            return builder.conjunction();
-        };
+        return byFoldedColumns((root, builder) -> List.of(column.apply(root, builder)));
     }
 
     /**
-     * Whether the query counts the rows instead of returning them.
+     * A specification sorting the listing on the given columns, in the given order.
      *
-     * @param query the query being built
-     * @return {@code true} when the query counts the rows
+     * <p>It lets a listing be sorted on several columns — the last name of a collaborator and
+     * then their first name — and on columns of an associated entity.
+     *
+     * @param <T>     the type of the rows of the listing
+     * @param columns the columns to sort on, expressed against the root of the query
+     * @return the specification sorting the listing on the given columns
      */
-    private static boolean isCountQuery(CriteriaQuery<?> query) {
-        return query == null || Long.class.equals(query.getResultType());
+    public static <T> Specification<T> byFoldedColumns(
+            BiFunction<Root<T>, CriteriaBuilder, List<Expression<String>>> columns) {
+        return (root, query, builder) -> {
+            if (!CriteriaQueries.isCountQuery(query)) {
+                Order[] orders = columns.apply(root, builder).stream().map(builder::asc)
+                        .toArray(Order[]::new);
+                query.orderBy(orders);
+            }
+            return builder.conjunction();
+        };
     }
 }

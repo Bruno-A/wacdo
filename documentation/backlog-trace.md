@@ -11,7 +11,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 2 | Must Have | Menu principal de navigation | **Done** | `templates/fragments/layout.html`, `views/NavBar.java`, `controllers/NavigationAdvice.java` |
 | 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` |
 | 4 | Must Have | Créer un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html`, `templates/restaurants/form.html` |
-| 5 | Must Have | Détail d'un restaurant et équipe en poste | **Partial** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`, `templates/restaurants/detail.html`, `templates/restaurants/list.html` |
+| 5 | Must Have | Détail d'un restaurant et équipe en poste | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`, `services/AssignmentService.java`, `services/AssignmentSummary.java`, `repositories/AssignmentRepository.java`, `repositories/AssignmentSpecifications.java`, `templates/restaurants/detail.html`, `templates/restaurants/list.html`, `templates/fragments/filter-date-field.html` |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
@@ -138,21 +138,28 @@ applies to the **active** restaurants: a restaurant that is soft deleted release
 > `uk_…` constraint, because the rule is about the active rows only — a constraint would
 > refuse the name of a closed restaurant forever.
 
-### 5. Détail d'un restaurant et équipe en poste — Partial
+### 5. Détail d'un restaurant et équipe en poste — Done
 
 `controllers/RestaurantController.java`, `services/RestaurantService.java`,
 `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`,
-`templates/restaurants/detail.html` and `templates/restaurants/list.html`.
+`services/AssignmentService.java`, `services/AssignmentSummary.java`,
+`repositories/AssignmentRepository.java`, `repositories/AssignmentSpecifications.java`,
+`templates/restaurants/detail.html`, `templates/restaurants/list.html` and
+`templates/fragments/filter-date-field.html`.
 
 Acceptance criteria:
 
-- *Affiche les coordonnées complètes du restaurant* — done. The screen `/restaurants/{id}` shows the
-  name, the address, the postal code and the city, and the technical timestamps of the row
+- *Affiche les coordonnées complètes du restaurant* — done. The screen `/restaurants/{id}` shows
+  the name, the address, the postal code and the city, and the technical timestamps of the row
   (*Créé le* and *Modifié le*). Every restaurant of the listing is a link: clicking it opens its
   detail.
 - *Liste uniquement les collaborateurs ayant une affectation active (`end_date IS NULL`) dans ce
-  restaurant* — **todo**. The team of the restaurant is not on the screen yet.
-- *Liste filtrable par poste, nom de collaborateur et date de début* — **todo**.
+  restaurant* — done. The team comes from `AssignmentService`, which keeps the assignments that
+  have no end date, and the ones of a collaborator who has not left the company.
+- *Liste filtrable par poste, nom de collaborateur et date de début* — done. The panel of the
+  team filters by job position, by collaborator name — the last name and the first name — and by
+  start date. The criteria combine, each one can be dropped on its own, and the team is
+  paginated.
 
 Beyond the criteria: the detail has its own read model, `RestaurantDetail`, which carries the
 coordinates and the timestamps, while the listing keeps its own `RestaurantSummary`: the two
@@ -161,9 +168,19 @@ raises `RestaurantNotFoundException` and the controller answers `404` with the F
 exactly like the functions do. The section *Restaurants* stays highlighted in the banner, the
 detail being a sub-page of the listing.
 
+The rules of the assignments live in their own service, `AssignmentService`, and not in the
+service of the restaurants: the stories 13 and 16 need them too. The collaborator and the job
+position are **fetched with the assignment**, so the page does not run a query per row, and the
+read model `AssignmentSummary` is flat, so the template never follows a lazy association.
+
 > The demo rows are inserted with plain SQL, so the persistence layer does not manage their audit
 > timestamps: `data-dev.sql` fills `created_at` and `updated_at` itself. The application fills
 > them on its own for every row it creates.
+
+> The date criterion is a date input, which needs its own fragment:
+> `fragments/filter-date-field.html` is the same field as `fragments/filter-field.html`, with a
+> date input. It keeps the same structure — the label, the input and the reset link are siblings
+> — and the same accessibility rules.
 
 ### 6. Modifier un restaurant — Todo
 
@@ -363,6 +380,7 @@ Beyond the screens, these support almost every story and are already done:
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by story 10 and ready for story 11 |
+| `AssignmentRepository` + `AssignmentSpecifications` + `AssignmentService` | The persistence layer and the rules of the assignments, used by story 5 and ready for stories 13 and 16 |
 | `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and still to be copied for story 16 |
 | `FrenchText` | The folding of the French accents, applied by the database and by the Java side, for every filter and every sort that ignores the case and the accents |
 | `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |

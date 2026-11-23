@@ -1,5 +1,7 @@
 package net.exitvert.wacdo.controllers;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -19,6 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 
+import net.exitvert.wacdo.services.AssignmentService;
+import net.exitvert.wacdo.services.AssignmentSummary;
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
 import net.exitvert.wacdo.services.RestaurantDetail;
 import net.exitvert.wacdo.services.RestaurantNotFoundException;
@@ -38,13 +42,17 @@ public class RestaurantController {
 
     private final RestaurantService restaurantService;
 
+    private final AssignmentService assignmentService;
+
     /**
      * Builds the controller of the restaurant screens.
      *
      * @param restaurantService the service holding the rules of the restaurants
+     * @param assignmentService the service holding the rules of the assignments
      */
-    public RestaurantController(RestaurantService restaurantService) {
+    public RestaurantController(RestaurantService restaurantService, AssignmentService assignmentService) {
         this.restaurantService = restaurantService;
+        this.assignmentService = assignmentService;
     }
 
     /**
@@ -74,15 +82,32 @@ public class RestaurantController {
     }
 
     /**
-     * Displays the detail of a restaurant.
+     * Displays the detail of a restaurant, with the team in post.
      *
-     * @param id    the identifier of the restaurant
-     * @param model the model of the view
+     * @param id           the identifier of the restaurant
+     * @param employeeName searched in the name of the collaborators, ignored when blank
+     * @param jobPosition  searched in the title of the job positions, ignored when blank
+     * @param startDate    the date the assignment started on, ignored when blank
+     * @param page         zero-based index of the requested page, negative values are read as the
+     *                     first page
+     * @param model        the model of the view
      * @return the name of the template of the detail
      */
     @GetMapping("/restaurants/{id}")
-    public String detail(@PathVariable Long id, Model model) {
+    public String detail(@PathVariable Long id, @RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String jobPosition, @RequestParam(required = false) String startDate,
+            @RequestParam(defaultValue = "0") int page, Model model) {
+
         model.addAttribute("restaurant", restaurantService.findById(id));
+
+        Page<AssignmentSummary> team = assignmentService.findActiveTeam(id, employeeName, jobPosition,
+                parseDate(startDate), page);
+
+        model.addAttribute("team", team.getContent());
+        model.addAttribute("page", team.getNumber());
+        model.addAttribute("totalPages", team.getTotalPages());
+        model.addAttribute("totalElements", team.getTotalElements());
+        model.addAttribute("panel", teamFilterPanel(id, employeeName, jobPosition, startDate));
         return "restaurants/detail";
     }
 
@@ -173,5 +198,44 @@ public class RestaurantController {
         criteria.put("postalCode", postalCode);
         criteria.put("city", city);
         return new FilterPanel("/restaurants", criteria);
+    }
+
+    /**
+     * Builds the filter panel of the team in post.
+     *
+     * @param restaurantId identifier of the restaurant the team belongs to
+     * @param employeeName the criterion applied to the name of the collaborators
+     * @param jobPosition  the criterion applied to the job positions
+     * @param startDate    the criterion applied to the start date
+     * @return the panel the team renders
+     */
+    private FilterPanel teamFilterPanel(Long restaurantId, String employeeName, String jobPosition,
+            String startDate) {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("employeeName", employeeName);
+        criteria.put("jobPosition", jobPosition);
+        criteria.put("startDate", startDate);
+        return new FilterPanel("/restaurants/" + restaurantId, criteria);
+    }
+
+    /**
+     * The date the assignments started on.
+     *
+     * <p>A date that cannot be read is ignored, rather than refused: the criterion comes from a
+     * form, and a mistyped date must not break the page.
+     *
+     * @param startDate the date to read, ignored when blank
+     * @return the date, {@code null} when it is blank or cannot be read
+     */
+    private static LocalDate parseDate(String startDate) {
+        if (startDate == null || startDate.isBlank()) {
+            return null;
+        }
+
+        try {
+            return LocalDate.parse(startDate);
+        } catch (DateTimeParseException exception) {
+            return null;
+        }
     }
 }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  A date filter field of a filter panel.
+
+  It is the same field as the one of "fragments/filter-field.html", with a date input
+  instead of a text one. The reset link only appears when the criterion is applied, and it
+  drops that single criterion while keeping the others.
+
+  The label, the input and the reset link are siblings inside a single positioned
+  container. Do NOT wrap the input in an extra element: an input nested in a wrapper
+  loses its "textbox" role in the accessibility tree, and screen readers stop
+  announcing it as a field.
+
+  Parameters:
+    panel       - the FilterPanel holding the applied criteria
+    label       - the label displayed above the field
+    name        - the name of the criterion, used as the input name and the parameter name
+    autofocus   - whether the field takes the focus when the page opens, so that the user
+                  can type without clicking the field first
+-->
+<th:block th:fragment="filter-date-field(panel, label, name, autofocus)">
+    <div class="relative">
+        <label th:for="${name}" th:text="${label}"
+               class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Libellé</label>
+        <input type="date" th:id="${name}" th:name="${name}" th:value="${panel.value(name)}"
+               th:autofocus="${autofocus}"
+               class="w-full cartoon-border rounded-xl pl-3 pr-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+        <a th:if="${panel.hasValue(name)}" th:href="${panel.urlWithout(name)}"
+           th:aria-label="'Réinitialiser le filtre ' + ${label}" title="Réinitialiser"
+           class="absolute right-2 bottom-2 w-6 h-6 flex items-center justify-center rounded-lg border-2 border-wacdo-dark bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold text-xs leading-none transition-all">
+            ✕
+        </a>
+    </div>
+</th:block>
+
+</body>
+</html>

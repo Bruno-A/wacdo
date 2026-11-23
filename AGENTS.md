@@ -167,9 +167,10 @@ Typical new-screen recipe:
 ## Where the project stands
 
 Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
-8 (job position list with filters), 9 (job position creation and edition), 10 (collaborator
-list with filters) and 12 (collaborator creation) are **done**. Every other story is todo.
-`documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
+5 (restaurant detail and team in post), 8 (job position list with filters), 9 (job position
+creation and edition), 10 (collaborator list with filters) and 12 (collaborator creation) are
+**done**. Every other story is todo. `documentation/backlog-trace.md` holds the per-story detail
+and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
 there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and
@@ -178,9 +179,11 @@ the folded filters of the three listings are the pattern to copy.
 Story 11 (the collaborators without an assignment) is the natural continuation of story 10: the
 listing and its filter panel now exist, only the sub-query on the assignments is missing.
 
-Note that story 16 is the first screen that combines several entities, so it needs a join —
-either a specification joining the four tables or a flat read model. It is a good moment to
-apply the layering above and to introduce a DTO per screen.
+Note that story 16 is the first screen that combines several entities, so it needs a join — and
+the join already exists: `repositories/AssignmentSpecifications.java` joins the assignment, the
+employee and the job position, and `services/AssignmentSummary.java` is the flat read model of
+that join. The story 16 has to reuse them, and to add the city and the restaurant to the
+criteria.
 
 Every text filter and every sort of the application ignores the case and the accents. The
 folding is in `repositories/FrenchText.java`; a new filter has to go through it rather than
@@ -380,7 +383,12 @@ A filter panel is a `FilterPanel` (in the `views/` package, built by the control
 `fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
 The fragment takes five parameters — the panel, the label, the name, the placeholder and the
 focus flag. The restaurant, collaborator and job position screens (stories 3, 10 and 8) reuse
-them; the assignment screen (story 16) has to do the same.
+them, and so does the team in post of the restaurant detail (story 5); the assignment screen
+(story 16) has to do the same.
+
+A criterion that is a **date** uses `fragments/filter-date-field.html`, which is the same field
+with a date input. It takes four parameters — the panel, the label, the name and the focus flag
+— and keeps the same structure and the same accessibility rules.
 
 **The reset actions are plain links — the application has no JavaScript.** Each field shows a
 `✕` only when its criterion is applied; clicking it drops that single criterion and keeps the

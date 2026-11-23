@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -32,6 +34,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.util.HtmlUtils;
 
+import net.exitvert.wacdo.services.AssignmentService;
+import net.exitvert.wacdo.services.AssignmentSummary;
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.RestaurantDetail;
@@ -49,6 +53,12 @@ class RestaurantControllerTests {
 
     @MockitoBean
     private RestaurantService restaurantService;
+
+    /**
+     * The team in post of the restaurant is held by the service of the assignments.
+     */
+    @MockitoBean
+    private AssignmentService assignmentService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -251,6 +261,76 @@ class RestaurantControllerTests {
         RestaurantDetail detail = new RestaurantDetail(1L, "WacDO Paris - Bastille", "12 Rue de la Roquette",
                 "75011", "Paris", LocalDateTime.of(2026, 1, 12, 9, 30), LocalDateTime.of(2026, 1, 12, 9, 30));
         when(restaurantService.findById(1L)).thenReturn(detail);
+
+        AssignmentSummary assignment = new AssignmentSummary(10L, 2L, "Laitue", "Alice", "Équipier polyvalent",
+                LocalDate.of(2025, 2, 1));
+        when(assignmentService.findActiveTeam(eq(1L), any(), any(), any(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(assignment), PageRequest.of(0, 10), 1));
+    }
+
+    /**
+     * The acceptance criteria ask for the collaborators in post of the restaurant.
+     */
+    @Test
+    void rendersTheTeamInPostOfTheRestaurant() throws Exception {
+        givenARestaurant();
+
+        mockMvc.perform(get("/restaurants/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Laitue Alice")))
+                .andExpect(content().string(Matchers.containsString("Équipier polyvalent")))
+                .andExpect(content().string(Matchers.containsString("01/02/2025")))
+                .andExpect(content().string(Matchers.containsString("1 collaborateur(s) en poste")));
+    }
+
+    /**
+     * The team is filtered by job position, by collaborator name and by start date.
+     */
+    @Test
+    void offersTheFiltersOfTheTeam() throws Exception {
+        givenARestaurant();
+
+        String html = mockMvc.perform(get("/restaurants/1").param("employeeName", "Laitue")
+                .param("jobPosition", "Equipier"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Réinitialiser le filtre Collaborateur");
+        assertThat(html).contains("Réinitialiser le filtre Poste");
+        assertThat(html).doesNotContain("Réinitialiser le filtre Depuis le");
+    }
+
+    /**
+     * Dropping one criterion of the team keeps the other ones.
+     */
+    @Test
+    void theResetLinkOfTheTeamDropsOnlyThatCriterion() throws Exception {
+        givenARestaurant();
+
+        mockMvc.perform(get("/restaurants/1").param("employeeName", "Laitue").param("jobPosition", "Equipier"))
+                .andExpect(status().isOk())
+                // dropping "employeeName" keeps the job position
+                .andExpect(content().string(
+                        Matchers.containsString("href=\"/restaurants/1?jobPosition=Equipier\"")))
+                // dropping "jobPosition" keeps the name of the collaborator
+                .andExpect(content().string(
+                        Matchers.containsString("href=\"/restaurants/1?employeeName=Laitue\"")));
+    }
+
+    /**
+     * The first field of the panel takes the focus, so that the user can type without clicking
+     * the field first.
+     */
+    @Test
+    void focusesTheFirstFieldOfTheTeamPanel() throws Exception {
+        givenARestaurant();
+
+        String html = mockMvc.perform(get("/restaurants/1"))
+                .andReturn().getResponse().getContentAsString();
+
+        FormAssertions.assertFieldIsFocused(html, "employeeName");
+        FormAssertions.assertFieldIsNotFocused(html, "jobPosition");
+        FormAssertions.assertFieldIsNotFocused(html, "startDate");
     }
 
     @Test

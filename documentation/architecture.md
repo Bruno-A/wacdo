@@ -70,9 +70,12 @@ backlog describes — a restaurant with an active assignment cannot be deleted, 
 active while `end_date IS NULL`, only the active restaurants are listed — belong in
 `services/`.
 
-The service returns **read models** (`RestaurantSummary`, `EmployeeSummary`, `JobPositionSummary`)
-rather than JPA entities, so the templates never depend on the persistence model and only the data
-actually displayed is loaded.
+The service returns **read models** (`RestaurantSummary`, `RestaurantDetail`, `EmployeeSummary`,
+`JobPositionSummary`, `AssignmentSummary`) rather than JPA entities, so the templates never depend on
+the persistence model and only the data actually displayed is loaded. A screen has its own read
+model when it displays something the other screens do not: the listing of the restaurants carries
+`RestaurantSummary`, and its detail carries `RestaurantDetail`, which adds the technical
+timestamps.
 
 ### The write flows
 
@@ -87,8 +90,9 @@ its layer:
 
 A business failure is a **domain exception** (`DuplicateJobPositionTitleException`,
 `DuplicateRestaurantNameException`, `DuplicateEmployeeEmailException`,
-`MissingAdminPasswordException`, `JobPositionNotFoundException`), not an HTTP status: the service
-raises it, and the controller decides what the client receives — a field error, or a `404` page.
+`MissingAdminPasswordException`, `JobPositionNotFoundException`, `RestaurantNotFoundException`),
+not an HTTP status: the service raises it, and the controller decides what the client receives —
+a field error, or a `404` page.
 
 ---
 
@@ -440,6 +444,21 @@ the others, and the panel offers a global "Réinitialiser".
 These actions are **plain links**: the application contains no JavaScript. `FilterPanel` builds
 the URLs because a template cannot express "every criterion except this one" as a query string.
 
+A criterion that is a date uses the `fragments/filter-date-field.html` fragment, which is the
+same field with a date input. It keeps the same structure — the label, the input and the reset
+link are siblings — and the same accessibility rules.
+
+#### The detail screens
+
+A detail screen shows a row and what it holds: the restaurant detail displays the coordinates of
+the restaurant and **the team in post**, the collaborators whose assignment is still running
+(`end_date IS NULL`). The team is filtered like any other listing — by job position, by
+collaborator name and by start date — and it is paginated.
+
+The team comes from `AssignmentService`, which owns the rules of the assignments and returns a
+flat read model, `AssignmentSummary`: the collaborator and the job position are fetched with the
+assignment, so the page does not run a query per row.
+
 #### Accessibility of the form fields
 
 An `<input>` nested inside another element **loses its `textbox` role in the accessibility
@@ -672,6 +691,6 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 17, 16 |
-| Only three listings are implemented | The other screens do not exist yet | 5 to 7, 11, 13 to 17 |
+| Only three listings are implemented | The other screens do not exist yet | 6, 7, 11, 13 to 17 |
 | The edition screens do not exist yet | A restaurant and a collaborator cannot be edited | 6, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |
