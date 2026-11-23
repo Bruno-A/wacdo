@@ -33,6 +33,8 @@ ENV SPRING_PROFILES_ACTIVE=prod \
 
 # The actuator health endpoint is reachable without authentication; it is used by
 # Docker and by any external load balancer to decide whether the container is alive.
+# It answers 503 as soon as the application is down, so the container is reported
+# as unhealthy instead of healthy.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD wget --quiet --tries=1 --spider http://localhost:8080/actuator/health || exit 1
 

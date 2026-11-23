@@ -61,6 +61,12 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/login", "/error").permitAll()
+                        // The health check is the probe of the container and of the reverse proxy:
+                        // it has to answer without any credential.
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        // The information endpoint describes the running application: it is
+                        // reserved to the administrators.
+                        .requestMatchers("/actuator/info").hasRole(Role.ADMIN.name())
                         .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/affectations/**").hasRole(Role.MANAGER.name())
                         .anyRequest().authenticated())

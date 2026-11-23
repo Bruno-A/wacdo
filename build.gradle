@@ -14,6 +14,12 @@ java {
     }
 }
 
+// The build information is published by the actuator info endpoint: the version and the build
+// date of the running application.
+springBoot {
+    buildInfo()
+}
+
 repositories {
     mavenCentral()
 }

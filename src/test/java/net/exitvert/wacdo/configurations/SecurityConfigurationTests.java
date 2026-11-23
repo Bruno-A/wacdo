@@ -176,6 +176,60 @@ class SecurityConfigurationTests {
     }
 
     /**
+     * The health check is the probe of the container and of the reverse proxy: it has to answer
+     * without any credential, otherwise the probe would follow the redirection to the login
+     * page and would declare a broken application healthy.
+     */
+    @Test
+    void letsTheHealthEndpointBeReachedWithoutAuthenticating() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * The information endpoint describes the running application: it is reserved to the
+     * administrators, and an anonymous visitor is sent to the login page.
+     */
+    @Test
+    void sendsAnAnonymousVisitorToTheLoginPageFromTheInfoEndpoint() throws Exception {
+        mockMvc.perform(get("/actuator/info"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
+     * A collaborator does not reach the information endpoint either.
+     */
+    @Test
+    void forbidsACollaboratorToReachTheInfoEndpoint() throws Exception {
+        MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
+
+        mockMvc.perform(get("/actuator/info").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * An administrator reaches the information endpoint.
+     */
+    @Test
+    void letsAnAdministratorReachTheInfoEndpoint() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(get("/actuator/info").session(session))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * The discovery page lists the exposed endpoints: it stays behind the authentication.
+     */
+    @Test
+    void keepsTheActuatorDiscoveryPageClosed() throws Exception {
+        mockMvc.perform(get("/actuator"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
      * Authenticates a collaborator and returns the session holding the authentication.
      *
      * @param email    the email of the collaborator

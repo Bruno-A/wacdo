@@ -175,9 +175,28 @@ The H2 web console, to inspect the development database from the browser. It is 
 > `DevH2ConsoleSecurityConfiguration` opens it in the `dev` profile only.
 
 ### `spring-boot-starter-actuator`
-Exposes `/actuator/health`, used by Docker and by any load balancer or reverse proxy to decide
-whether the container is alive. It is the standard way to expose a health check without
-publishing a custom endpoint.
+Exposes the endpoints of the application under `/actuator`. Two of them are published over
+HTTP, and the security rules decide who reaches them:
+
+| Endpoint | Who reaches it | What it answers |
+|---|---|---|
+| `/actuator/health` | everybody, without any credential | the state of the application: `200` when it is up, `503` when it is down |
+| `/actuator/info` | the administrators | the version and the build date of the application |
+
+The health check is the probe of the container and of any load balancer or reverse proxy: it
+has to answer **without a credential**, otherwise the probe would follow the redirection to the
+login page and would declare a broken application healthy. The details of the checks stay
+hidden (`management.endpoint.health.show-details=never`), and the information endpoint never
+shows the environment (`management.info.env.enabled` is false by default), so neither of them
+leaks anything about the host.
+
+The Actuator listens on the port of the application: the reverse proxy has nothing particular
+to route, and the `HEALTHCHECK` of the container keeps its target.
+
+The build information comes from the `bootBuildInfo` task of the Spring Boot Gradle plugin,
+enabled by `springBoot { buildInfo() }` in `build.gradle`: it writes
+`META-INF/build-info.properties` into the jar, and the endpoint answers the artifact, the
+group, the version and the build date of the running application.
 
 ### `org.postgresql:postgresql` (runtimeOnly)
 The PostgreSQL JDBC driver, needed in stage and production only.
@@ -563,7 +582,8 @@ docker compose up --build
 - `Dockerfile`: multi-stage build. The first stage compiles with a JDK and produces the
   executable jar; the second stage keeps only a JRE and runs the application as a non-root
   user. It listens on `SERVER_PORT` (8080 by default) and exposes a `HEALTHCHECK` on
-  `/actuator/health`.
+  `/actuator/health`, which answers `503` as soon as the application is down: the container is
+  then reported as unhealthy instead of healthy.
 - `docker-compose.yml`: a `db` service (PostgreSQL 16, with a health check and a named
   volume) and an `app` service that waits for the database to be healthy before starting.
 - `.dockerignore` excludes the build output and the Git directory from the build context; the

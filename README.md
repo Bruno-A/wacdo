@@ -39,7 +39,7 @@ visible dans l'historique des affectations.
 | Schéma | Flyway 12 | Le schéma est versionné en SQL, jamais créé par l'ORM |
 | Interface | Thymeleaf + Tailwind (CDN) | Pages HTML rendues côté serveur, sans JavaScript métier |
 | Sécurité | BCrypt (`spring-security-crypto`) | Hachage des mots de passe, en attente du module d'authentification |
-| Supervision | Spring Boot Actuator | Endpoint `/actuator/health` pour le conteneur et le reverse proxy |
+| Supervision | Spring Boot Actuator | `/actuator/health` (public, pour le conteneur et le reverse proxy) et `/actuator/info` (administrateurs) |
 | Build | Gradle 9.8.2 | Wrapper fourni, build reproductible |
 
 Le détail des choix et leur justification se trouvent dans
