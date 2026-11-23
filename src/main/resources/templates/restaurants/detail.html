@@ -68,11 +68,11 @@
             <div class="mt-6 pt-4 border-t-2 border-dashed border-wacdo-muted/30 flex flex-wrap gap-x-8 gap-y-2">
                 <p class="text-xs text-wacdo-muted font-semibold">
                     Créé le
-                    <span th:text="${#temporals.format(restaurant.createdAt, 'dd/MM/yyyy HH:mm')} ?: '—'">01/01/2026 09:00</span>
+                    <span th:replace="~{fragments/date :: timestamp(${restaurant.createdAt})}">jj/mm/aaaa à hh:mm</span>
                 </p>
                 <p class="text-xs text-wacdo-muted font-semibold">
                     Modifié le
-                    <span th:text="${#temporals.format(restaurant.updatedAt, 'dd/MM/yyyy HH:mm')} ?: '—'">01/01/2026 09:00</span>
+                    <span th:replace="~{fragments/date :: timestamp(${restaurant.updatedAt})}">jj/mm/aaaa à hh:mm</span>
                 </p>
             </div>
         </div>
@@ -105,8 +105,9 @@
                             </span>
                         </td>
                         <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
-                        <td class="py-3 text-wacdo-muted font-medium"
-                            th:text="${#temporals.format(assignment.startDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                        <td class="py-3 text-wacdo-muted font-medium">
+                            <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                        </td>
                     </tr>
                 </tbody>
             </table>

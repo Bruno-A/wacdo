@@ -57,8 +57,9 @@
                                   class="bg-red-100 text-wacdo-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-red">ADMIN</span>
                             <span class="bg-green-100 text-wacdo-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-success flex items-center gap-1">🟢 Actif</span>
                         </div>
-                        <p class="text-sm text-wacdo-muted font-medium"
-                           th:text="${employee.email} + ' • Embauché le ' + ${#temporals.format(employee.hireDate, 'dd/MM/yyyy')}">
+                        <p class="text-sm text-wacdo-muted font-medium">
+                            <span th:text="${employee.email}">email</span> • Embauché le
+                            <span th:replace="~{fragments/date :: date(${employee.hireDate})}">jj/mm/aaaa</span>
                         </p>
                     </div>
                 </div>

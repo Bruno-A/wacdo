@@ -479,6 +479,18 @@ The filter panel passes the flag to the `filter-field` fragment, so that only th
 a panel is focused. The shared form of the creation and of the edition carries the attribute
 directly.
 
+#### The dates
+
+Every date displayed to the user is in the **French format**: a date is `jj/mm/aaaa` and a
+timestamp is `jj/mm/aaaa à hh:mm`. The format is defined once, in the `fragments/date.html`
+fragment, which offers `date(value)` and `timestamp(value)`: a template never spells a pattern
+of its own, so the screens cannot drift apart.
+
+The **date inputs** stay native (`<input type="date">`), with their calendar. Their format is
+the one of the browser — Chrome follows the locale of the browser and ignores the language of
+the page — so a French browser shows `jj/mm/aaaa` and an English one shows `mm/dd/yyyy`. The
+value they send is always the ISO one, whatever is displayed.
+
 #### The creation and edition forms
 
 A form screen (`templates/job-positions/form.html`, `templates/restaurants/form.html`,

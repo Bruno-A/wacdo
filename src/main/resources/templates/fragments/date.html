@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  A date and a timestamp, in the French format.
+
+  The format is defined once, here, so that every screen shows the dates the same way: a date
+  is "jj/mm/aaaa" and a timestamp is "jj/mm/aaaa à hh:mm".
+
+  A date that is not known is displayed as an em dash, rather than as an empty field.
+
+  Parameters:
+    value - the date or the timestamp to display
+-->
+<th:block th:fragment="date(value)">
+    <span th:if="${value != null}" th:text="${#temporals.format(value, 'dd/MM/yyyy')}">jj/mm/aaaa</span>
+    <span th:unless="${value != null}">—</span>
+</th:block>
+
+<th:block th:fragment="timestamp(value)">
+    <span th:if="${value != null}" th:text="${#temporals.format(value, 'dd/MM/yyyy à HH:mm')}">jj/mm/aaaa à hh:mm</span>
+    <span th:unless="${value != null}">—</span>
+</th:block>
+
+</body>
+</html>

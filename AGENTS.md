@@ -336,7 +336,13 @@ demo set reappear automatically.
 - **Javadoc / source documentation**: French is allowed.
 - **User interface**: **always French** — every label, message and validation error, including
   `th:` text. Reuse the wording from `wacdo_interface_example.html` and the backlog.
-- Dates to the user: `dd/MM/yyyy`.
+- Dates to the user: `dd/MM/yyyy`, and the timestamps `dd/MM/yyyy à HH:mm`. The format is defined
+  once, in the `fragments/date.html` fragment: `date(value)` and `timestamp(value)` are the only
+  way to display a date in a template, so that every screen shows them the same way.
+- The **date inputs** stay native (`<input type="date">`), with their calendar. Their format is
+  the one of the browser — Chrome ignores the language of the page — so a French browser shows
+  `jj/mm/aaaa` and an English one shows `mm/dd/yyyy`. The value they send is always the ISO one,
+  whatever is displayed.
 
 ## Code style
 

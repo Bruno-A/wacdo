@@ -217,8 +217,25 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("12 Rue de la Roquette")))
                 .andExpect(content().string(Matchers.containsString("75011")))
                 .andExpect(content().string(Matchers.containsString("Paris")))
-                .andExpect(content().string(Matchers.containsString("12/01/2026 09:30")))
+                .andExpect(content().string(Matchers.containsString("12/01/2026 à 09:30")))
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants\"")));
+    }
+
+    /**
+     * The dates and the timestamps are displayed in the French format, and never in the ISO one.
+     */
+    @Test
+    void rendersTheDatesInTheFrenchFormat() throws Exception {
+        givenARestaurant();
+
+        mockMvc.perform(get("/restaurants/1"))
+                .andExpect(status().isOk())
+                // the timestamp of the row
+                .andExpect(content().string(Matchers.containsString("12/01/2026 à 09:30")))
+                // the start date of the assignment
+                .andExpect(content().string(Matchers.containsString("01/02/2025")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("2026-01-12"))))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("2025-02-01"))));
     }
 
     /**
