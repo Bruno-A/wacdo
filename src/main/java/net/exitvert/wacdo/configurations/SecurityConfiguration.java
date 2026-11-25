@@ -68,7 +68,11 @@ public class SecurityConfiguration {
                         // reserved to the administrators.
                         .requestMatchers("/actuator/info").hasRole(Role.ADMIN.name())
                         .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**").hasRole(Role.ADMIN.name())
+                        // The assignments of the whole network belong to the managers, and the
+                        // assignments of the collaborator himself to everybody: the hierarchy of
+                        // the roles carries the administrator and the manager to both screens.
                         .requestMatchers("/affectations/**").hasRole(Role.MANAGER.name())
+                        .requestMatchers("/mes-affectations/**").hasRole(Role.COLLAB.name())
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

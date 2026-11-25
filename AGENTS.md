@@ -213,11 +213,17 @@ The rules to respect when adding a screen:
   and `password IS NOT NULL` decide who may log in. It is
   `services/EmployeeUserDetailsService.java`.
 - The roles are named by the `Role` enum (`models/Role.java`): `ADMIN`, `COLLAB` and `MANAGER`.
-  `MANAGER` is declared but unused yet: the `employee` table only knows `is_admin`, so a manager
-  is a future migration.
+  A user holds `ADMIN` or `COLLAB` for the time being: the `employee` table only knows
+  `is_admin`, so a manager is a future migration. `MANAGER` is already used by the security
+  chain, by the menu and by the landing pages, but nobody can hold it yet.
 - A new screen has to be added to the rules of `SecurityConfiguration`, or it will answer a
-  `403` to the administrators too. `/affectations/**` and `/mes-affectations/**` are already
-  declared, for the stories 16 and 17.
+  `403` to the administrators too. The two screens of the assignments are declared:
+  `/affectations/**` for the `MANAGER` role (the story 16) and `/mes-affectations/**` for the
+  `COLLAB` role (the story 17). The hierarchy of the roles carries them: an administrator
+  implies a manager, a manager implies a collaborator.
+- **The screen of the assignments of a collaborator does not exist yet**: the landing page of
+  the `COLLAB` role is already `/mes-affectations`, so a collaborator who logs in lands on a
+  `404` until the story 17 gives the screen. It is the first thing to build.
 - **The menu never offers what the rules forbid.** Each section of `views/NavBar.java` declares
   the roles that may reach it, so a new section has to declare its roles too. The role of the
   connected user is read in `configurations/AuthenticatedRole.java`, the only place that

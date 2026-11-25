@@ -565,12 +565,18 @@ exists, and every page but the login screen requires an authenticated user.
 everything else                   → authenticated
 ```
 
-The three roles are named by the `Role` enum (`models/Role.java`). `MANAGER` is declared but not
-used yet: the `employee` table only knows `is_admin`, so a manager is a future migration.
+The three roles are named by the `Role` enum (`models/Role.java`). `MANAGER` is used by the
+chain, by the menu and by the landing pages, but nobody holds it yet: the `employee` table only
+knows `is_admin`, so a manager is a future migration.
 
 The rules are read in order and the first one that matches a request decides. `/affectations` and
 `/mes-affectations` are declared before their screens exist, so that the stories 16 and 17 land
 on rules that are already in place.
+
+> The screen of the assignments of a collaborator is the one gap of the chain: the landing page
+> of the `COLLAB` role is already `/mes-affectations`, so a collaborator who logs in lands on a
+> `404` until the story 17 gives the screen. The chain itself is right — the request is
+> authenticated, not refused.
 
 ### The login
 
