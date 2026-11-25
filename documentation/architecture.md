@@ -477,6 +477,27 @@ The team comes from `AssignmentService`, which owns the rules of the assignments
 flat read model, `AssignmentSummary`: the collaborator and the job position are fetched with the
 assignment, so the page does not run a query per row.
 
+#### The screen of the own assignments
+
+The screen **« Mes affectations »** (`/mes-affectations`) is the one a collaborator lands on
+after a connection. It shows his assignments in two sections: the ones that are still running —
+where he works now — and the ones that ended, which are his history. It is **read-only**: a
+collaborator consults his assignments, he does not change them.
+
+The read model is `MyAssignmentSummary`, the companion of `AssignmentSummary`: it carries the
+restaurant and the job position instead of the collaborator, because the collaborator is the
+connected one and the screen knows him already. The service returns the two lists in
+`MyAssignments`: the current assignments are a list, the history is a page.
+
+The two lists come from the same specifications as the team of a restaurant
+(`repositories/AssignmentSpecifications.java`), with two additions: `forEmployee` restricts the
+query to one collaborator, and `past` is the symmetric of `active`. The history is paginated,
+the current assignments are not: a collaborator is in post in one or two establishments, and the
+list cannot grow.
+
+> The identifier of the collaborator comes from the session, never from the request: the screen
+> cannot display the assignments of somebody else.
+
 #### Accessibility of the form fields
 
 An `<input>` nested inside another element **loses its `textbox` role in the accessibility
@@ -554,6 +575,28 @@ exists, and every page but the login screen requires an authenticated user.
 | The `PasswordEncoder` | `configurations/SecurityConfiguration.java` | a plain `BCryptPasswordEncoder`, matching the hashes of the `password` column |
 | The landing page of the roles | `configurations/RoleBasedAuthenticationSuccessHandler.java` | sends an administrator to the administration space, a collaborator to their own assignments |
 
+### The connected collaborator
+
+The session holds a `configurations/CollaboratorPrincipal.java`, built by the
+`UserDetailsService` when the connection is opened. It carries:
+
+| What | Why |
+|---|---|
+| the **identifier** of the collaborator | it is the key the domain uses, and the screens about "the connected collaborator" need it — his own assignments, his own detail |
+| the **email** | it is the name of the connection (`getUsername()`), and the banner displays it |
+| the **role** | it gives the authorities of Spring Security, and it is the role of the application, not an authority |
+
+The name of the collaborator is deliberately **not** in the principal: it changes, and the
+session would keep the old one until the next connection. A screen that displays it reads it in
+the database.
+
+This is what makes the screen of the own assignments safe by construction: the controller takes
+the identifier from the session (`@AuthenticationPrincipal CollaboratorPrincipal`), and nothing
+in the request can ask for the assignments of somebody else.
+
+> The principal lives in the session: a role that changes during a session is not seen until the
+> next connection. The role does not change for the time being.
+
 ### The rules
 
 ```
@@ -569,14 +612,9 @@ The three roles are named by the `Role` enum (`models/Role.java`). `MANAGER` is 
 chain, by the menu and by the landing pages, but nobody holds it yet: the `employee` table only
 knows `is_admin`, so a manager is a future migration.
 
-The rules are read in order and the first one that matches a request decides. `/affectations` and
-`/mes-affectations` are declared before their screens exist, so that the stories 16 and 17 land
-on rules that are already in place.
-
-> The screen of the assignments of a collaborator is the one gap of the chain: the landing page
-> of the `COLLAB` role is already `/mes-affectations`, so a collaborator who logs in lands on a
-> `404` until the story 17 gives the screen. The chain itself is right — the request is
-> authenticated, not refused.
+The rules are read in order and the first one that matches a request decides. `/affectations` is
+declared before its screen exists, so that the story 16 lands on a rule that is already in
+place; `/mes-affectations` is the screen of the story 17, and it answers `200`.
 
 ### The login
 
@@ -608,12 +646,14 @@ connected user:
 |---|---|
 | Restaurants, Collaborateurs, Fonctions | `ADMIN` |
 | Affectations | `ADMIN`, `MANAGER` |
+| Mes affectations | `ADMIN`, `MANAGER`, `COLLAB` |
 
-A collaborator therefore reaches no section of the menu, and a manager reaches the assignments
-only. The role of the connected user is read once, in `configurations/AuthenticatedRole.java`,
-which is the only place that understands the `ROLE_` prefix of Spring Security.
+A collaborator therefore reaches no section of the administration, only the screen of his own
+assignments, and a manager reaches the assignments and his own ones. The role of the connected
+user is read once, in `configurations/AuthenticatedRole.java`, which is the only place that
+understands the `ROLE_` prefix of Spring Security.
 
-> The "Mes affectations" section of a collaborator does not exist yet: it comes with the story 17.
+> The *Affectations* section still leads to a placeholder: its screen comes with the story 16.
 
 ### What is left
 
@@ -706,6 +746,13 @@ for every service of the application.
 The main menu is asserted as well, in every screen: `MenuAssertions` checks that the section of
 the page being displayed is the one highlighted in the banner.
 
+The screen of the own assignments is covered by `MyAssignmentControllerTests`: it checks that
+the screen shows the assignments of the connected collaborator, that the service is asked for
+**his** identifier, that the screen is read-only and that the menu offers no section of the
+administration to a collaborator. `CollaboratorPrincipalTests` and
+`EmployeeUserDetailsServiceTests` check that the session carries the identifier of the
+collaborator.
+
 `SecurityConfigurationTests` covers the rules themselves on the real context and the real demo
 data: an anonymous visitor is sent to the login page, an administrator lands on the
 administration space, a collaborator lands on their own assignments, a wrong password is
@@ -717,6 +764,8 @@ login screen.
 > `POST` requests carry `csrf()`. The slice does not load the security configuration of the
 > application — Spring Boot applies its own default chain — except in `LoginControllerTests`,
 > which imports it, because the login screen is only served by the real rules.
+> `MyAssignmentControllerTests` signs the collaborator in with `user(principal)`, because the
+> screen reads his identifier in the principal.
 
 ---
 
@@ -726,7 +775,7 @@ These are deliberate, and each one is a backlog item:
 
 | Limitation | Consequence | Story |
 |---|---|---|
-| No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 17, 16 |
-| Only three listings are implemented | The other screens do not exist yet | 6, 7, 11, 13 to 17 |
+| No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 16 |
+| Only three listings are implemented | The other screens do not exist yet | 6, 7, 11, 13 to 16 |
 | The edition screens do not exist yet | A restaurant and a collaborator cannot be edited | 6, 14 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

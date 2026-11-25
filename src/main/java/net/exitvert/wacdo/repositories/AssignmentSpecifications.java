@@ -24,6 +24,16 @@ public final class AssignmentSpecifications {
     }
 
     /**
+     * Restrict the query to the assignments of the given collaborator.
+     *
+     * @param employeeId identifier of the collaborator
+     * @return the specification of the assignments of the given collaborator
+     */
+    public static Specification<Assignment> forEmployee(Long employeeId) {
+        return (root, query, builder) -> builder.equal(root.get("employee").get("id"), employeeId);
+    }
+
+    /**
      * Restrict the query to the assignments that are still running.
      *
      * <p>An assignment ends on a date: it stays in the database, and it is read as a past one.
@@ -32,6 +42,17 @@ public final class AssignmentSpecifications {
      */
     public static Specification<Assignment> active() {
         return (root, query, builder) -> builder.isNull(root.get("endDate"));
+    }
+
+    /**
+     * Restrict the query to the assignments that ended.
+     *
+     * <p>They are the history of a collaborator: the assignments that are no longer running.
+     *
+     * @return the specification of the assignments that ended
+     */
+    public static Specification<Assignment> past() {
+        return (root, query, builder) -> builder.isNotNull(root.get("endDate"));
     }
 
     /**
@@ -120,6 +141,28 @@ public final class AssignmentSpecifications {
     }
 
     /**
+     * Fetch the restaurant and the job position of every assignment.
+     *
+     * <p>The read model of the assignments of a collaborator carries the name of the restaurant
+     * and the title of the job position: fetching them with the assignment avoids a query per
+     * row.
+     *
+     * <p>The fetch is left out of the count query, which counts the assignments and not the
+     * rows of the associations.
+     *
+     * @return the specification fetching the restaurant and the job position
+     */
+    public static Specification<Assignment> withRestaurant() {
+        return (root, query, builder) -> {
+            if (!CriteriaQueries.isCountQuery(query)) {
+                root.fetch("restaurant");
+                root.fetch("jobPosition");
+            }
+            return builder.conjunction();
+        };
+    }
+
+    /**
      * Sort the assignments by the name of their collaborator, ignoring the case and the accents.
      *
      * <p>The last name comes first, and the first name breaks the ties.
@@ -130,5 +173,23 @@ public final class AssignmentSpecifications {
         return SortSpecification.byFoldedColumns((root, builder) -> List.of(
                 FrenchText.folded(builder, root.get("employee").get("lastName")),
                 FrenchText.folded(builder, root.get("employee").get("firstName"))));
+    }
+
+    /**
+     * Sort the assignments by their start date, the most recent one first.
+     *
+     * @return the specification sorting the assignments by their start date
+     */
+    public static Specification<Assignment> sortByStartDateDescending() {
+        return SortSpecification.byColumnDescending((root, builder) -> root.get("startDate"));
+    }
+
+    /**
+     * Sort the assignments by their end date, the most recent one first.
+     *
+     * @return the specification sorting the assignments by their end date
+     */
+    public static Specification<Assignment> sortByEndDateDescending() {
+        return SortSpecification.byColumnDescending((root, builder) -> root.get("endDate"));
     }
 }

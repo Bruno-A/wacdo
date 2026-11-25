@@ -46,11 +46,14 @@ INSERT INTO restaurant (name, address, postal_code, city) VALUES
 --
 -- The last names are in upper case, like the ones the creation form stores. The emails keep
 -- their lower case, which is what the usual email providers do.
+--
+-- The hire date of Alice LAITUE is the day of her first assignment: she was hired to work in
+-- the restaurant of Lille - Vieux-Lille, where she begins her career.
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
 VALUES ('MCROY', 'Ronald', 'ronald.mcroy@wacdo.fr', DATE '2019-03-12', TRUE,
         '$2a$10$m39cvqncmLbmP9SWKEeps.eM5elefvx1XfZfcH099AfPqNxrOWhiy');
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
-VALUES ('LAITUE', 'Alice', 'alice.laitue@wacdo.fr', DATE '2023-11-05', FALSE,
+VALUES ('LAITUE', 'Alice', 'alice.laitue@wacdo.fr', DATE '2019-05-13', FALSE,
         '$2a$10$Ob2RSbl2ob.JZpBCOhqeeeARFiKOx73ShtiXlrL04.HMOYXSOILya');
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
 VALUES ('PATATE', 'Pierre', 'pierre.patate@wacdo.fr', DATE '2026-01-10', FALSE, NULL);
@@ -82,8 +85,22 @@ INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_po
 VALUES (DATE '2023-09-01', NULL, 4, 3, 3);
 
 -- Past assignment (history)
+--
+-- The assignment of Alice LAITUE in the restaurant of Paris - Bastille: she left it at the end
+-- of 2024, before her current assignment in Bordeaux - Lac.
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
 VALUES (DATE '2022-06-20', DATE '2024-12-31', 2, 1, 1);
+
+-- The career of Alice LAITUE
+--
+-- She is the collaborator of the demo set whose parcours is visible: the three rotations
+-- below tell his career before her current assignment, and they give the screen of the own
+-- assignments a history to show. The periods follow each other without overlapping: nobody
+-- is in two places at the same time.
+INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id) VALUES
+    (DATE '2019-05-13', DATE '2020-01-03', 2, 3, 1),
+    (DATE '2020-01-06', DATE '2021-02-26', 2, 2, 3),
+    (DATE '2021-03-01', DATE '2022-06-19', 2, 3, 1);
 
 -- The team in post of the restaurant of Paris - Bastille
 --

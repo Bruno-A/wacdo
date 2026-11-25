@@ -27,7 +27,7 @@ class AssignmentRepositoryTests {
 
     @Test
     void demoDataIsSeededInDevelopment() {
-        assertThat(assignmentRepository.count()).isEqualTo(18);
+        assertThat(assignmentRepository.count()).isEqualTo(21);
     }
 
     /**
@@ -69,6 +69,9 @@ class AssignmentRepositoryTests {
     /**
      * The filters look at the collaborator and at the job position, and they ignore the case and
      * the accents.
+     *
+     * <p>Alice LAITUE has two assignments in the restaurant of Bordeaux - Lac: the one she is
+     * in, and the rotation she did there before.
      */
     @Test
     void filtersOnTheCollaboratorAndOnTheJobPosition() {
@@ -77,7 +80,7 @@ class AssignmentRepositoryTests {
         Specification<Assignment> byJobPosition = AssignmentSpecifications.forRestaurant(2L)
                 .and(AssignmentSpecifications.jobPositionContains("equipier"));
 
-        assertThat(assignmentRepository.findAll(byCollaborator, PageRequest.of(0, 10))).hasSize(1);
+        assertThat(assignmentRepository.findAll(byCollaborator, PageRequest.of(0, 10))).hasSize(2);
         assertThat(assignmentRepository.findAll(byJobPosition, PageRequest.of(0, 10))).hasSize(1);
     }
 

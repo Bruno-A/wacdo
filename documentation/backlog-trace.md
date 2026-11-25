@@ -23,7 +23,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 14 | Must Have | Modifier un collaborateur et l'affecter | Todo | — |
 | 15 | Must Have | Modifier une affectation en cours | Todo | — |
 | 16 | Should Have | Recherche des affectations | Todo | — |
-| 17 | Should Have | Mes affectations | Todo | — |
+| 17 | Should Have | Mes affectations | **Done** | `controllers/MyAssignmentController.java`, `services/AssignmentService.java`, `services/MyAssignments.java`, `services/MyAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `configurations/CollaboratorPrincipal.java`, `templates/assignments/mine.html` |
 | 18 | Should Have | Supprimer logiquement un restaurant | Todo | — |
 | 19 | Should Have | Supprimer logiquement un collaborateur | Todo | — |
 
@@ -55,9 +55,8 @@ Acceptance criteria:
 Beyond the criteria: the CSRF protection stays on, the logout is a `POST` on `/logout`, and the
 H2 console keeps its own chain in the `dev` profile only.
 
-The screen "Mes affectations" does not exist yet (story 17): a collaborator who logs in lands on
-a `404` until that story is done. The rule is already in place, so the story only has to bring
-the screen.
+The screen "Mes affectations" exists since the story 17: a collaborator who logs in lands on it
+and reads his assignments and his history.
 
 ### 2. Menu principal de navigation — Done
 
@@ -67,13 +66,17 @@ displayed**, and the *Fonctions* link leads to the job position list.
 
 Acceptance criteria:
 
-- *Le menu affiche les 4 sections* — done, in the order of the mockup.
+- *Le menu affiche les 4 sections* — done, in the order of the mockup. The story 17 adds a
+  fifth section, **« Mes affectations »**, which is the screen of the connected collaborator:
+  the four sections of the administration are untouched.
 - *Ces sections sont masquées et inaccessibles pour un collaborateur non-administrateur* — done.
   Each section of `views/NavBar.java` declares the roles that may reach it, and the menu is
   built with the role of the connected user, read in `configurations/AuthenticatedRole.java`:
   the three administration sections belong to the administrators, the assignments are also open
-  to the managers, and a collaborator reaches no section at all. The authorisation rules of
-  `SecurityConfiguration` forbid them the same way.
+  to the managers, and a collaborator reaches no section of the administration. The
+  authorisation rules of `SecurityConfiguration` forbid them the same way. The section
+  « Mes affectations » is open to everybody connected, because the administrator is a manager
+  and the manager is a collaborator.
 - *Bouton de déconnexion visible* — done. The banner shows a `POST` form on `/logout`, next to
   the email of the connected user (`templates/fragments/layout.html` and
   `controllers/NavigationAdvice.java`). It is a form and not a link: Spring Security only
@@ -82,9 +85,6 @@ Acceptance criteria:
 Beyond the criteria: the *Affectations* link still leads to a placeholder, and only the
 Restaurants, Collaborateurs and Fonctions links point to a real page — the story 16 gives the
 assignments their screen.
-
-The screen "Mes affectations" does not exist yet (story 17): a collaborator who logs in lands on
-a `404` until that story is done.
 
 ### 3. Liste des restaurants filtrable — Done
 
@@ -356,9 +356,36 @@ employee. The service layer will either use a specification joining the four tab
 projection returning a flat read model. Rendering the entities directly would drag the lazy
 associations into the template, which `spring.jpa.open-in-view=false` forbids.
 
-### 17. Mes affectations — Todo
+### 17. Mes affectations — Done
 
-Blocked by story 1: it depends on knowing who is logged in.
+`controllers/MyAssignmentController.java`, `services/AssignmentService.java`,
+`services/MyAssignments.java`, `services/MyAssignmentSummary.java`,
+`repositories/AssignmentSpecifications.java`, `configurations/CollaboratorPrincipal.java` and
+`templates/assignments/mine.html`.
+
+Acceptance criteria:
+
+- *Accessible dès la connexion pour un collaborateur disposant d'un compte* — done. The landing
+  page of the role `COLLAB` is already `/mes-affectations`, and the screen answers `200`: the
+  `404` that the story 1 left behind is gone.
+- *Affiche uniquement les affectations (actives et passées) liées au collaborateur connecté
+  (lecture seule)* — done. The screen shows two sections: the assignments that are still
+  running and the ones that ended, which are the history of the collaborator. It is read-only:
+  no button changes an assignment.
+- *Aucun accès aux données des autres collaborateurs ni aux menus d'administration* — done. The
+  collaborator comes from the session, which holds his identifier
+  (`configurations/CollaboratorPrincipal.java`), and nothing in the request can ask for the
+  assignments of somebody else. The menu offers a collaborator the section « Mes affectations »
+  and no section of the administration.
+
+Beyond the criteria: the identifier of the connected collaborator comes from the principal of
+Spring Security rather than from his email, which is the name of the connection and not a stable
+key. The principal is built by `services/EmployeeUserDetailsService.java`.
+
+> The principal lives in the session: a role that changes during a session is not seen until
+> the next connection. The role does not change for the time being — it would need a migration
+> of the `employee` table — and the name of the collaborator is deliberately **not** in the
+> principal, because it changes and the session would keep the old one.
 
 ### 18. Supprimer logiquement un restaurant — Todo
 

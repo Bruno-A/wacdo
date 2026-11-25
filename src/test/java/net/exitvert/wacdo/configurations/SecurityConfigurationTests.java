@@ -155,16 +155,15 @@ class SecurityConfigurationTests {
     }
 
     /**
-     * The screen of the assignments of a collaborator is open to the collaborators: the security
-     * chain does not refuse it. The screen itself does not exist yet — the story 17 gives it —
-     * hence the `404` instead of a `403`.
+     * The screen of the assignments of a collaborator is open to the collaborators, and it
+     * exists: a collaborator who logs in lands on it.
      */
     @Test
     void letsACollaboratorReachTheScreenOfTheirOwnAssignments() throws Exception {
         MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
 
         mockMvc.perform(get("/mes-affectations").session(session))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     /**

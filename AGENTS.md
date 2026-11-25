@@ -168,9 +168,9 @@ Typical new-screen recipe:
 
 Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
 5 (restaurant detail and team in post), 8 (job position list with filters), 9 (job position
-creation and edition), 10 (collaborator list with filters) and 12 (collaborator creation) are
-**done**. Every other story is todo. `documentation/backlog-trace.md` holds the per-story detail
-and must be kept in sync.
+creation and edition), 10 (collaborator list with filters), 12 (collaborator creation) and 17
+(my assignments) are **done**. Every other story is todo.
+`documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
 there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and
@@ -197,6 +197,27 @@ copy for the restaurants (stories 4 and 6) and the collaborators (stories 12 and
 Story 2 (main menu) is done: the menu only offers the sections the connected user may reach, and
 the logout button sits in the banner next to the email of the connected user.
 
+Story 17 (my assignments) is done too: `controllers/MyAssignmentController.java` serves
+`/mes-affectations`, the screen a collaborator lands on after a connection. It shows his
+current assignments and his history, and it is read-only.
+
+## The connected collaborator
+
+The session holds a `configurations/CollaboratorPrincipal.java`, built by
+`services/EmployeeUserDetailsService.java` when the connection is opened. It carries the
+**identifier** of the collaborator, his email and his role.
+
+- The identifier is the key the domain uses: a screen about "the connected collaborator" takes
+  it with `@AuthenticationPrincipal CollaboratorPrincipal`, and **nothing in the request can ask
+  for the data of somebody else**.
+- The email stays the name of the connection (`getUsername()`), because the connection is opened
+  with it and the banner displays it.
+- The name of the collaborator is deliberately **not** in the principal: it changes, and the
+  session would keep the old one until the next connection.
+
+The role of the connected user is read in `configurations/AuthenticatedRole.java`, the only
+place that understands the `ROLE_` prefix.
+
 ## Security is wired up
 
 `spring-boot-starter-security` is a dependency and a filter chain exists: every page but the
@@ -221,9 +242,6 @@ The rules to respect when adding a screen:
   `/affectations/**` for the `MANAGER` role (the story 16) and `/mes-affectations/**` for the
   `COLLAB` role (the story 17). The hierarchy of the roles carries them: an administrator
   implies a manager, a manager implies a collaborator.
-- **The screen of the assignments of a collaborator does not exist yet**: the landing page of
-  the `COLLAB` role is already `/mes-affectations`, so a collaborator who logs in lands on a
-  `404` until the story 17 gives the screen. It is the first thing to build.
 - **The menu never offers what the rules forbid.** Each section of `views/NavBar.java` declares
   the roles that may reach it, so a new section has to declare its roles too. The role of the
   connected user is read in `configurations/AuthenticatedRole.java`, the only place that
@@ -290,7 +308,7 @@ can still say "Administrateur".
 ## Demo data (dev only)
 
 `src/main/resources/data-dev.sql` holds a French demo set (24 restaurants, 3 job positions,
-14 collaborators, 18 assignments). It is loaded because `application-dev.properties` points
+14 collaborators, 21 assignments). It is loaded because `application-dev.properties` points
 `spring.sql.init.data-locations` at it.
 
 The 24 restaurants and the 14 collaborators are deliberate: the lists are paginated 10 rows per
@@ -299,11 +317,13 @@ first restaurants are the historical demo set and the assignments refer to them 
 so **they must keep their position** when the dataset grows. The same goes for the four first
 collaborators: the assignments refer to them by id (1, 2 and 4).
 
-The 18 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
+The 21 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
 **eleven collaborators in post** — the ten staff and Ronald MCROY — so the team of the detail
 screen spans two pages. The other assignments are the past ones: the rotations of that team, and
-the assignment of Alice LAITUE in the restaurant of Bordeaux - Lac. **Pierre PATATE keeps no
-assignment at all**: he is the "collaborateur non affecté" of the story 11.
+the career of Alice LAITUE — one assignment in Bordeaux - Lac and three rotations before it,
+which give the screen of the own assignments a history to show. **Pierre PATATE keeps no
+assignment at all**: he is the "collaborateur non affecté" of the story 11, and he is the empty
+state of the screen of the own assignments.
 
 **It is never loaded in production**: `application-prod.properties` sets
 `spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with

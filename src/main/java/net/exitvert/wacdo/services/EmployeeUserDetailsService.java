@@ -1,9 +1,9 @@
 package net.exitvert.wacdo.services;
 
+import net.exitvert.wacdo.configurations.CollaboratorPrincipal;
 import net.exitvert.wacdo.models.Employee;
 import net.exitvert.wacdo.models.Role;
 import net.exitvert.wacdo.repositories.EmployeeRepository;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -29,11 +29,8 @@ public class EmployeeUserDetailsService implements UserDetailsService {
                 .filter(e -> e.getPassword() != null && !e.getPassword().isBlank())
                 .orElseThrow(() -> new UsernameNotFoundException("Identifiants invalides"));
 
-        String role = employee.isAdmin() ? Role.ADMIN.name() : Role.COLLAB.name();
+        Role role = employee.isAdmin() ? Role.ADMIN : Role.COLLAB;
 
-        return User.withUsername(employee.getEmail())
-                .password(employee.getPassword())
-                .roles(role)
-                .build();
+        return new CollaboratorPrincipal(employee.getId(), employee.getEmail(), role, employee.getPassword());
     }
 }

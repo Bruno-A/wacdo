@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mes affectations')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-7xl mx-auto w-full px-4 lg:px-8 py-8 flex-1 flex flex-col gap-6">
+
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">
+            <span th:replace="~{fragments/icon :: assignmentIcon}"></span> Mes affectations
+        </h2>
+        <p class="text-sm text-wacdo-muted font-medium mt-0.5">
+            Vos affectations en cours et votre parcours chez WacDO.
+        </p>
+    </div>
+
+    <!--
+        The assignments that are still running: where the collaborator works now. The screen is
+        read-only, so there is nothing to do with them.
+    -->
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h3 class="brand-font text-xl font-bold text-wacdo-dark">Affectations en cours</h3>
+                <p class="text-sm text-wacdo-muted font-medium mt-0.5"
+                   th:text="${#lists.size(current)} + ' affectation(s) en cours'">0</p>
+            </div>
+        </div>
+
+        <table class="w-full mt-4 text-sm">
+            <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
+                    <th class="pb-2 font-bold">Restaurant</th>
+                    <th class="pb-2 font-bold">Poste</th>
+                    <th class="pb-2 font-bold">Depuis le</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="assignment : ${current}" class="border-t-2 border-dashed border-wacdo-muted/30">
+                    <td class="py-3 font-bold">
+                        <span class="inline-flex items-center gap-2">
+                            <span th:replace="~{fragments/icon :: restaurantIcon}"></span>
+                            <span th:text="${assignment.restaurantName}">Restaurant</span>
+                        </span>
+                    </td>
+                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                    <td class="py-3 text-wacdo-muted font-medium">
+                        <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(current)}" class="text-sm text-wacdo-muted font-medium mt-4">
+            Vous n'êtes affecté à aucun restaurant pour le moment.
+        </p>
+    </div>
+
+    <!--
+        The assignments that ended: the history of the collaborator, the most recent one first.
+    -->
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h3 class="brand-font text-xl font-bold text-wacdo-dark">Mon historique</h3>
+                <p class="text-sm text-wacdo-muted font-medium mt-0.5"
+                   th:text="${totalHistory} + ' affectation(s) passée(s)'">0</p>
+            </div>
+        </div>
+
+        <table class="w-full mt-4 text-sm">
+            <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
+                    <th class="pb-2 font-bold">Restaurant</th>
+                    <th class="pb-2 font-bold">Poste</th>
+                    <th class="pb-2 font-bold">Période</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="assignment : ${history}" class="border-t-2 border-dashed border-wacdo-muted/30">
+                    <td class="py-3 font-bold">
+                        <span class="inline-flex items-center gap-2">
+                            <span th:replace="~{fragments/icon :: restaurantIcon}"></span>
+                            <span th:text="${assignment.restaurantName}">Restaurant</span>
+                        </span>
+                    </td>
+                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                    <td class="py-3 text-wacdo-muted font-medium">
+                        du <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                        au <span th:replace="~{fragments/date :: date(${assignment.endDate})}">jj/mm/aaaa</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(history)}" class="text-sm text-wacdo-muted font-medium mt-4">
+            Aucune affectation passée.
+        </p>
+
+        <div class="flex items-center justify-between mt-4" th:if="${totalPages > 1}">
+            <p class="text-xs text-wacdo-muted font-semibold">
+                Page <span th:text="${page + 1}">1</span> sur <span th:text="${totalPages}">1</span>
+            </p>
+            <div class="flex gap-1.5">
+                <a th:if="${page > 0}" th:href="@{/mes-affectations(page=${page - 1})}"
+                   class="bg-white border-2 border-wacdo-dark cartoon-shadow-sm px-3 py-1.5 rounded-lg text-xs font-bold">Précédent</a>
+                <a th:if="${page + 1 < totalPages}" th:href="@{/mes-affectations(page=${page + 1})}"
+                   class="bg-wacdo-yellow border-2 border-wacdo-dark cartoon-shadow-sm px-3.5 py-1.5 rounded-lg text-xs font-bold cartoon-button">Suivant</a>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

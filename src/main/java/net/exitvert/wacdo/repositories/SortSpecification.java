@@ -56,4 +56,23 @@ public final class SortSpecification {
             return builder.conjunction();
         };
     }
+
+    /**
+     * A specification sorting the listing on the given column, the greatest one first.
+     *
+     * <p>It is the ordering of a date: the most recent assignment comes first.
+     *
+     * @param <T>    the type of the rows of the listing
+     * @param column the column to sort on, expressed against the root of the query
+     * @return the specification sorting the listing on the given column, descending
+     */
+    public static <T> Specification<T> byColumnDescending(
+            BiFunction<Root<T>, CriteriaBuilder, Expression<?>> column) {
+        return (root, query, builder) -> {
+            if (!CriteriaQueries.isCountQuery(query)) {
+                query.orderBy(builder.desc(column.apply(root, builder)));
+            }
+            return builder.conjunction();
+        };
+    }
 }

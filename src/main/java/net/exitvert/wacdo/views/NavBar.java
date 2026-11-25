@@ -32,12 +32,16 @@ public class NavBar {
      *
      * <p>The "Affectations" section is not implemented yet: its path is a placeholder until
      * story 16 gives it a screen.
+     *
+     * <p>The "Mes affectations" section belongs to everybody connected: the administrator is a
+     * manager, and the manager is a collaborator.
      */
     private static final List<Section> SECTIONS = List.of(
             new Section("Restaurants", "/restaurants", Set.of(Role.ADMIN)),
             new Section("Collaborateurs", "/employees", Set.of(Role.ADMIN)),
             new Section("Fonctions", "/job-positions", Set.of(Role.ADMIN)),
-            new Section("Affectations", "#", Set.of(Role.ADMIN, Role.MANAGER)));
+            new Section("Affectations", "#", Set.of(Role.ADMIN, Role.MANAGER)),
+            new Section("Mes affectations", "/mes-affectations", Set.of(Role.ADMIN, Role.MANAGER, Role.COLLAB)));
 
     private final String currentPath;
     private final Role role;

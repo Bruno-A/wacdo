@@ -46,31 +46,36 @@ class NavBarTests {
     }
 
     /**
-     * An administrator reaches the four sections of the menu.
+     * An administrator reaches the four sections of the administration, and the screen of his
+     * own assignments.
      */
     @Test
-    void offersTheFourSectionsOfTheMenuToAnAdministrator() {
+    void offersTheSectionsOfTheMenuToAnAdministrator() {
         assertThat(navBar("/", Role.ADMIN).sections())
                 .extracting(NavBar.Section::label)
-                .containsExactly("Restaurants", "Collaborateurs", "Fonctions", "Affectations");
+                .containsExactly("Restaurants", "Collaborateurs", "Fonctions", "Affectations",
+                        "Mes affectations");
     }
 
     /**
-     * A collaborator reaches no section of the administration: the screens are closed to them.
+     * A collaborator reaches the screen of his own assignments, and no section of the
+     * administration: the screens are closed to them.
      */
     @Test
-    void offersNoSectionToACollaborator() {
-        assertThat(navBar("/", Role.COLLAB).sections()).isEmpty();
+    void offersOnlyTheirOwnAssignmentsToACollaborator() {
+        assertThat(navBar("/", Role.COLLAB).sections())
+                .extracting(NavBar.Section::label)
+                .containsExactly("Mes affectations");
     }
 
     /**
-     * A manager reaches the assignments only.
+     * A manager reaches the assignments and his own ones.
      */
     @Test
-    void offersOnlyTheAssignmentsToAManager() {
+    void offersTheAssignmentsToAManager() {
         assertThat(navBar("/", Role.MANAGER).sections())
                 .extracting(NavBar.Section::label)
-                .containsExactly("Affectations");
+                .containsExactly("Affectations", "Mes affectations");
     }
 
     /**

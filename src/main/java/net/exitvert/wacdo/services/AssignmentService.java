@@ -1,6 +1,7 @@
 package net.exitvert.wacdo.services;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -35,6 +36,46 @@ public class AssignmentService {
      */
     public AssignmentService(AssignmentRepository assignmentRepository) {
         this.assignmentRepository = assignmentRepository;
+    }
+
+    /**
+     * Returns the assignments of the given collaborator.
+     *
+     * <p>They come in two: the assignments that are still running, sorted by their start date,
+     * and the ones that ended, sorted by their end date — both the most recent one first. The
+     * history is paginated, the current assignments are not.
+     *
+     * <p>The collaborator is the connected one: the connection already proves that he has not
+     * left the company, so the assignments of the other collaborators are never queried.
+     *
+     * @param employeeId identifier of the collaborator
+     * @param pageNumber zero-based index of the requested page of the history, negative values
+     *                   are read as the first page
+     * @return the assignments of the collaborator
+     */
+    public MyAssignments findMyAssignments(Long employeeId, int pageNumber) {
+
+        Specification<Assignment> current = AssignmentSpecifications.forEmployee(employeeId)
+                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.sortByStartDateDescending())
+                .and(AssignmentSpecifications.withRestaurant());
+
+        Specification<Assignment> history = AssignmentSpecifications.forEmployee(employeeId)
+                .and(AssignmentSpecifications.past())
+                .and(AssignmentSpecifications.sortByEndDateDescending())
+                .and(AssignmentSpecifications.withRestaurant());
+
+        PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
+
+        List<MyAssignmentSummary> currentAssignments = assignmentRepository.findAll(current)
+                .stream()
+                .map(MyAssignmentSummary::from)
+                .toList();
+
+        Page<MyAssignmentSummary> historyAssignments = assignmentRepository.findAll(history, pageRequest)
+                .map(MyAssignmentSummary::from);
+
+        return new MyAssignments(currentAssignments, historyAssignments);
     }
 
     /**

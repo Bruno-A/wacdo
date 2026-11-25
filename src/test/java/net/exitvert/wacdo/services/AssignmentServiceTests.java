@@ -223,6 +223,115 @@ class AssignmentServiceTests {
                 .filter(restaurant -> name.equals(restaurant.getName())).findFirst().orElseThrow().getId();
     }
 
+    /**
+     * The collaborator of the given name.
+     *
+     * @param lastName the last name of the collaborator
+     * @return the collaborator
+     */
+    private Employee employeeOf(String lastName) {
+        return employeeRepository.findAll().stream()
+                .filter(employee -> lastName.equals(employee.getLastName())).findFirst().orElseThrow();
+    }
+
+    /**
+     * The assignments of the collaborator are the ones that are still running and the ones that
+     * ended.
+     */
+    @Test
+    void returnsTheAssignmentsOfTheCollaborator() {
+        Employee alice = employeeOf("LAITUE");
+
+        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+
+        assertThat(assignments.current()).extracting(MyAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Bordeaux - Lac");
+        assertThat(assignments.history()).extracting(MyAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Paris - Bastille", "WacDO Lille - Vieux-Lille",
+                        "WacDO Bordeaux - Lac", "WacDO Lille - Vieux-Lille");
+    }
+
+    /**
+     * The assignments of a collaborator are the ones of nobody else.
+     */
+    @Test
+    void leavesTheAssignmentsOfTheOtherCollaboratorsOut() {
+        Employee alice = employeeOf("LAITUE");
+
+        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+
+        assertThat(assignments.current()).extracting(MyAssignmentSummary::restaurantName)
+                .doesNotContain("WacDO Paris - Bastille");
+    }
+
+    /**
+     * The history is sorted by the end date, the most recent one first.
+     */
+    @Test
+    void sortsTheHistoryByTheEndDate() {
+        Employee alice = employeeOf("LAITUE");
+
+        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+
+        assertThat(assignments.history()).extracting(MyAssignmentSummary::endDate)
+                .containsExactly(LocalDate.of(2024, 12, 31), LocalDate.of(2022, 6, 19),
+                        LocalDate.of(2021, 2, 26), LocalDate.of(2020, 1, 3));
+    }
+
+    /**
+     * The current assignments carry the restaurant, the job position and the start date.
+     */
+    @Test
+    void describesTheCurrentAssignment() {
+        Employee alice = employeeOf("LAITUE");
+
+        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+
+        MyAssignmentSummary current = assignments.current().getFirst();
+        assertThat(current.restaurantName()).isEqualTo("WacDO Bordeaux - Lac");
+        assertThat(current.restaurantCity()).isEqualTo("Bordeaux");
+        assertThat(current.jobPositionTitle()).isEqualTo("Équipier polyvalent");
+        assertThat(current.startDate()).isEqualTo(LocalDate.of(2025, 2, 1));
+        assertThat(current.endDate()).isNull();
+        assertThat(current.isCurrent()).isTrue();
+    }
+
+    /**
+     * A collaborator without any assignment has neither a current assignment nor a history:
+     * this is the case of the staff member who is available.
+     */
+    @Test
+    void returnsNothingForACollaboratorWithoutAssignment() {
+        Employee patate = employeeOf("PATATE");
+
+        MyAssignments assignments = assignmentService.findMyAssignments(patate.getId(), 0);
+
+        assertThat(assignments.current()).isEmpty();
+        assertThat(assignments.history()).isEmpty();
+    }
+
+    /**
+     * The history is paginated, like every other listing.
+     */
+    @Test
+    void paginatesTheHistory() {
+        Restaurant restaurant = restaurant("WacDO Test - Parcours");
+        JobPosition jobPosition = jobPositionRepository.findAll().getFirst();
+        Employee employee = employee("Testa", "Kevin");
+        employeeRepository.saveAndFlush(employee);
+
+        for (int month = 1; month <= 12; month++) {
+            assignmentRepository.saveAndFlush(assignment(employee, restaurant, jobPosition,
+                    LocalDate.of(2024, month, 1), LocalDate.of(2024, month, 28)));
+        }
+
+        MyAssignments assignments = assignmentService.findMyAssignments(employee.getId(), 0);
+
+        assertThat(assignments.history().getTotalElements()).isEqualTo(12);
+        assertThat(assignments.history().getTotalPages()).isEqualTo(2);
+        assertThat(assignments.history().getContent()).hasSize(10);
+    }
+
     private Restaurant restaurant(String name) {
         Restaurant restaurant = new Restaurant();
         restaurant.setName(name);
