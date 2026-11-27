@@ -73,7 +73,7 @@ class MyAssignmentControllerTests {
     void rendersTheAssignmentsOfTheConnectedCollaborator() throws Exception {
         givenTheAssignmentsOfAlice();
 
-        mockMvc.perform(get("/mes-affectations").with(user(alice())))
+        mockMvc.perform(get("/my-assignments").with(user(alice())))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Mes affectations")))
                 .andExpect(content().string(Matchers.containsString("WacDO Bordeaux - Lac")))
@@ -93,7 +93,7 @@ class MyAssignmentControllerTests {
     void asksTheServiceForTheAssignmentsOfTheConnectedCollaborator() throws Exception {
         givenTheAssignmentsOfAlice();
 
-        mockMvc.perform(get("/mes-affectations").with(user(alice())))
+        mockMvc.perform(get("/my-assignments").with(user(alice())))
                 .andExpect(status().isOk());
 
         verify(assignmentService).findMyAssignments(ALICE_ID, 0);
@@ -106,7 +106,7 @@ class MyAssignmentControllerTests {
     void rendersAReadOnlyScreen() throws Exception {
         givenTheAssignmentsOfAlice();
 
-        String html = mockMvc.perform(get("/mes-affectations").with(user(alice())))
+        String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
@@ -120,7 +120,7 @@ class MyAssignmentControllerTests {
     void offersNoSectionOfTheAdministrationToACollaborator() throws Exception {
         givenTheAssignmentsOfAlice();
 
-        String html = mockMvc.perform(get("/mes-affectations").with(user(alice())))
+        String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
@@ -135,11 +135,11 @@ class MyAssignmentControllerTests {
     void offersTheScreenInTheMenu() throws Exception {
         givenTheAssignmentsOfAlice();
 
-        String html = mockMvc.perform(get("/mes-affectations").with(user(alice())))
+        String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(html).contains("Mes affectations").contains("href=\"/mes-affectations\"");
+        assertThat(html).contains("Mes affectations").contains("href=\"/my-assignments\"");
     }
 
     /**
@@ -151,7 +151,7 @@ class MyAssignmentControllerTests {
      */
     @Test
     void refusesAnAnonymousVisitor() throws Exception {
-        mockMvc.perform(get("/mes-affectations"))
+        mockMvc.perform(get("/my-assignments"))
                 .andExpect(status().is4xxClientError());
     }
 }

@@ -21,7 +21,7 @@ final class FormAssertions {
      * @param name the identifier of the field
      */
     public static void assertFieldIsFocused(String html, String name) {
-        assertThat(inputTag(html, name)).contains("autofocus");
+        assertThat(fieldTag(html, name)).contains("autofocus");
     }
 
     /**
@@ -32,18 +32,20 @@ final class FormAssertions {
      * @param name the identifier of the field
      */
     public static void assertFieldIsNotFocused(String html, String name) {
-        assertThat(inputTag(html, name)).doesNotContain("autofocus");
+        assertThat(fieldTag(html, name)).doesNotContain("autofocus");
     }
 
     /**
-     * The opening tag of the input carrying the given identifier.
+     * The opening tag of the field carrying the given identifier.
+     *
+     * <p>The field is an input or a select: both of them hold a value the user chooses.
      *
      * @param html the rendered page
      * @param name the identifier of the field
-     * @return the opening tag of the input
+     * @return the opening tag of the field
      */
-    private static String inputTag(String html, String name) {
-        Matcher matcher = Pattern.compile("<input[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
+    private static String fieldTag(String html, String name) {
+        Matcher matcher = Pattern.compile("<(?:input|select)[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
 
         assertThat(matcher.find()).isTrue();
         return matcher.group();

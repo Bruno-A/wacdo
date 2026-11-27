@@ -1,6 +1,7 @@
 package net.exitvert.wacdo.services;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 
 import org.springframework.data.domain.Page;
@@ -67,6 +68,23 @@ public class EmployeeService {
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return employeeRepository.findAll(filters, pageRequest).map(EmployeeSummary::from);
+    }
+
+    /**
+     * Returns the active collaborators, sorted by their last name.
+     *
+     * <p>Only the collaborators that are not soft deleted are returned. They are not paginated:
+     * the screen that needs them fills a list of choices, and it needs them all.
+     *
+     * @return the active collaborators, sorted by last name
+     */
+    public List<EmployeeSummary> findActive() {
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.sortByLastName());
+
+        return employeeRepository.findAll(filters).stream()
+                .map(EmployeeSummary::from)
+                .toList();
     }
 
     /**

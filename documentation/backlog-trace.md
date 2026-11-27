@@ -13,7 +13,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 4 | Must Have | Créer un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html`, `templates/restaurants/form.html` |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`, `services/AssignmentService.java`, `services/AssignmentSummary.java`, `repositories/AssignmentRepository.java`, `repositories/AssignmentSpecifications.java`, `templates/restaurants/detail.html`, `templates/restaurants/list.html`, `templates/fragments/filter-date-field.html` |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
-| 7 | Must Have | Affecter un collaborateur depuis un restaurant | Todo | — |
+| 7 | Must Have | Affecter un collaborateur depuis un restaurant | **Done** | `controllers/AssignmentController.java`, `controllers/AssignmentForm.java`, `services/AssignmentService.java`, `services/EmployeeNotFoundException.java`, `services/MissingStartDateException.java`, `services/StartDateBeforeHireDateException.java`, `services/EmployeeService.java`, `services/JobPositionService.java`, `templates/assignments/form.html`, `templates/restaurants/detail.html` |
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
 | 9 | Must Have | Créer et éditer une fonction | **Done** | `controllers/JobPositionController.java`, `controllers/JobPositionForm.java`, `services/JobPositionService.java`, `templates/job-positions/form.html` |
 | 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
@@ -47,7 +47,7 @@ Acceptance criteria:
 - *Redirection vers l'espace d'administration (si `is_admin = true`) ou vers la vue "Mes
   affectations" (si `is_admin = false`)* — done. `RoleBasedAuthenticationSuccessHandler` reads
   the role carried by the authentication and sends an administrator to `/` and a collaborator to
-  `/mes-affectations`.
+  `/my-assignments`.
 - *Message d'erreur clair en cas d'identifiants invalides* — done. Spring Security redirects to
   `/login?error`, where the login page displays *"Email ou mot de passe incorrect. Veuillez
   réessayer."*.
@@ -187,10 +187,42 @@ read model `AssignmentSummary` is flat, so the template never follows a lazy ass
 `updated_at` is already maintained automatically by `@UpdateTimestamp`, so no extra work is
 needed for that part of the acceptance criteria.
 
-### 7. Affecter un collaborateur depuis un restaurant — Todo
+### 7. Affecter un collaborateur depuis un restaurant — Done
 
-Needs the list of active collaborators and of job positions, and the creation of an
-`Assignment` with the current restaurant pre-selected.
+`controllers/AssignmentController.java`, `controllers/AssignmentForm.java`,
+`services/AssignmentService.java`, `services/EmployeeNotFoundException.java`,
+`services/MissingStartDateException.java`, `services/StartDateBeforeHireDateException.java`,
+`services/EmployeeService.java`, `services/JobPositionService.java`,
+`templates/assignments/form.html` and `templates/restaurants/detail.html`.
+
+Acceptance criteria:
+
+- *Sélection d'un collaborateur actif, d'une fonction et d'une date de début* — done. The form
+  offers the active collaborators — the ones who have not left the company — the job positions
+  and the start date, and the three fields are mandatory.
+- *Le restaurant courant est pré-sélectionné* — done. The restaurant is the one of the path,
+  `/restaurants/{id}/assignments/new`: it is displayed on the form, it cannot be changed, and
+  the assignment is created in that restaurant.
+- *L'affectation apparaît dans les postes en cours du restaurant* — done. The creation ends with
+  a redirect to the restaurant, whose *Équipe en poste* holds the new assignment.
+
+Beyond the criteria: the rules live in `services/AssignmentService.java`, which refuses an
+unknown or a soft deleted restaurant, an unknown or a soft deleted collaborator, an unknown job
+position, and a start date that precedes the hire date of the collaborator. The refusal is a
+domain exception, and the controller puts it under the field it concerns. A collaborator may
+hold several assignments at the same time: the administrator organises the team the way he
+wants.
+
+The list of the collaborators carries their **hire date** — « DURAND Camille — embauche le
+15/03/2021 » — and the refusal of a start date that precedes it names the collaborator and
+gives his hire date: « La date de début ne peut pas précéder la date d'embauche de PATATE
+Pierre : 10/01/2026. » The administrator reads the reason of the refusal without having to look
+for it in the list.
+
+> The paths are in English and the interface is in French: the screen is
+> `/restaurants/{id}/assignments/new`, and it displays *Collaborateur*, *Fonction* and
+> *Date de début*. The entry point is the **« + Affecter un collaborateur »** button of the
+> *Équipe en poste* card of the restaurant.
 
 ### 8. Liste des fonctions — Done
 
@@ -366,7 +398,7 @@ associations into the template, which `spring.jpa.open-in-view=false` forbids.
 Acceptance criteria:
 
 - *Accessible dès la connexion pour un collaborateur disposant d'un compte* — done. The landing
-  page of the role `COLLAB` is already `/mes-affectations`, and the screen answers `200`: the
+  page of the role `COLLAB` is already `/my-assignments`, and the screen answers `200`: the
   `404` that the story 1 left behind is gone.
 - *Affiche uniquement les affectations (actives et passées) liées au collaborateur connecté
   (lecture seule)* — done. The screen shows two sections: the assignments that are still

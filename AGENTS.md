@@ -167,9 +167,10 @@ Typical new-screen recipe:
 ## Where the project stands
 
 Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
-5 (restaurant detail and team in post), 8 (job position list with filters), 9 (job position
-creation and edition), 10 (collaborator list with filters), 12 (collaborator creation) and 17
-(my assignments) are **done**. Every other story is todo.
+5 (restaurant detail and team in post), 7 (assignment of a collaborator from a restaurant),
+8 (job position list with filters), 9 (job position creation and edition), 10 (collaborator list
+with filters), 12 (collaborator creation) and 17 (my assignments) are **done**. Every other
+story is todo.
 `documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
@@ -198,8 +199,16 @@ Story 2 (main menu) is done: the menu only offers the sections the connected use
 the logout button sits in the banner next to the email of the connected user.
 
 Story 17 (my assignments) is done too: `controllers/MyAssignmentController.java` serves
-`/mes-affectations`, the screen a collaborator lands on after a connection. It shows his
+`/my-assignments`, the screen a collaborator lands on after a connection. It shows his
 current assignments and his history, and it is read-only.
+
+Story 7 (assignment of a collaborator from a restaurant) is done too:
+`controllers/AssignmentController.java` serves `/restaurants/{id}/assignments/new` and
+`/restaurants/{id}/assignments`, and the rules live in `services/AssignmentService.java`. The
+restaurant comes from the path and is displayed on the form, so it is the restaurant that is
+pre-selected and it cannot be changed by the request. The creation ends with a redirect to the
+restaurant, whose *Équipe en poste* holds the new assignment. A collaborator may hold several
+assignments at the same time: the application does not refuse a second one.
 
 ## The connected collaborator
 
@@ -239,7 +248,7 @@ The rules to respect when adding a screen:
   chain, by the menu and by the landing pages, but nobody can hold it yet.
 - A new screen has to be added to the rules of `SecurityConfiguration`, or it will answer a
   `403` to the administrators too. The two screens of the assignments are declared:
-  `/affectations/**` for the `MANAGER` role (the story 16) and `/mes-affectations/**` for the
+  `/affectations/**` for the `MANAGER` role (the story 16) and `/my-assignments/**` for the
   `COLLAB` role (the story 17). The hierarchy of the roles carries them: an administrator
   implies a manager, a manager implies a collaborator.
 - **The menu never offers what the rules forbid.** Each section of `views/NavBar.java` declares
@@ -365,6 +374,9 @@ demo set reappear automatically.
 - **Javadoc / source documentation**: French is allowed.
 - **User interface**: **always French** — every label, message and validation error, including
   `th:` text. Reuse the wording from `wacdo_interface_example.html` and the backlog.
+- **The paths of the URLs stay in English**: the resources are named in English and in the
+  plural (`/restaurants`, `/employees`, `/job-positions`, `/my-assignments`), and the segments
+  of the actions too (`/new`, `/edit`). The interface is in French, the address bar is not.
 - Dates to the user: `dd/MM/yyyy`, and the timestamps `dd/MM/yyyy à HH:mm`. The format is defined
   once, in the `fragments/date.html` fragment: `date(value)` and `timestamp(value)` are the only
   way to display a date in a template, so that every screen shows them the same way.

@@ -84,13 +84,14 @@ its layer:
 
 | Step | Layer | What it does |
 |---|---|---|
-| The form | `controllers` | `JobPositionForm`, `RestaurantForm` and `EmployeeForm` hold the fields the browser sends, with the validation annotations and their French messages |
+| The form | `controllers` | `JobPositionForm`, `RestaurantForm`, `EmployeeForm` and `AssignmentForm` hold the fields the browser sends, with the validation annotations and their French messages |
 | The rule | `services` | The service decides whether the operation is allowed, and raises a domain exception when it is not |
 | The outcome | `controllers` | The controller catches the exception, puts the reason on the field and displays the form again |
 
 A business failure is a **domain exception** (`DuplicateJobPositionTitleException`,
 `DuplicateRestaurantNameException`, `DuplicateEmployeeEmailException`,
-`MissingAdminPasswordException`, `JobPositionNotFoundException`, `RestaurantNotFoundException`),
+`MissingAdminPasswordException`, `JobPositionNotFoundException`, `RestaurantNotFoundException`,
+`EmployeeNotFoundException`, `MissingStartDateException`, `StartDateBeforeHireDateException`),
 not an HTTP status: the service raises it, and the controller decides what the client receives —
 a field error, or a `404` page.
 
@@ -328,6 +329,29 @@ An `Assignment` links a collaborator, a restaurant and a job position, from `sta
 `end_date`. **An assignment is active while `end_date IS NULL`** — the backlog's own wording.
 Adding an end date closes it and moves it to the history.
 
+The rules of the creation live in `AssignmentService.create`, and the service checks the three
+rows the assignment points at before it writes anything:
+
+- the **restaurant** must exist and must not be soft deleted;
+- the **collaborator** must exist and must not be soft deleted;
+- the **job position** must exist;
+- the **start date** is required, and it cannot precede the day the collaborator was hired.
+
+A collaborator may hold **several assignments at the same time**: the application does not
+refuse a second one, and the administrator organises the team the way he wants. The rule that a
+collaborator is "non affecté" when he has no assignment in progress belongs to the story 11.
+
+The assignment is created from the restaurant whose team is being completed:
+`/restaurants/{id}/assignments/new` opens the form, and `/restaurants/{id}/assignments` creates
+the row. The restaurant comes from the path and is displayed on the form: it is the restaurant
+that is pre-selected, and it cannot be changed by the request. The creation ends with the
+*Post/Redirect/Get* pattern, and the browser is sent back to the restaurant, whose *Équipe en
+poste* holds the new assignment.
+
+> The paths are in English and the interface is in French: the screen is
+> `/restaurants/{id}/assignments/new`, and it displays *Collaborateur*, *Fonction* and *Date de
+> début*.
+
 ### Portable filters
 Filters are built with **Specifications** (`RestaurantSpecifications`, `EmployeeSpecifications`,
 `JobPositionSpecifications`), not with JPQL containing nullable parameters.
@@ -477,9 +501,14 @@ The team comes from `AssignmentService`, which owns the rules of the assignments
 flat read model, `AssignmentSummary`: the collaborator and the job position are fetched with the
 assignment, so the page does not run a query per row.
 
+The *Équipe en poste* card also carries the **« + Affecter un collaborateur »** button, which
+opens the form of the assignment. The form is a screen of its own, served by
+`AssignmentController`, and the creation ends with a redirect to the restaurant: the detail and
+the form are two screens of the same flow, not one screen.
+
 #### The screen of the own assignments
 
-The screen **« Mes affectations »** (`/mes-affectations`) is the one a collaborator lands on
+The screen **« Mes affectations »** (`/my-assignments`) is the one a collaborator lands on
 after a connection. It shows his assignments in two sections: the ones that are still running —
 where he works now — and the ones that ended, which are his history. It is **read-only**: a
 collaborator consults his assignments, he does not change them.
@@ -533,8 +562,9 @@ value they send is always the ISO one, whatever is displayed.
 #### The creation and edition forms
 
 A form screen (`templates/job-positions/form.html`, `templates/restaurants/form.html`,
-`templates/employees/form.html`) renders a single card with the fields, the error messages and
-the two buttons — **« Enregistrer »** and **« Annuler »**. The job position template serves the
+`templates/employees/form.html`, `templates/assignments/form.html`) renders a single card with
+the fields, the error messages and the two buttons — **« Enregistrer »** and **« Annuler »**
+(the assignment form offers **« Affecter »**). The job position template serves the
 creation and the edition: the controller tells it, through the `editing` model attribute, which
 one it is, and which URL the form posts to. The restaurant and the collaborator screens only
 create a row for now, so their templates carry the creation only.
@@ -550,6 +580,13 @@ therefore refresh the listing without creating a second job position.
 > The label, the input and the error message are siblings inside a single container, exactly
 > like the fields of a filter panel: an input wrapped in an extra element loses its `textbox`
 > role.
+
+> The choices of the assignment screen carry the **hire date** of the collaborator:
+> « DURAND Camille — embauche le 15/03/2021 ». It is the date the start date of the assignment
+> cannot precede, and the refusal names the collaborator and gives his hire date, so the
+> administrator reads the reason of the refusal without having to look for it. An option may
+> only hold text, so the date is written with the `dateText` fragment of
+> `fragments/date.html`, which renders a date without any element around it.
 
 ### Performance
 The application must be quick to use, so:
@@ -604,7 +641,7 @@ in the request can ask for the assignments of somebody else.
 /, /restaurants/**, /employees/**, /job-positions/**
                                   → ROLE_ADMIN
 /affectations/**                  → ROLE_ADMIN, ROLE_MANAGER
-/mes-affectations/**              → ROLE_ADMIN, ROLE_MANAGER, ROLE_COLLAB
+/my-assignments/**              → ROLE_ADMIN, ROLE_MANAGER, ROLE_COLLAB
 everything else                   → authenticated
 ```
 
@@ -614,7 +651,12 @@ knows `is_admin`, so a manager is a future migration.
 
 The rules are read in order and the first one that matches a request decides. `/affectations` is
 declared before its screen exists, so that the story 16 lands on a rule that is already in
-place; `/mes-affectations` is the screen of the story 17, and it answers `200`.
+place; `/my-assignments` is the screen of the story 17, and it answers `200`.
+
+The assignment of the story 7 is created from the restaurant, so its paths —
+`/restaurants/{id}/assignments/new` and `/restaurants/{id}/assignments` — are covered by the
+rule of the restaurants: they belong to the administrators, like the other screens of the
+restaurants.
 
 ### The login
 

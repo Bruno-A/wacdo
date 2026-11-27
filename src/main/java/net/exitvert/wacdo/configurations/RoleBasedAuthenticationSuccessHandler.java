@@ -26,7 +26,7 @@ public class RoleBasedAuthenticationSuccessHandler implements AuthenticationSucc
     private static final Map<Role, String> LANDING_PAGES = Map.of(
             Role.ADMIN, "/",
             Role.MANAGER, "/affectations",
-            Role.COLLAB, "/mes-affectations");
+            Role.COLLAB, "/my-assignments");
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,

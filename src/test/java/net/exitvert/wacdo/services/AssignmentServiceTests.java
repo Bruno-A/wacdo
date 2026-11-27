@@ -1,6 +1,7 @@
 package net.exitvert.wacdo.services;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -330,6 +331,151 @@ class AssignmentServiceTests {
         assertThat(assignments.history().getTotalElements()).isEqualTo(12);
         assertThat(assignments.history().getTotalPages()).isEqualTo(2);
         assertThat(assignments.history().getContent()).hasSize(10);
+    }
+
+    /**
+     * The assignment joins the team in post of the restaurant: it is created, and it has no end
+     * date yet.
+     */
+    @Test
+    void createsAnActiveAssignment() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee patate = employeeOf("PATATE");
+        JobPosition jobPosition = jobPositionRepository.findAll().getFirst();
+
+        AssignmentSummary created = assignmentService.create(restaurant, patate.getId(), jobPosition.getId(),
+                LocalDate.of(2026, 2, 1));
+
+        assertThat(created.employeeLastName()).isEqualTo("PATATE");
+        assertThat(created.employeeFirstName()).isEqualTo("Pierre");
+        assertThat(created.jobPositionTitle()).isEqualTo("Équipier polyvalent");
+        assertThat(created.startDate()).isEqualTo(LocalDate.of(2026, 2, 1));
+
+        Assignment saved = assignmentRepository.findById(created.id()).orElseThrow();
+        assertThat(saved.isActive()).isTrue();
+        assertThat(saved.getRestaurant().getId()).isEqualTo(restaurant);
+    }
+
+    /**
+     * A restaurant that does not exist has no team to complete.
+     */
+    @Test
+    void refusesAnUnknownRestaurant() {
+        assertThatThrownBy(() -> assignmentService.create(999L, employeeOf("PATATE").getId(), jobPositionId(),
+                LocalDate.of(2026, 2, 1)))
+                .isInstanceOf(RestaurantNotFoundException.class);
+    }
+
+    /**
+     * A restaurant that has left the network cannot receive a new collaborator.
+     */
+    @Test
+    void refusesASoftDeletedRestaurant() {
+        Restaurant restaurant = restaurantRepository.findAll().stream()
+                .filter(candidate -> "WacDO Lille - Vieux-Lille".equals(candidate.getName())).findFirst().orElseThrow();
+        restaurant.setDeletedAt(LocalDateTime.now());
+        restaurantRepository.saveAndFlush(restaurant);
+
+        assertThatThrownBy(() -> assignmentService.create(restaurant.getId(), employeeOf("PATATE").getId(),
+                jobPositionId(), LocalDate.of(2026, 2, 1)))
+                .isInstanceOf(RestaurantNotFoundException.class);
+    }
+
+    /**
+     * A collaborator who does not exist cannot be assigned.
+     */
+    @Test
+    void refusesAnUnknownCollaborator() {
+        assertThatThrownBy(() -> assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"), 999L,
+                jobPositionId(), LocalDate.of(2026, 2, 1)))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    /**
+     * A collaborator who has left the company cannot be assigned.
+     */
+    @Test
+    void refusesASoftDeletedCollaborator() {
+        Employee patate = employeeOf("PATATE");
+        patate.setDeletedAt(LocalDateTime.now());
+        employeeRepository.saveAndFlush(patate);
+
+        assertThatThrownBy(() -> assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"), patate.getId(),
+                jobPositionId(), LocalDate.of(2026, 2, 1)))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    /**
+     * A job position that does not exist cannot be assigned.
+     */
+    @Test
+    void refusesAnUnknownJobPosition() {
+        assertThatThrownBy(() -> assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"),
+                employeeOf("PATATE").getId(), 999L, LocalDate.of(2026, 2, 1)))
+                .isInstanceOf(JobPositionNotFoundException.class);
+    }
+
+    /**
+     * An assignment starts on a day: a row without one would not say when the collaborator
+     * joined the restaurant.
+     */
+    @Test
+    void refusesAMissingStartDate() {
+        assertThatThrownBy(() -> assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"),
+                employeeOf("PATATE").getId(), jobPositionId(), null))
+                .isInstanceOf(MissingStartDateException.class);
+    }
+
+    /**
+     * A collaborator cannot be in post before the day he joined the company.
+     */
+    @Test
+    void refusesAStartDateBeforeTheHireDate() {
+        Employee patate = employeeOf("PATATE");
+
+        assertThatThrownBy(() -> assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"), patate.getId(),
+                jobPositionId(), LocalDate.of(2026, 1, 9)))
+                .isInstanceOf(StartDateBeforeHireDateException.class)
+                .hasMessageContaining("PATATE Pierre")
+                .hasMessageContaining("10/01/2026");
+    }
+
+    /**
+     * The day the collaborator was hired is a valid beginning.
+     */
+    @Test
+    void acceptsAStartDateOnTheHireDate() {
+        Employee patate = employeeOf("PATATE");
+
+        AssignmentSummary created = assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"),
+                patate.getId(), jobPositionId(), patate.getHireDate());
+
+        assertThat(created.startDate()).isEqualTo(LocalDate.of(2026, 1, 10));
+    }
+
+    /**
+     * A collaborator may hold several assignments at the same time: the administrator stays
+     * free to organise the team the way he wants.
+     */
+    @Test
+    void letsACollaboratorHoldTwoAssignments() {
+        Employee patate = employeeOf("PATATE");
+
+        assignmentService.create(restaurantId("WacDO Lille - Vieux-Lille"), patate.getId(), jobPositionId(),
+                LocalDate.of(2026, 2, 1));
+        AssignmentSummary second = assignmentService.create(restaurantId("WacDO Bordeaux - Lac"), patate.getId(),
+                jobPositionId(), LocalDate.of(2026, 3, 1));
+
+        assertThat(second.employeeLastName()).isEqualTo("PATATE");
+    }
+
+    /**
+     * The identifier of a job position.
+     *
+     * @return the identifier of the first job position
+     */
+    private Long jobPositionId() {
+        return jobPositionRepository.findAll().getFirst().getId();
     }
 
     private Restaurant restaurant(String name) {

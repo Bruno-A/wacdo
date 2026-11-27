@@ -72,7 +72,7 @@ public class SecurityConfiguration {
                         // assignments of the collaborator himself to everybody: the hierarchy of
                         // the roles carries the administrator and the manager to both screens.
                         .requestMatchers("/affectations/**").hasRole(Role.MANAGER.name())
-                        .requestMatchers("/mes-affectations/**").hasRole(Role.COLLAB.name())
+                        .requestMatchers("/my-assignments/**").hasRole(Role.COLLAB.name())
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

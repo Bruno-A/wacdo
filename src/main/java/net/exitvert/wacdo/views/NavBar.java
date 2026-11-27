@@ -41,7 +41,7 @@ public class NavBar {
             new Section("Collaborateurs", "/employees", Set.of(Role.ADMIN)),
             new Section("Fonctions", "/job-positions", Set.of(Role.ADMIN)),
             new Section("Affectations", "#", Set.of(Role.ADMIN, Role.MANAGER)),
-            new Section("Mes affectations", "/mes-affectations", Set.of(Role.ADMIN, Role.MANAGER, Role.COLLAB)));
+            new Section("Mes affectations", "/my-assignments", Set.of(Role.ADMIN, Role.MANAGER, Role.COLLAB)));
 
     private final String currentPath;
     private final Role role;

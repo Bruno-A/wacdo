@@ -121,6 +121,23 @@ class EmployeeServiceTests {
                 .doesNotContain(deleted.getLastName());
     }
 
+    /**
+     * The list of choices of the assignment screen holds every active collaborator, sorted by
+     * the name, and no collaborator who has left the company.
+     */
+    @Test
+    void returnsEveryActiveCollaboratorForTheChoiceList() {
+        Employee deleted = employeeRepository.findAll().getFirst();
+        deleted.setDeletedAt(LocalDateTime.now());
+        employeeRepository.saveAndFlush(deleted);
+
+        List<EmployeeSummary> collaborators = employeeService.findActive();
+
+        assertThat(collaborators).hasSize(13);
+        assertThat(collaborators).extracting(EmployeeSummary::lastName).doesNotContain(deleted.getLastName());
+        assertThat(collaborators).extracting(EmployeeSummary::lastName).isSorted();
+    }
+
     @Test
     void readsANegativePageNumberAsTheFirstPage() {
         Page<EmployeeSummary> results = employeeService.search(null, null, null, -1);

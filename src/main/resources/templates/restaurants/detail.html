@@ -35,6 +35,11 @@
             ← Retour à la liste
         </a>
 
+        <div th:if="${successMessage}"
+             class="bg-green-100 border-2 border-wacdo-success text-wacdo-success font-bold rounded-xl px-4 py-3">
+            <p th:text="${successMessage}">L'affectation a été créée.</p>
+        </div>
+
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
             <div class="flex items-center gap-4">
                 <div class="bg-amber-100 rounded-full w-16 h-16 border-2 border-wacdo-dark flex items-center justify-center text-3xl shrink-0">
@@ -86,6 +91,10 @@
                     <p class="text-sm text-wacdo-muted font-medium mt-0.5"
                        th:text="${totalElements} + ' collaborateur(s) en poste'">0</p>
                 </div>
+                <a th:href="@{/restaurants/{id}/assignments/new(id=${restaurant.id})}"
+                   class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    + Affecter un collaborateur
+                </a>
             </div>
 
             <table class="w-full mt-4 text-sm">

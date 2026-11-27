@@ -45,7 +45,7 @@ public class MyAssignmentController {
      * @param model     the model of the view
      * @return the name of the template of the screen
      */
-    @GetMapping("/mes-affectations")
+    @GetMapping("/my-assignments")
     public String mine(@AuthenticationPrincipal CollaboratorPrincipal principal,
             @RequestParam(defaultValue = "0") int page, Model model) {
 

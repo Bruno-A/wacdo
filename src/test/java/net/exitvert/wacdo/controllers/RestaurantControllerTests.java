@@ -301,6 +301,20 @@ class RestaurantControllerTests {
     }
 
     /**
+     * The acceptance criteria ask for the assignment to be created from the restaurant: the
+     * detail offers the button that opens the form.
+     */
+    @Test
+    void offersTheAssignmentButtonOnTheDetail() throws Exception {
+        givenARestaurant();
+
+        mockMvc.perform(get("/restaurants/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Affecter un collaborateur")))
+                .andExpect(content().string(Matchers.containsString("href=\"/restaurants/1/assignments/new\"")));
+    }
+
+    /**
      * The team is filtered by job position, by collaborator name and by start date.
      */
     @Test

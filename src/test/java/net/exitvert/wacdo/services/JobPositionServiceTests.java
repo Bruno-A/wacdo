@@ -37,6 +37,19 @@ class JobPositionServiceTests {
                 .containsExactly("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart");
     }
 
+    /**
+     * The list of choices of the assignment screen holds every job position, sorted by its
+     * title.
+     */
+    @Test
+    void returnsEveryJobPositionForTheChoiceList() {
+        List<JobPositionSummary> positions = jobPositionService.findAll();
+
+        assertThat(positions).hasSize(3);
+        assertThat(positions).extracting(JobPositionSummary::title)
+                .containsExactly("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart");
+    }
+
     @Test
     void splitsTheJobPositionsAcrossPages() {
         Page<JobPositionSummary> first = jobPositionService.search(null, 0);

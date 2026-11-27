@@ -74,7 +74,7 @@ class SecurityConfigurationTests {
                         .param("email", COLLABORATOR_EMAIL)
                         .param("password", COLLABORATOR_PASSWORD))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/mes-affectations"));
+                .andExpect(redirectedUrl("/my-assignments"));
     }
 
     /**
@@ -162,7 +162,7 @@ class SecurityConfigurationTests {
     void letsACollaboratorReachTheScreenOfTheirOwnAssignments() throws Exception {
         MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
 
-        mockMvc.perform(get("/mes-affectations").session(session))
+        mockMvc.perform(get("/my-assignments").session(session))
                 .andExpect(status().isOk());
     }
 
@@ -171,7 +171,7 @@ class SecurityConfigurationTests {
      */
     @Test
     void sendsAnAnonymousVisitorToTheLoginPageFromTheAssignmentsOfACollaborator() throws Exception {
-        mockMvc.perform(get("/mes-affectations"))
+        mockMvc.perform(get("/my-assignments"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }

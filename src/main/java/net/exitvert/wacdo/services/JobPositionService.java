@@ -1,5 +1,7 @@
 package net.exitvert.wacdo.services;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -53,6 +55,22 @@ public class JobPositionService {
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return jobPositionRepository.findAll(filters, pageRequest).map(JobPositionSummary::from);
+    }
+
+    /**
+     * Returns every job position, sorted by its title.
+     *
+     * <p>They are not paginated: the screen that needs them fills a list of choices, and it
+     * needs them all.
+     *
+     * @return the job positions, sorted by title
+     */
+    public List<JobPositionSummary> findAll() {
+        Specification<JobPosition> filters = JobPositionSpecifications.sortByTitle();
+
+        return jobPositionRepository.findAll(filters).stream()
+                .map(JobPositionSummary::from)
+                .toList();
     }
 
     /**

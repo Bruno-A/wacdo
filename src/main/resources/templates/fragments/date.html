@@ -10,6 +10,9 @@
 
   A date that is not known is displayed as an em dash, rather than as an empty field.
 
+  The "dateText" fragment is the same date without any element around it: an option of a list
+  may only hold text, and the date has to be written inside the label of the choice.
+
   Parameters:
     value - the date or the timestamp to display
 -->
@@ -17,6 +20,8 @@
     <span th:if="${value != null}" th:text="${#temporals.format(value, 'dd/MM/yyyy')}">jj/mm/aaaa</span>
     <span th:unless="${value != null}">—</span>
 </th:block>
+
+<th:block th:fragment="dateText(value)" th:text="${value != null} ? ${#temporals.format(value, 'dd/MM/yyyy')} : ${'—'}">jj/mm/aaaa</th:block>
 
 <th:block th:fragment="timestamp(value)">
     <span th:if="${value != null}" th:text="${#temporals.format(value, 'dd/MM/yyyy à HH:mm')}">jj/mm/aaaa à hh:mm</span>
