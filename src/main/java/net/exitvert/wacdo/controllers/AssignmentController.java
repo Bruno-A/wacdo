@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
+import net.exitvert.wacdo.services.DuplicateAssignmentException;
 import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
@@ -125,6 +126,9 @@ public class AssignmentController {
         } catch (StartDateBeforeHireDateException exception) {
             bindingResult.rejectValue("startDate", "beforeHireDate", exception.getMessage());
             return creationForm(restaurantId, form, model);
+        } catch (DuplicateAssignmentException exception) {
+            bindingResult.rejectValue("employeeId", "duplicate", exception.getMessage());
+            return creationForm(restaurantId, form, model);
         }
 
         redirectAttributes.addFlashAttribute("successMessage",
@@ -158,7 +162,7 @@ public class AssignmentController {
         model.addAttribute("form", form);
         model.addAttribute("action", "/restaurants/" + restaurantId + "/assignments");
         model.addAttribute("restaurant", restaurantService.findById(restaurantId));
-        model.addAttribute("employees", employeeService.findActive());
+        model.addAttribute("employees", employeeService.findAssignable(restaurantId));
         model.addAttribute("jobPositions", jobPositionService.findAll());
         return "assignments/form";
     }

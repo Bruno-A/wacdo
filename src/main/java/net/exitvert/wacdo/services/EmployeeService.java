@@ -71,15 +71,20 @@ public class EmployeeService {
     }
 
     /**
-     * Returns the active collaborators, sorted by their last name.
+     * Returns the collaborators who can be assigned to the given restaurant.
      *
-     * <p>Only the collaborators that are not soft deleted are returned. They are not paginated:
-     * the screen that needs them fills a list of choices, and it needs them all.
+     * <p>They are the collaborators who have not left the company and who have no assignment in
+     * post in that restaurant: the administrator cannot assign somebody twice to the same
+     * restaurant. They are sorted by last name — the French way, the case and the accents
+     * ignored — and they are not paginated: the screen that needs them fills a list of
+     * choices, and it needs them all.
      *
-     * @return the active collaborators, sorted by last name
+     * @param restaurantId identifier of the restaurant the collaborators would join
+     * @return the collaborators who can be assigned to the restaurant
      */
-    public List<EmployeeSummary> findActive() {
+    public List<EmployeeSummary> findAssignable(Long restaurantId) {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.notAssignedTo(restaurantId))
                 .and(EmployeeSpecifications.sortByLastName());
 
         return employeeRepository.findAll(filters).stream()

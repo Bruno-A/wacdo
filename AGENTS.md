@@ -208,7 +208,11 @@ Story 7 (assignment of a collaborator from a restaurant) is done too:
 restaurant comes from the path and is displayed on the form, so it is the restaurant that is
 pre-selected and it cannot be changed by the request. The creation ends with a redirect to the
 restaurant, whose *Équipe en poste* holds the new assignment. A collaborator may hold several
-assignments at the same time: the application does not refuse a second one.
+assignments at the same time, in **different** restaurants: the application does not refuse a
+second one. But he cannot be assigned twice to the **same** restaurant: the service refuses it
+with `DuplicateAssignmentException`, and the collaborators who are already in post there are not
+proposed in the list of the form either — that list is an anti-join, and the conditions sit in
+the `ON` clause of the join, and not in the `WHERE` clause.
 
 ## The connected collaborator
 

@@ -3,6 +3,10 @@ package net.exitvert.wacdo.repositories;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+
+import net.exitvert.wacdo.models.Assignment;
 import net.exitvert.wacdo.models.Employee;
 
 public final class EmployeeSpecifications {
@@ -17,6 +21,34 @@ public final class EmployeeSpecifications {
      */
     public static Specification<Employee> notDeleted() {
         return (root, query, builder) -> builder.isNull(root.get("deletedAt"));
+    }
+
+    /**
+     * Restrict the query to the collaborators who have no assignment in post in the given
+     * restaurant.
+     *
+     * <p>It is a left join that keeps the rows without a match: the collaborators who are not
+     * in post in that restaurant are kept, and the ones who are are left aside.
+     *
+     * <p>The conditions of the join sit in its ON clause, and not in the WHERE clause: a
+     * collaborator who is in post in another restaurant is not in post in this one, and he
+     * stays in the listing.
+     *
+     * @param restaurantId identifier of the restaurant, ignored when {@code null}
+     * @return the specification of the collaborators who are not in post in the restaurant
+     */
+    public static Specification<Employee> notAssignedTo(Long restaurantId) {
+        return (root, query, builder) -> {
+            if (restaurantId == null) {
+                return builder.conjunction();
+            }
+
+            Join<Assignment, Employee> assignments = root.join("assignments", JoinType.LEFT);
+            assignments.on(builder.equal(assignments.get("restaurant").get("id"), restaurantId),
+                    builder.isNull(assignments.get("endDate")));
+
+            return builder.isNull(assignments.get("id"));
+        };
     }
 
     /**

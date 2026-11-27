@@ -13,7 +13,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 4 | Must Have | Créer un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html`, `templates/restaurants/form.html` |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`, `services/AssignmentService.java`, `services/AssignmentSummary.java`, `repositories/AssignmentRepository.java`, `repositories/AssignmentSpecifications.java`, `templates/restaurants/detail.html`, `templates/restaurants/list.html`, `templates/fragments/filter-date-field.html` |
 | 6 | Should Have | Modifier un restaurant | Todo | — |
-| 7 | Must Have | Affecter un collaborateur depuis un restaurant | **Done** | `controllers/AssignmentController.java`, `controllers/AssignmentForm.java`, `services/AssignmentService.java`, `services/EmployeeNotFoundException.java`, `services/MissingStartDateException.java`, `services/StartDateBeforeHireDateException.java`, `services/EmployeeService.java`, `services/JobPositionService.java`, `templates/assignments/form.html`, `templates/restaurants/detail.html` |
+| 7 | Must Have | Affecter un collaborateur depuis un restaurant | **Done** | `controllers/AssignmentController.java`, `controllers/AssignmentForm.java`, `services/AssignmentService.java`, `services/EmployeeNotFoundException.java`, `services/MissingStartDateException.java`, `services/StartDateBeforeHireDateException.java`, `services/DuplicateAssignmentException.java`, `services/EmployeeService.java`, `services/JobPositionService.java`, `repositories/EmployeeSpecifications.java`, `models/Employee.java`, `templates/assignments/form.html`, `templates/restaurants/detail.html` |
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
 | 9 | Must Have | Créer et éditer une fonction | **Done** | `controllers/JobPositionController.java`, `controllers/JobPositionForm.java`, `services/JobPositionService.java`, `templates/job-positions/form.html` |
 | 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
@@ -210,8 +210,16 @@ Beyond the criteria: the rules live in `services/AssignmentService.java`, which 
 unknown or a soft deleted restaurant, an unknown or a soft deleted collaborator, an unknown job
 position, and a start date that precedes the hire date of the collaborator. The refusal is a
 domain exception, and the controller puts it under the field it concerns. A collaborator may
-hold several assignments at the same time: the administrator organises the team the way he
-wants.
+hold several assignments at the same time, in **different** restaurants: the administrator
+organises the team the way he wants.
+
+A collaborator is **in post in a restaurant once**: a second assignment in the same restaurant is
+refused, with the `DuplicateAssignmentException` — « Le collaborateur « LAITUE Alice » a déjà une
+affectation en poste dans le restaurant « WacDO Bordeaux - Lac ». » Only the assignments that
+are still running count, so a rotation — a collaborator who left the restaurant and came back —
+stays valid. The collaborators who are already in post in the restaurant are **not proposed** in
+the list of the form either, and the query that builds it is an anti-join whose conditions sit
+in the `ON` clause of the join.
 
 The list of the collaborators carries their **hire date** — « DURAND Camille — embauche le
 15/03/2021 » — and the refusal of a start date that precedes it names the collaborator and

@@ -56,8 +56,9 @@
                     <option th:each="employee : ${employees}" th:value="${employee.id}"><span th:remove="tag" th:text="${employee.lastName + ' ' + employee.firstName}"></span> — embauche le <span th:remove="tag" th:replace="~{fragments/date :: dateText(${employee.hireDate})}"></span></option>
                 </select>
                 <p class="text-xs text-wacdo-muted mt-1">
-                    La date d'embauche est affichée à côté du nom : la date de début ne peut pas
-                    la précéder.
+                    Les collaborateurs déjà en poste dans ce restaurant ne sont pas proposés. La
+                    date d'embauche est affichée à côté du nom : la date de début ne peut pas la
+                    précéder.
                 </p>
                 <p th:if="${#fields.hasErrors('employeeId')}" th:errors="*{employeeId}"
                    class="text-sm text-wacdo-danger font-semibold mt-1">

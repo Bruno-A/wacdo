@@ -91,7 +91,8 @@ its layer:
 A business failure is a **domain exception** (`DuplicateJobPositionTitleException`,
 `DuplicateRestaurantNameException`, `DuplicateEmployeeEmailException`,
 `MissingAdminPasswordException`, `JobPositionNotFoundException`, `RestaurantNotFoundException`,
-`EmployeeNotFoundException`, `MissingStartDateException`, `StartDateBeforeHireDateException`),
+`EmployeeNotFoundException`, `MissingStartDateException`, `StartDateBeforeHireDateException`,
+`DuplicateAssignmentException`),
 not an HTTP status: the service raises it, and the controller decides what the client receives —
 a field error, or a `404` page.
 
@@ -274,6 +275,17 @@ for the `@WebMvcTest` slices, and `csrf()` for the requests that write.
 the database, which is what makes the assignment history possible. A row is *active* while
 `deleted_at IS NULL` — the exact wording of the backlog's acceptance criteria.
 
+The diagram declares the relation between a collaborator and his assignments in **both
+directions** (`Employee "1" <--> "0..*" Assignment`), and the JPA classes mirror it: the
+`Assignment` holds the foreign key (`@ManyToOne Employee`), and the `Employee` carries the
+inverse side (`@OneToMany(mappedBy = "employee")`, lazy). The inverse side adds **no column** —
+`assignment.employee_id` already exists — so there is no migration to write, and
+`ddl-auto=validate` still passes.
+
+> The collection stays lazy, and **no screen walks it**: every screen reads its own read model,
+> so the application never runs a query per collaborator. It is there for the queries that join
+> it, not for the templates that display it.
+
 ### Column naming
 The entities carry an **explicit `@Column(name = …)` mapping**, one annotation per field. It is
 deliberate: the column a field maps to is written next to the field, so a reader of the class
@@ -337,9 +349,29 @@ rows the assignment points at before it writes anything:
 - the **job position** must exist;
 - the **start date** is required, and it cannot precede the day the collaborator was hired.
 
-A collaborator may hold **several assignments at the same time**: the application does not
-refuse a second one, and the administrator organises the team the way he wants. The rule that a
-collaborator is "non affecté" when he has no assignment in progress belongs to the story 11.
+A collaborator is **in post in a restaurant once**: a second assignment in the same restaurant
+is refused, with the `DuplicateAssignmentException`. Only the assignments that are still
+running count, so a collaborator who left the restaurant and came back is a rotation, and his
+history stays valid.
+
+A collaborator may hold **several assignments at the same time**, in different restaurants: the
+application does not refuse a second one, and the administrator organises the team the way he
+wants. The rule that a collaborator is "non affecté" when he has no assignment in progress
+belongs to the story 11.
+
+The list of the collaborators of the assignment screen carries the same rule: the collaborators
+who are already in post in that restaurant are **not proposed**. The query is an **anti-join**,
+and the conditions sit in the `ON` clause of the join, and not in the `WHERE` clause:
+
+```sql
+FROM employee e
+LEFT JOIN assignment a ON a.employee_id = e.id AND a.restaurant_id = ? AND a.end_date IS NULL
+WHERE a.id IS NULL
+```
+
+> The `WHERE` clause would be a bug: a collaborator who is in post in *another* restaurant is not
+> in post in this one, and the `WHERE` version would drop him from the listing. The
+> `Join.on(…)` of Jakarta Persistence 3.2 is what puts the conditions in the right place.
 
 The assignment is created from the restaurant whose team is being completed:
 `/restaurants/{id}/assignments/new` opens the form, and `/restaurants/{id}/assignments` creates

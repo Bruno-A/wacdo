@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import net.exitvert.wacdo.models.Employee;
 import net.exitvert.wacdo.repositories.EmployeeRepository;
+import net.exitvert.wacdo.repositories.RestaurantRepository;
 
 @SpringBootTest
 @Transactional
@@ -27,6 +28,9 @@ class EmployeeServiceTests {
 
     @Autowired
     private EmployeeRepository employeeRepository;
+
+    @Autowired
+    private RestaurantRepository restaurantRepository;
 
     @Test
     void returnsTheActiveCollaborators() {
@@ -122,20 +126,46 @@ class EmployeeServiceTests {
     }
 
     /**
-     * The list of choices of the assignment screen holds every active collaborator, sorted by
-     * the name, and no collaborator who has left the company.
+     * The list of choices of the assignment screen holds the collaborators who are not in post
+     * in the restaurant, sorted by the name, and no collaborator who has left the company.
      */
     @Test
-    void returnsEveryActiveCollaboratorForTheChoiceList() {
+    void returnsTheCollaboratorsWhoAreNotInPostInTheRestaurant() {
+        Long restaurant = restaurantId("WacDO Bordeaux - Lac");
         Employee deleted = employeeRepository.findAll().getFirst();
         deleted.setDeletedAt(LocalDateTime.now());
         employeeRepository.saveAndFlush(deleted);
 
-        List<EmployeeSummary> collaborators = employeeService.findActive();
+        List<EmployeeSummary> collaborators = employeeService.findAssignable(restaurant);
 
-        assertThat(collaborators).hasSize(13);
+        // Alice LAITUE is in post in that restaurant: she is not proposed.
+        assertThat(collaborators).hasSize(12);
+        assertThat(collaborators).extracting(EmployeeSummary::lastName).doesNotContain("LAITUE");
         assertThat(collaborators).extracting(EmployeeSummary::lastName).doesNotContain(deleted.getLastName());
         assertThat(collaborators).extracting(EmployeeSummary::lastName).isSorted();
+    }
+
+    /**
+     * A collaborator who is in post in another restaurant is still proposed: he is not in post
+     * in this one.
+     */
+    @Test
+    void keepsTheCollaboratorsWhoAreInPostInAnotherRestaurant() {
+        List<EmployeeSummary> collaborators = employeeService.findAssignable(restaurantId("WacDO Bordeaux - Lac"));
+
+        assertThat(collaborators).extracting(EmployeeSummary::lastName)
+                .contains("FRITE", "MCROY", "PATATE");
+    }
+
+    /**
+     * The identifier of the restaurant of the given name.
+     *
+     * @param name the name of the restaurant
+     * @return the identifier of the restaurant
+     */
+    private Long restaurantId(String name) {
+        return restaurantRepository.findAll().stream()
+                .filter(restaurant -> name.equals(restaurant.getName())).findFirst().orElseThrow().getId();
     }
 
     @Test

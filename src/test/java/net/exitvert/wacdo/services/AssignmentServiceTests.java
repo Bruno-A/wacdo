@@ -470,6 +470,38 @@ class AssignmentServiceTests {
     }
 
     /**
+     * A collaborator is in post in a restaurant once: a second assignment in the same restaurant
+     * is refused.
+     */
+    @Test
+    void refusesASecondAssignmentInTheSameRestaurant() {
+        Long restaurant = restaurantId("WacDO Bordeaux - Lac");
+        Employee alice = employeeOf("LAITUE");
+
+        assertThatThrownBy(() -> assignmentService.create(restaurant, alice.getId(), jobPositionId(),
+                LocalDate.of(2026, 2, 1)))
+                .isInstanceOf(DuplicateAssignmentException.class)
+                .hasMessageContaining("LAITUE Alice")
+                .hasMessageContaining("WacDO Bordeaux - Lac");
+    }
+
+    /**
+     * A rotation is not a duplicate: the assignment that ended leaves the collaborator free to
+     * come back to the restaurant.
+     */
+    @Test
+    void acceptsANewAssignmentAfterThePreviousOneEnded() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee alice = employeeOf("LAITUE");
+
+        // Alice worked in that restaurant twice, and both assignments ended.
+        AssignmentSummary created = assignmentService.create(restaurant, alice.getId(), jobPositionId(),
+                LocalDate.of(2026, 2, 1));
+
+        assertThat(created.employeeLastName()).isEqualTo("LAITUE");
+    }
+
+    /**
      * The identifier of a job position.
      *
      * @return the identifier of the first job position

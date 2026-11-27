@@ -1,9 +1,13 @@
 package net.exitvert.wacdo.models;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -49,5 +53,18 @@ public class Employee extends SoftDeletableEntity {
      */
     @Column(name = "password")
     private String password;
+
+    /**
+     * The assignments of the collaborator, the ones that are still running and the ones that
+     * ended.
+     *
+     * <p>It is the inverse side of the association: the assignment holds the foreign key, and
+     * the diagram of the model declares the relation in both directions.
+     *
+     * <p>The collection is lazy, and no screen walks it: every screen reads its own read
+     * model, so the application never runs a query per collaborator.
+     */
+    @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY)
+    private List<Assignment> assignments = new ArrayList<>();
 
 }

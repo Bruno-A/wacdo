@@ -137,9 +137,14 @@ public class AssignmentService {
      * collaborator cannot be soft deleted, and the job position cannot be missing. The start
      * date is required, and it cannot precede the day the collaborator was hired.
      *
-     * <p>A collaborator may hold several assignments at the same time: the application does not
-     * refuse a second one, and the administrator stays free to organise the team the way he
-     * wants.
+     * <p>A collaborator is in post in a restaurant once: a second assignment in the same
+     * restaurant is refused. Only the assignments that are still running count, so a
+     * collaborator who left the restaurant and came back is a rotation, and his history stays
+     * valid.
+     *
+     * <p>A collaborator may hold several assignments at the same time, in different
+     * restaurants: the application does not refuse a second one, and the administrator stays
+     * free to organise the team the way he wants.
      *
      * @param restaurantId  identifier of the restaurant the collaborator joins
      * @param employeeId    identifier of the collaborator being assigned
@@ -151,6 +156,7 @@ public class AssignmentService {
      * @throws JobPositionNotFoundException     when no job position carries that identifier
      * @throws MissingStartDateException        when the assignment has no start date
      * @throws StartDateBeforeHireDateException when the assignment starts before the hire date
+     * @throws DuplicateAssignmentException     when the collaborator is already in post there
      */
     @Transactional
     public AssignmentSummary create(Long restaurantId, Long employeeId, Long jobPositionId, LocalDate startDate) {
@@ -168,6 +174,8 @@ public class AssignmentService {
 
         checkStartDate(startDate, employee);
 
+        checkEmployeeIsNotAlreadyInPost(restaurantId, employeeId, employee, restaurant);
+
         Assignment assignment = new Assignment();
         assignment.setRestaurant(restaurant);
         assignment.setEmployee(employee);
@@ -175,6 +183,31 @@ public class AssignmentService {
         assignment.setStartDate(startDate);
 
         return AssignmentSummary.from(assignmentRepository.save(assignment));
+    }
+
+    /**
+     * Checks that the collaborator is not already in post in the restaurant.
+     *
+     * <p>Only the assignments that are still running count: the ones that ended are the history
+     * of the collaborator, and a rotation is a rotation.
+     *
+     * @param restaurantId identifier of the restaurant the collaborator joins
+     * @param employeeId   identifier of the collaborator being assigned
+     * @param employee     the collaborator being assigned
+     * @param restaurant   the restaurant the collaborator joins
+     * @throws DuplicateAssignmentException when the collaborator is already in post there
+     */
+    private void checkEmployeeIsNotAlreadyInPost(Long restaurantId, Long employeeId, Employee employee,
+            Restaurant restaurant) {
+
+        Specification<Assignment> alreadyInPost = AssignmentSpecifications.forRestaurant(restaurantId)
+                .and(AssignmentSpecifications.forEmployee(employeeId))
+                .and(AssignmentSpecifications.active());
+
+        if (assignmentRepository.exists(alreadyInPost)) {
+            throw new DuplicateAssignmentException(employee.getLastName() + " " + employee.getFirstName(),
+                    restaurant.getName());
+        }
     }
 
     /**

@@ -33,6 +33,7 @@ import org.springframework.web.util.HtmlUtils;
 
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
+import net.exitvert.wacdo.services.DuplicateAssignmentException;
 import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
@@ -82,7 +83,7 @@ class AssignmentControllerTests {
                 "75011", "Paris", LocalDateTime.of(2026, 1, 12, 9, 30), LocalDateTime.of(2026, 1, 12, 9, 30));
         when(restaurantService.findById(1L)).thenReturn(detail);
 
-        when(employeeService.findActive()).thenReturn(List.of(
+        when(employeeService.findAssignable(1L)).thenReturn(List.of(
                 new EmployeeSummary(2L, "DURAND", "Camille", "camille.durand@wacdo.fr",
                         LocalDate.of(2021, 3, 15), false)));
         when(jobPositionService.findAll()).thenReturn(List.of(new JobPositionSummary(1L, "Équipier polyvalent")));
@@ -251,6 +252,25 @@ class AssignmentControllerTests {
 
         assertThat(html).contains(
                 "La date de début ne peut pas précéder la date d'embauche de DURAND Camille : 15/03/2021.");
+    }
+
+    /**
+     * A collaborator who is already in post in the restaurant cannot be assigned again: the
+     * form is displayed again, with the reason of the refusal.
+     */
+    @Test
+    void refusesToCreateASecondAssignmentInTheSameRestaurant() throws Exception {
+        givenTheRestaurantAndTheChoices();
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenThrow(new DuplicateAssignmentException("DURAND Camille", "WacDO Paris - Bastille"));
+
+        String html = render(post("/restaurants/1/assignments").with(csrf())
+                .param("employeeId", "2")
+                .param("jobPositionId", "1")
+                .param("startDate", "2026-02-01"));
+
+        assertThat(html).contains("Le collaborateur « DURAND Camille » a déjà une affectation en poste "
+                + "dans le restaurant « WacDO Paris - Bastille ».");
     }
 
     /**
