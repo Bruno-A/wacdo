@@ -122,11 +122,24 @@
                         </td>
                         <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
                         <td class="py-3 text-wacdo-muted font-medium">
+                            <!--
+                                The collaborator is coming: the assignment has not started yet.
+                            -->
                             <span th:if="${assignment.isPlanned()}">à partir du
                                 <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
                             </span>
-                            <span th:unless="${assignment.isPlanned()}">depuis le
+                            <!--
+                                The assignment is running: it holds the collaborator until the day
+                                it ends, and that day is known when the administrator prepared the
+                                rotation in advance.
+                            -->
+                            <span th:unless="${assignment.isPlanned()}">
+                                <span th:if="${assignment.endDate == null}">depuis le</span>
+                                <span th:unless="${assignment.endDate == null}">du</span>
                                 <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                                <span th:if="${assignment.endDate != null}">au
+                                    <span th:replace="~{fragments/date :: date(${assignment.endDate})}">jj/mm/aaaa</span>
+                                </span>
                             </span>
                         </td>
                     </tr>

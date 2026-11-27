@@ -12,10 +12,12 @@ import net.exitvert.wacdo.models.AssignmentState;
  * position. The templates never read a JPA entity, and they never follow a lazy association.
  *
  * <p>It also carries the state of the assignment on the day the team is read: the collaborator
- * works there now, or he starts there later.
+ * works there now, or he starts there later. The end date is carried as well, when it is known:
+ * the administrator prepared the rotation in advance, and the collaborator leaves the restaurant
+ * on that day.
  */
 public record AssignmentSummary(Long id, Long employeeId, String employeeLastName, String employeeFirstName,
-        String jobPositionTitle, LocalDate startDate, AssignmentState state) {
+        String jobPositionTitle, LocalDate startDate, LocalDate endDate, AssignmentState state) {
 
     /**
      * The view of an assignment.
@@ -27,7 +29,7 @@ public record AssignmentSummary(Long id, Long employeeId, String employeeLastNam
     public static AssignmentSummary from(Assignment assignment, LocalDate date) {
         return new AssignmentSummary(assignment.getId(), assignment.getEmployee().getId(),
                 assignment.getEmployee().getLastName(), assignment.getEmployee().getFirstName(),
-                assignment.getJobPosition().getTitle(), assignment.getStartDate(),
+                assignment.getJobPosition().getTitle(), assignment.getStartDate(), assignment.getEndDate(),
                 assignment.stateOn(date));
     }
 

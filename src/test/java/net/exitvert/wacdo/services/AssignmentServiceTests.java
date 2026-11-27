@@ -601,6 +601,19 @@ class AssignmentServiceTests {
     }
 
     /**
+     * The team carries the period of the assignment: the collaborator who leaves the restaurant
+     * in the future is still in post, and the administrator sees the day he leaves.
+     */
+    @Test
+    void carriesThePeriodOfTheAssignmentsOfTheTeam() {
+        Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurantId("WacDO Lille - Vieux-Lille"),
+                null, null, null, 0);
+
+        assertThat(team.getContent()).extracting(AssignmentSummary::endDate)
+                .containsExactly(LocalDate.now().plusMonths(3).minusDays(1), null);
+    }
+
+    /**
      * Closing an assignment writes the day the collaborator leaves the restaurant.
      */
     @Test

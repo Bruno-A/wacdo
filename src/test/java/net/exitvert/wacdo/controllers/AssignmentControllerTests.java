@@ -177,7 +177,7 @@ class AssignmentControllerTests {
         givenTheRestaurantAndTheChoices();
         when(assignmentService.create(eq(1L), eq(2L), eq(1L), eq(LocalDate.of(2026, 2, 1))))
                 .thenReturn(new AssignmentSummary(10L, 2L, "DURAND", "Camille", "Équipier polyvalent",
-                        LocalDate.of(2026, 2, 1), AssignmentState.ONGOING));
+                        LocalDate.of(2026, 2, 1), null, AssignmentState.ONGOING));
 
         mockMvc.perform(post("/restaurants/1/assignments").with(csrf())
                         .param("employeeId", "2")

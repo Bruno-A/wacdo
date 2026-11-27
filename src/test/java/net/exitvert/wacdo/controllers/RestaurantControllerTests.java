@@ -376,7 +376,7 @@ class RestaurantControllerTests {
         when(restaurantService.findById(1L)).thenReturn(detail);
 
         AssignmentSummary assignment = new AssignmentSummary(10L, 2L, "LAITUE", "Alice", "Équipier polyvalent",
-                LocalDate.of(2025, 2, 1), AssignmentState.ONGOING);
+                LocalDate.of(2025, 2, 1), null, AssignmentState.ONGOING);
         when(assignmentService.findActiveTeam(eq(1L), any(), any(), any(), anyInt()))
                 .thenReturn(new PageImpl<>(List.of(assignment), PageRequest.of(0, 10), 1));
     }
@@ -394,6 +394,43 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("Équipier polyvalent")))
                 .andExpect(content().string(Matchers.containsString("01/02/2025")))
                 .andExpect(content().string(Matchers.containsString("1 collaborateur(s) en poste")));
+    }
+
+    /**
+     * An assignment that ends in the future holds the collaborator until that day: the team shows
+     * the whole period, and not only the day he joined the restaurant.
+     */
+    @Test
+    void showsThePeriodOfAnAssignmentThatEndsInTheFuture() throws Exception {
+        givenARestaurant();
+
+        AssignmentSummary bounded = new AssignmentSummary(10L, 2L, "LAITUE", "Alice", "Équipier polyvalent",
+                LocalDate.of(2025, 2, 1), LocalDate.of(2027, 1, 26), AssignmentState.ONGOING);
+        when(assignmentService.findActiveTeam(eq(1L), any(), any(), any(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(bounded), PageRequest.of(0, 10), 1));
+
+        String html = mockMvc.perform(get("/restaurants/1"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("01/02/2025").contains("26/01/2027");
+    }
+
+    /**
+     * A collaborator who is coming is shown as such: the assignment has not started yet.
+     */
+    @Test
+    void showsTheCollaboratorsWhoAreComing() throws Exception {
+        givenARestaurant();
+
+        AssignmentSummary planned = new AssignmentSummary(11L, 3L, "VACQUIN", "Sylvie", "Responsable de Quart",
+                LocalDate.of(2027, 2, 27), null, AssignmentState.PLANNED);
+        when(assignmentService.findActiveTeam(eq(1L), any(), any(), any(), anyInt()))
+                .thenReturn(new PageImpl<>(List.of(planned), PageRequest.of(0, 10), 1));
+
+        String html = mockMvc.perform(get("/restaurants/1"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("à partir du").contains("27/02/2027");
     }
 
     /**

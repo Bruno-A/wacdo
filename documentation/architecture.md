@@ -614,8 +614,10 @@ other listing — by job position, by collaborator name and by start date — an
 The team comes from `AssignmentService`, which owns the rules of the assignments and returns a
 flat read model, `AssignmentSummary`: the collaborator and the job position are fetched with the
 assignment, so the page does not run a query per row. The read model also carries the **state** of
-the assignment, and the team tells the two apart: *depuis le 01/01/2024* for a collaborator who
-works there, *à partir du 01/03/2027* for one who is coming.
+the assignment and its **period**, and the team tells the two apart: *depuis le 01/01/2024* for a
+collaborator who works there, *à partir du 01/03/2027* for one who is coming, and *du
+01/02/2025 au 27/01/2027* for one who leaves in the future — the rotation the administrator
+prepared in advance.
 
 The *Équipe en poste* card also carries the **« + Affecter un collaborateur »** button, which
 opens the form of the assignment. The form is a screen of its own, served by
@@ -641,9 +643,10 @@ query to one collaborator, and `ended` is the symmetric of `onGoing`. The histor
 the other two are not: a collaborator is in post in one or two establishments, and the list cannot
 grow.
 
-The period of an assignment is shown as it is: *depuis le 01/02/2025* when the assignment goes
-on, and *du 01/02/2025 au 26/01/2027* when it ends in the future — the administrator prepared the
-rotation in advance, and the collaborator leaves the restaurant on that day.
+The period of an assignment is shown the same way on every screen: *depuis le 01/02/2025* when
+the assignment goes on, *à partir du 01/03/2027* when it has not started yet, and *du
+01/02/2025 au 26/01/2027* when it ends in the future — the administrator prepared the rotation in
+advance, and the collaborator leaves the restaurant on that day.
 
 > The identifier of the collaborator comes from the session, never from the request: the screen
 > cannot display the assignments of somebody else.

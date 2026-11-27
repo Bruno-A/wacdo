@@ -151,6 +151,26 @@ class MyAssignmentControllerTests {
     }
 
     /**
+     * An assignment that has not started yet shows the day it starts, and the whole period when
+     * the end is known.
+     */
+    @Test
+    void showsTheStartDateOfAnAssignmentThatHasNotStartedYet() throws Exception {
+        MyAssignmentSummary planned = new MyAssignmentSummary(4L, "WacDO Nantes - Graslin", "Nantes",
+                "Équipier polyvalent", LocalDate.of(2027, 1, 27), null, AssignmentState.PLANNED);
+
+        when(assignmentService.findMyAssignments(eq(ALICE_ID), anyInt()))
+                .thenReturn(new MyAssignments(List.of(planned), List.of(),
+                        new PageImpl<>(List.of(), PageRequest.of(0, 10), 0)));
+
+        String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("à partir du").contains("27/01/2027");
+    }
+
+    /**
      * A collaborator reaches no section of the administration.
      */
     @Test
