@@ -598,8 +598,10 @@ A form screen (`templates/job-positions/form.html`, `templates/restaurants/form.
 the fields, the error messages and the two buttons — **« Enregistrer »** and **« Annuler »**
 (the assignment form offers **« Affecter »**). The job position template serves the
 creation and the edition: the controller tells it, through the `editing` model attribute, which
-one it is, and which URL the form posts to. The restaurant and the collaborator screens only
-create a row for now, so their templates carry the creation only.
+one it is, and which URL the form posts to. The restaurant template serves the two as well,
+since the story 6, and it takes the URL of the *Annuler* button from a `cancel` attribute: the
+creation goes back to the listing, the edition to the restaurant. The collaborator screen only
+creates a row for now, so its template carries the creation only.
 
 Each listing offers the button that opens its creation form — **« + Nouvelle fonction »**,
 **« + Nouveau restaurant »** and **« + Nouveau collaborateur »** — and the listing displays the

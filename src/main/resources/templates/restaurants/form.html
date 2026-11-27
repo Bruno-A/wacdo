@@ -8,7 +8,8 @@
 <main class="max-w-3xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
 
     <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
-        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Nouveau restaurant</h2>
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark"
+            th:text="${editing} ? 'Modifier le restaurant' : 'Nouveau restaurant'">Nouveau restaurant</h2>
         <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
             Le nom, l'adresse, le code postal et la ville sont obligatoires, et le nom doit être
             unique dans le réseau.
@@ -69,7 +70,7 @@
                         class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
                     Enregistrer
                 </button>
-                <a th:href="@{/restaurants}"
+                <a th:href="${cancel}"
                    class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
                     Annuler
                 </a>

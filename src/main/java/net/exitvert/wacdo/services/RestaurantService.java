@@ -108,6 +108,41 @@ public class RestaurantService {
     }
 
     /**
+     * Updates a restaurant.
+     *
+     * <p>The fields are trimmed, and the name has to be free: no other active restaurant may
+     * carry the same name, neither with another case nor with another accent. The restaurant
+     * keeps its own name, and a restaurant that is soft deleted does not hold its name any more.
+     *
+     * <p>The technical update timestamp of the row is refreshed by the persistence layer.
+     *
+     * @param id         identifier of the restaurant to update
+     * @param name       the new name of the restaurant
+     * @param address    the new address of the restaurant
+     * @param postalCode the new postal code of the restaurant
+     * @param city       the new city of the restaurant
+     * @return the updated restaurant
+     * @throws RestaurantNotFoundException      when no active restaurant carries that identifier
+     * @throws DuplicateRestaurantNameException when the name is already taken
+     */
+    @Transactional
+    public RestaurantSummary update(Long id, String name, String address, String postalCode, String city) {
+        Restaurant restaurant = restaurantRepository.findById(id)
+                .filter(candidate -> !candidate.isDeleted())
+                .orElseThrow(() -> new RestaurantNotFoundException(id));
+
+        String trimmedName = trim(name);
+        checkNameIsFree(trimmedName, id);
+
+        restaurant.setName(trimmedName);
+        restaurant.setAddress(trim(address));
+        restaurant.setPostalCode(trim(postalCode));
+        restaurant.setCity(trim(city));
+
+        return RestaurantSummary.from(restaurantRepository.save(restaurant));
+    }
+
+    /**
      * Checks that no other active restaurant carries the given name.
      *
      * @param name       the name to check, already trimmed

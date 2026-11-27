@@ -12,7 +12,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 3 | Must Have | Liste des restaurants filtrable | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html` |
 | 4 | Must Have | Créer un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `repositories/RestaurantSpecifications.java`, `templates/restaurants/list.html`, `templates/restaurants/form.html` |
 | 5 | Must Have | Détail d'un restaurant et équipe en poste | **Done** | `controllers/RestaurantController.java`, `services/RestaurantService.java`, `services/RestaurantDetail.java`, `services/RestaurantNotFoundException.java`, `services/AssignmentService.java`, `services/AssignmentSummary.java`, `repositories/AssignmentRepository.java`, `repositories/AssignmentSpecifications.java`, `templates/restaurants/detail.html`, `templates/restaurants/list.html`, `templates/fragments/filter-date-field.html` |
-| 6 | Should Have | Modifier un restaurant | Todo | — |
+| 6 | Should Have | Modifier un restaurant | **Done** | `controllers/RestaurantController.java`, `controllers/RestaurantForm.java`, `services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`, `templates/restaurants/detail.html`, `templates/restaurants/form.html` |
 | 7 | Must Have | Affecter un collaborateur depuis un restaurant | **Done** | `controllers/AssignmentController.java`, `controllers/AssignmentForm.java`, `services/AssignmentService.java`, `services/EmployeeNotFoundException.java`, `services/MissingStartDateException.java`, `services/StartDateBeforeHireDateException.java`, `services/DuplicateAssignmentException.java`, `services/EmployeeService.java`, `services/JobPositionService.java`, `repositories/EmployeeSpecifications.java`, `models/Employee.java`, `templates/assignments/form.html`, `templates/restaurants/detail.html` |
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
 | 9 | Must Have | Créer et éditer une fonction | **Done** | `controllers/JobPositionController.java`, `controllers/JobPositionForm.java`, `services/JobPositionService.java`, `templates/job-positions/form.html` |
@@ -182,10 +182,29 @@ read model `AssignmentSummary` is flat, so the template never follows a lazy ass
 > date input. It keeps the same structure — the label, the input and the reset link are siblings
 > — and the same accessibility rules.
 
-### 6. Modifier un restaurant — Todo
+### 6. Modifier un restaurant — Done
 
-`updated_at` is already maintained automatically by `@UpdateTimestamp`, so no extra work is
-needed for that part of the acceptance criteria.
+`controllers/RestaurantController.java`, `controllers/RestaurantForm.java`,
+`services/RestaurantService.java`, `services/DuplicateRestaurantNameException.java`,
+`templates/restaurants/detail.html` and `templates/restaurants/form.html`.
+
+Acceptance criteria:
+
+- *Bouton "Modifier" sur la vue détail* — done. The detail of a restaurant carries a
+  **« ✏️ Modifier »** button, which opens the form of that restaurant.
+- *Édition et validation des champs du restaurant avec mise à jour de updated_at* — done. The
+  form holds the four fields of the restaurant — name, address, postal code and city — and they
+  are mandatory. The technical update timestamp of the row is refreshed by the persistence
+  layer, as the creation already does.
+
+Beyond the criteria: the form of the creation and the form of the edition are the same screen:
+the controller tells it, through the `editing` model attribute, which one it is, and which URL
+it posts to. The name of a restaurant stays unique, and the comparison still ignores the case
+and the accents — a restaurant may keep its own name, and the name of another restaurant is
+refused with the reason under the field.
+
+The edition ends with the *Post/Redirect/Get* pattern, and the browser is sent back to the
+restaurant, whose detail shows the new coordinates and confirms the change.
 
 ### 7. Affecter un collaborateur depuis un restaurant — Done
 

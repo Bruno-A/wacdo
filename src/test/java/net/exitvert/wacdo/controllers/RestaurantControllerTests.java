@@ -274,6 +274,101 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("Nouveau restaurant")));
     }
 
+    /**
+     * The acceptance criteria ask for a modification button on the detail.
+     */
+    @Test
+    void offersTheEditionButtonOnTheDetail() throws Exception {
+        givenARestaurant();
+
+        mockMvc.perform(get("/restaurants/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Modifier")))
+                .andExpect(content().string(Matchers.containsString("href=\"/restaurants/1/edit\"")));
+    }
+
+    /**
+     * The acceptance criteria ask for the fields of the restaurant to be edited, and for them to
+     * be validated.
+     */
+    @Test
+    void rendersTheEditionFormWithTheValuesOfTheRestaurant() throws Exception {
+        givenARestaurant();
+
+        String html = render(get("/restaurants/1/edit"));
+
+        assertThat(html).contains("Modifier le restaurant");
+        assertThat(html).contains("value=\"WacDO Paris - Bastille\"");
+        assertThat(html).contains("value=\"12 Rue de la Roquette\"");
+        assertThat(html).contains("value=\"75011\"");
+        assertThat(html).contains("value=\"Paris\"");
+        assertThat(html).contains("action=\"/restaurants/1\"");
+    }
+
+    @Test
+    void updatesARestaurant() throws Exception {
+        when(restaurantService.update(eq(1L), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(new RestaurantSummary(1L, "WacDO Lyon - Presqu'Île", "4 Place Bellecour", "69002", "Lyon"));
+
+        mockMvc.perform(post("/restaurants/1").with(csrf())
+                        .param("name", "WacDO Lyon - Presqu'Île")
+                        .param("address", "4 Place Bellecour")
+                        .param("postalCode", "69002")
+                        .param("city", "Lyon"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/restaurants/1"))
+                .andExpect(result -> assertThat(result.getFlashMap().get("successMessage")).asString()
+                        .contains("WacDO Lyon - Presqu'Île"));
+
+        verify(restaurantService).update(1L, "WacDO Lyon - Presqu'Île", "4 Place Bellecour", "69002", "Lyon");
+    }
+
+    /**
+     * The name of a restaurant is unique: the form is displayed again, with the reason of the
+     * refusal.
+     */
+    @Test
+    void refusesToUpdateARestaurantWhoseNameIsAlreadyTaken() throws Exception {
+        when(restaurantService.update(any(), any(), any(), any(), any()))
+                .thenThrow(new DuplicateRestaurantNameException("WacDO Lyon - Presqu'Île"));
+
+        String html = render(post("/restaurants/1").with(csrf())
+                .param("name", "WacDO Lyon - Presqu'Île")
+                .param("address", "4 Place Bellecour")
+                .param("postalCode", "69002")
+                .param("city", "Lyon"));
+
+        assertThat(html).contains("Un restaurant porte déjà le nom");
+    }
+
+    /**
+     * The fields of the restaurant are mandatory: the form is displayed again, with the reason
+     * of the refusal.
+     */
+    @Test
+    void refusesToUpdateARestaurantWithoutAMandatoryField() throws Exception {
+        String html = render(post("/restaurants/1").with(csrf())
+                .param("name", "  ")
+                .param("address", "4 Place Bellecour")
+                .param("postalCode", "69002")
+                .param("city", "Lyon"));
+
+        assertThat(html).contains("Le nom du restaurant est obligatoire.");
+
+        verify(restaurantService, never()).update(any(), any(), any(), any(), any());
+    }
+
+    /**
+     * A restaurant that does not exist has no screen to edit.
+     */
+    @Test
+    void answersNotFoundWhenTheRestaurantToEditDoesNotExist() throws Exception {
+        when(restaurantService.findById(404L)).thenThrow(new RestaurantNotFoundException(404L));
+
+        mockMvc.perform(get("/restaurants/404/edit"))
+                .andExpect(status().isNotFound());
+    }
+
     private void givenARestaurant() {
         RestaurantDetail detail = new RestaurantDetail(1L, "WacDO Paris - Bastille", "12 Rue de la Roquette",
                 "75011", "Paris", LocalDateTime.of(2026, 1, 12, 9, 30), LocalDateTime.of(2026, 1, 12, 9, 30));

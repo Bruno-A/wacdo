@@ -180,7 +180,83 @@ public class RestaurantController {
      */
     private String creationForm(RestaurantForm form, Model model) {
         model.addAttribute("form", form);
+        model.addAttribute("editing", false);
         model.addAttribute("action", "/restaurants");
+        model.addAttribute("cancel", "/restaurants");
+        return "restaurants/form";
+    }
+
+    /**
+     * Displays the form editing a restaurant.
+     *
+     * <p>The form holds the values the restaurant carries, so that the administrator edits what
+     * is there and not what he remembers of it.
+     *
+     * @param id    the identifier of the restaurant to edit
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    @GetMapping("/restaurants/{id}/edit")
+    public String editionForm(@PathVariable Long id, Model model) {
+        RestaurantDetail restaurant = restaurantService.findById(id);
+
+        return editionForm(id, new RestaurantForm(restaurant.name(), restaurant.address(), restaurant.postalCode(),
+                restaurant.city()), model);
+    }
+
+    /**
+     * Updates the restaurant described by the form.
+     *
+     * <p>The name, the address, the postal code and the city have to be filled in, and the name
+     * has to be free. When it is not, the form is displayed again with the reason of the
+     * refusal, and the values the user typed are kept.
+     *
+     * <p>The browser is sent back to the restaurant, whose detail shows the new coordinates.
+     *
+     * @param id                the identifier of the restaurant to update
+     * @param form              the form the browser sent
+     * @param bindingResult     the errors the validation found in the form
+     * @param model             the model of the view
+     * @param redirectAttributes the attributes carried to the restaurant after the update
+     * @return the name of the template of the form, or the redirect to the restaurant
+     */
+    @PostMapping("/restaurants/{id}")
+    public String update(@PathVariable Long id, @Valid @ModelAttribute("form") RestaurantForm form,
+            BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            return editionForm(id, form, model);
+        }
+
+        RestaurantSummary updated;
+
+        try {
+            updated = restaurantService.update(id, form.getName(), form.getAddress(), form.getPostalCode(),
+                    form.getCity());
+        } catch (DuplicateRestaurantNameException exception) {
+            bindingResult.rejectValue("name", "duplicate", exception.getMessage());
+            return editionForm(id, form, model);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Le restaurant « " + updated.name() + " » a été modifié.");
+
+        return "redirect:/restaurants/" + id;
+    }
+
+    /**
+     * The edition form, holding the values the user typed.
+     *
+     * @param id    the identifier of the restaurant being edited
+     * @param form  the form of the restaurant being edited
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    private String editionForm(Long id, RestaurantForm form, Model model) {
+        model.addAttribute("form", form);
+        model.addAttribute("editing", true);
+        model.addAttribute("action", "/restaurants/" + id);
+        model.addAttribute("cancel", "/restaurants/" + id);
         return "restaurants/form";
     }
 

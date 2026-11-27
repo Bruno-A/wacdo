@@ -167,10 +167,10 @@ Typical new-screen recipe:
 ## Where the project stands
 
 Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
-5 (restaurant detail and team in post), 7 (assignment of a collaborator from a restaurant),
-8 (job position list with filters), 9 (job position creation and edition), 10 (collaborator list
-with filters), 12 (collaborator creation) and 17 (my assignments) are **done**. Every other
-story is todo.
+5 (restaurant detail and team in post), 6 (restaurant edition), 7 (assignment of a collaborator
+from a restaurant), 8 (job position list with filters), 9 (job position creation and edition),
+10 (collaborator list with filters), 12 (collaborator creation) and 17 (my assignments) are
+**done**. Every other story is todo.
 `documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
@@ -194,6 +194,11 @@ Every screen that creates or edits a row follows the same write flow: a form obj
 `controllers`, a domain exception raised by the service, and a field error displayed by the
 controller. `controllers/JobPositionForm.java` and the job position screens are the pattern to
 copy for the restaurants (stories 4 and 6) and the collaborators (stories 12 and 14).
+
+A form that serves the creation and the edition reads the `editing` model attribute to write
+its title, and posts to the `action` attribute: `POST /restaurants` creates a restaurant and
+`POST /restaurants/{id}` edits it. The *Annuler* button takes its URL from the `cancel`
+attribute, because the creation goes back to the listing and the edition to the row.
 
 Story 2 (main menu) is done: the menu only offers the sections the connected user may reach, and
 the logout button sits in the banner next to the email of the connected user.
