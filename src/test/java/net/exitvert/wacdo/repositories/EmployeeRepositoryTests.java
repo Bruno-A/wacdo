@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
+import net.exitvert.wacdo.models.Assignment;
 import net.exitvert.wacdo.models.Employee;
 
 @SpringBootTest
@@ -20,9 +21,18 @@ class EmployeeRepositoryTests {
     @Autowired
     private EmployeeRepository employeeRepository;
 
+    @Autowired
+    private AssignmentRepository assignmentRepository;
+
+    @Autowired
+    private RestaurantRepository restaurantRepository;
+
+    @Autowired
+    private JobPositionRepository jobPositionRepository;
+
     @Test
     void demoDataIsSeededInDevelopment() {
-        assertThat(employeeRepository.count()).isEqualTo(14);
+        assertThat(employeeRepository.count()).isEqualTo(15);
     }
 
     @Test
@@ -49,7 +59,7 @@ class EmployeeRepositoryTests {
                 .and(EmployeeSpecifications.emailContains("mcroy"));
 
         assertThat(employeeRepository.findAll(byDomain, PageRequest.of(0, 10)).getTotalElements())
-                .isEqualTo(14);
+                .isEqualTo(15);
         assertThat(employeeRepository.findAll(byName, PageRequest.of(0, 10))).hasSize(1);
     }
 
@@ -70,7 +80,7 @@ class EmployeeRepositoryTests {
                 .and(EmployeeSpecifications.lastNameContains("   "));
 
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)).getTotalElements())
-                .isEqualTo(14);
+                .isEqualTo(15);
     }
 
     /**
@@ -139,7 +149,7 @@ class EmployeeRepositoryTests {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted();
 
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)).getTotalElements())
-                .isEqualTo(14);
+                .isEqualTo(15);
         assertThat(employeeRepository.findAll(EmployeeSpecifications.notDeleted(), PageRequest.of(0, 10))
                 .getContent()).extracting(Employee::getEmail)
                 .doesNotContain("supprime.test@wacdo.fr");
@@ -171,5 +181,73 @@ class EmployeeRepositoryTests {
                 .and(EmployeeSpecifications.idNot(id));
 
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
+    }
+
+    /**
+     * A collaborator is available when no assignment of his is running on that day: he has none
+     * at all, or the one he has has not started yet.
+     *
+     * <p>The demo set holds the two cases: Pierre PATATE has no assignment at all, and Sylvie
+     * VACQUIN has one that starts in three months.
+     */
+    @Test
+    void returnsTheCollaboratorsWhoAreAvailable() {
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.availableOn(LocalDate.now()))
+                .and(EmployeeSpecifications.sortByLastName());
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Employee::getLastName)
+                .containsExactly("PATATE", "VACQUIN");
+    }
+
+    /**
+     * A collaborator whose assignments are all over is available: he is not in post any more, and
+     * the administrator may post him again.
+     */
+    @Test
+    @Transactional
+    void keepsTheCollaboratorsWhoseAssignmentsAreOver() {
+        Employee gone = employee("Parti", "parti.test@wacdo.fr");
+        employeeRepository.saveAndFlush(gone);
+
+        Assignment assignment = new Assignment();
+        assignment.setEmployee(gone);
+        assignment.setRestaurant(restaurantRepository.findAll().getFirst());
+        assignment.setJobPosition(jobPositionRepository.findAll().getFirst());
+        assignment.setStartDate(LocalDate.of(2024, 1, 1));
+        assignment.setEndDate(LocalDate.of(2024, 12, 31));
+        assignmentRepository.saveAndFlush(assignment);
+
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.availableOn(LocalDate.now()));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Employee::getEmail)
+                .contains("parti.test@wacdo.fr");
+    }
+
+    /**
+     * A collaborator whose assignment is running is not available: he is in post.
+     */
+    @Test
+    @Transactional
+    void leavesTheCollaboratorsInPostOutOfTheAvailableOnes() {
+        Employee inPost = employee("EnPoste", "enposte.test@wacdo.fr");
+        employeeRepository.saveAndFlush(inPost);
+
+        Assignment assignment = new Assignment();
+        assignment.setEmployee(inPost);
+        assignment.setRestaurant(restaurantRepository.findAll().getFirst());
+        assignment.setJobPosition(jobPositionRepository.findAll().getFirst());
+        assignment.setStartDate(LocalDate.of(2024, 1, 1));
+        assignmentRepository.saveAndFlush(assignment);
+
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.availableOn(LocalDate.now()));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Employee::getEmail)
+                .doesNotContain("enposte.test@wacdo.fr");
     }
 }

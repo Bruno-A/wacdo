@@ -14,10 +14,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 
 import net.exitvert.wacdo.models.Assignment;
+import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.models.Employee;
 import net.exitvert.wacdo.models.JobPosition;
 import net.exitvert.wacdo.models.Restaurant;
 import net.exitvert.wacdo.repositories.AssignmentRepository;
+import net.exitvert.wacdo.repositories.AssignmentSpecifications;
 import net.exitvert.wacdo.repositories.EmployeeRepository;
 import net.exitvert.wacdo.repositories.JobPositionRepository;
 import net.exitvert.wacdo.repositories.RestaurantRepository;
@@ -294,7 +296,7 @@ class AssignmentServiceTests {
         assertThat(current.jobPositionTitle()).isEqualTo("Équipier polyvalent");
         assertThat(current.startDate()).isEqualTo(LocalDate.of(2025, 2, 1));
         assertThat(current.endDate()).isNull();
-        assertThat(current.isCurrent()).isTrue();
+        assertThat(current.state()).isEqualTo(AssignmentState.ONGOING);
     }
 
     /**
@@ -352,7 +354,7 @@ class AssignmentServiceTests {
         assertThat(created.startDate()).isEqualTo(LocalDate.of(2026, 2, 1));
 
         Assignment saved = assignmentRepository.findById(created.id()).orElseThrow();
-        assertThat(saved.isActive()).isTrue();
+        assertThat(saved.getEndDate()).isNull();
         assertThat(saved.getRestaurant().getId()).isEqualTo(restaurant);
     }
 
@@ -508,6 +510,117 @@ class AssignmentServiceTests {
      */
     private Long jobPositionId() {
         return jobPositionRepository.findAll().getFirst().getId();
+    }
+
+    /**
+     * A rotation may be prepared in advance: the assignment that ends in the future releases the
+     * restaurant on the day it ends, and the collaborator comes back the day after.
+     */
+    @Test
+    void acceptsARotationPreparedInAdvance() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurant);
+
+        // The administrator closes the assignment: the collaborator leaves in two months.
+        LocalDate endDate = LocalDate.now().plusMonths(2);
+        assignmentService.edit(frite.getId(), assignment.getId(), assignment.getJobPosition().getId(),
+                assignment.getStartDate(), endDate);
+
+        // And he comes back the day after.
+        AssignmentSummary rotation = assignmentService.create(restaurant, frite.getId(), jobPositionId(),
+                endDate.plusDays(1));
+
+        assertThat(rotation.employeeLastName()).isEqualTo("FRITE");
+    }
+
+    /**
+     * An assignment that has not started yet overlaps the ones that start before it: the
+     * collaborator would be twice in the same team.
+     */
+    @Test
+    void refusesAnAssignmentThatOverlapsAPlannedOne() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee vacquin = employeeOf("VACQUIN");
+
+        assertThatThrownBy(() -> assignmentService.create(restaurant, vacquin.getId(), jobPositionId(),
+                LocalDate.now()))
+                .isInstanceOf(DuplicateAssignmentException.class)
+                .hasMessageContaining("VACQUIN");
+    }
+
+    /**
+     * The team of a restaurant holds the collaborators who are coming: the administrator prepared
+     * the rotation in advance.
+     */
+    @Test
+    void keepsTheCollaboratorsWhoAreComingInTheTeam() {
+        Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurantId("WacDO Lille - Vieux-Lille"),
+                null, null, null, 0);
+
+        assertThat(team.getTotalElements()).isEqualTo(2);
+        assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName)
+                .containsExactly("FRITE", "VACQUIN");
+        assertThat(team.getContent()).extracting(AssignmentSummary::isPlanned).containsExactly(false, true);
+    }
+
+    /**
+     * Closing an assignment writes the day the collaborator leaves the restaurant.
+     */
+    @Test
+    void closesAnAssignment() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurant);
+
+        LocalDate endDate = LocalDate.of(2027, 2, 28);
+        assignmentService.edit(frite.getId(), assignment.getId(), assignment.getJobPosition().getId(),
+                assignment.getStartDate(), endDate);
+
+        Assignment saved = assignmentRepository.findById(assignment.getId()).orElseThrow();
+        assertThat(saved.getEndDate()).isEqualTo(endDate);
+    }
+
+    /**
+     * An assignment is a period: it cannot end before it starts.
+     */
+    @Test
+    void refusesAnEndDateBeforeTheStartDate() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurant);
+
+        assertThatThrownBy(() -> assignmentService.edit(frite.getId(), assignment.getId(),
+                assignment.getJobPosition().getId(), LocalDate.of(2027, 3, 1), LocalDate.of(2027, 2, 28)))
+                .isInstanceOf(EndDateBeforeStartDateException.class);
+    }
+
+    /**
+     * An assignment that is over is the history of the collaborator: the history is read-only.
+     */
+    @Test
+    void refusesToEditAnAssignmentThatIsOver() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee alice = employeeOf("LAITUE");
+        Assignment assignment = assignmentOf(alice, restaurant);
+
+        // Alice worked in that restaurant twice, and both assignments ended.
+        assertThatThrownBy(() -> assignmentService.edit(alice.getId(), assignment.getId(),
+                assignment.getJobPosition().getId(), assignment.getStartDate(), LocalDate.now().plusYears(1)))
+                .isInstanceOf(ClosedAssignmentException.class);
+    }
+
+    /**
+     * The assignment of a collaborator in a restaurant.
+     *
+     * @param employee     the collaborator
+     * @param restaurantId identifier of the restaurant
+     * @return the assignment
+     */
+    private Assignment assignmentOf(Employee employee, Long restaurantId) {
+        return assignmentRepository.findAll(AssignmentSpecifications.forEmployee(employee.getId())
+                .and(AssignmentSpecifications.forRestaurant(restaurantId)))
+                .getFirst();
     }
 
     private Restaurant restaurant(String name) {

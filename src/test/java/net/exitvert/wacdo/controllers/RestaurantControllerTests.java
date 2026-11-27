@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.util.HtmlUtils;
 
+import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
@@ -375,7 +376,7 @@ class RestaurantControllerTests {
         when(restaurantService.findById(1L)).thenReturn(detail);
 
         AssignmentSummary assignment = new AssignmentSummary(10L, 2L, "LAITUE", "Alice", "Équipier polyvalent",
-                LocalDate.of(2025, 2, 1));
+                LocalDate.of(2025, 2, 1), AssignmentState.ONGOING);
         when(assignmentService.findActiveTeam(eq(1L), any(), any(), any(), anyInt()))
                 .thenReturn(new PageImpl<>(List.of(assignment), PageRequest.of(0, 10), 1));
     }

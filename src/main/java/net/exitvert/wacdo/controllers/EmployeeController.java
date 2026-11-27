@@ -48,6 +48,7 @@ public class EmployeeController {
      * @param lastName  searched in the last name, ignored when blank
      * @param firstName searched in the first name, ignored when blank
      * @param email     searched in the email, ignored when blank
+     * @param available whether the collaborators who are available are wanted
      * @param page      zero-based index of the requested page, negative values are read as the
      *                  first page
      * @param model     the model of the view
@@ -56,15 +57,17 @@ public class EmployeeController {
     @GetMapping("/employees")
     public String list(@RequestParam(required = false) String lastName,
             @RequestParam(required = false) String firstName, @RequestParam(required = false) String email,
+            @RequestParam(defaultValue = "false") boolean available,
             @RequestParam(defaultValue = "0") int page, Model model) {
 
-        Page<EmployeeSummary> results = employeeService.search(lastName, firstName, email, page);
+        Page<EmployeeSummary> results = employeeService.search(lastName, firstName, email, available, page);
 
         model.addAttribute("employees", results.getContent());
         model.addAttribute("page", results.getNumber());
         model.addAttribute("totalPages", results.getTotalPages());
         model.addAttribute("totalElements", results.getTotalElements());
-        model.addAttribute("panel", filterPanel(lastName, firstName, email));
+        model.addAttribute("available", available);
+        model.addAttribute("panel", filterPanel(lastName, firstName, email, available));
         return "employees/list";
     }
 
@@ -139,13 +142,15 @@ public class EmployeeController {
      * @param lastName  the criterion applied to the last name
      * @param firstName the criterion applied to the first name
      * @param email     the criterion applied to the email
+     * @param available whether the collaborators who are available are wanted
      * @return the panel the listing renders
      */
-    private FilterPanel filterPanel(String lastName, String firstName, String email) {
+    private FilterPanel filterPanel(String lastName, String firstName, String email, boolean available) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("lastName", lastName);
         criteria.put("firstName", firstName);
         criteria.put("email", email);
+        criteria.put("available", available ? "true" : null);
         return new FilterPanel("/employees", criteria);
     }
 }

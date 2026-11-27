@@ -1,5 +1,6 @@
 package net.exitvert.wacdo.services;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
@@ -33,15 +34,19 @@ public class EmployeeService {
 
     private final PasswordEncoder passwordEncoder;
 
+    private final Clock clock;
+
     /**
      * Builds the service holding the rules of the collaborators.
      *
      * @param employeeRepository the repository of the collaborators
      * @param passwordEncoder    the encoder hashing the passwords
+     * @param clock              the clock the current day is read from
      */
-    public EmployeeService(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder) {
+    public EmployeeService(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder, Clock clock) {
         this.employeeRepository = employeeRepository;
         this.passwordEncoder = passwordEncoder;
+        this.clock = clock;
     }
 
     /**
@@ -51,19 +56,29 @@ public class EmployeeService {
      * an empty criterion is ignored. The results are sorted by last name — the French way, the
      * case and the accents ignored — and paginated.
      *
+     * <p>When the availability is asked for, the collaborators who are available are returned
+     * instead of all of them: a collaborator is available when no assignment of his is running on
+     * the current day.
+     *
      * @param lastName   searched in the last name, ignored when blank
      * @param firstName  searched in the first name, ignored when blank
      * @param email      searched in the email, ignored when blank
+     * @param available  whether the collaborators who are available are wanted
      * @param pageNumber zero-based index of the requested page, negative values are read as the
      *                   first page
      * @return the page of collaborators matching the criteria
      */
-    public Page<EmployeeSummary> search(String lastName, String firstName, String email, int pageNumber) {
+    public Page<EmployeeSummary> search(String lastName, String firstName, String email, boolean available,
+            int pageNumber) {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
                 .and(EmployeeSpecifications.sortByLastName())
                 .and(EmployeeSpecifications.lastNameContains(lastName))
                 .and(EmployeeSpecifications.firstNameContains(firstName))
                 .and(EmployeeSpecifications.emailContains(email));
+
+        if (available) {
+            filters = filters.and(EmployeeSpecifications.availableOn(today()));
+        }
 
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
@@ -73,18 +88,18 @@ public class EmployeeService {
     /**
      * Returns the collaborators who can be assigned to the given restaurant.
      *
-     * <p>They are the collaborators who have not left the company and who have no assignment in
-     * post in that restaurant: the administrator cannot assign somebody twice to the same
-     * restaurant. They are sorted by last name — the French way, the case and the accents
-     * ignored — and they are not paginated: the screen that needs them fills a list of
-     * choices, and it needs them all.
+     * <p>They are the collaborators who have not left the company and who hold no assignment in
+     * that restaurant on the current day: the administrator cannot assign somebody twice to the
+     * same restaurant on the same period. They are sorted by last name — the French way, the case
+     * and the accents ignored — and they are not paginated: the screen that needs them fills a
+     * list of choices, and it needs them all.
      *
      * @param restaurantId identifier of the restaurant the collaborators would join
      * @return the collaborators who can be assigned to the restaurant
      */
     public List<EmployeeSummary> findAssignable(Long restaurantId) {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
-                .and(EmployeeSpecifications.notAssignedTo(restaurantId))
+                .and(EmployeeSpecifications.notAssignedTo(restaurantId, today()))
                 .and(EmployeeSpecifications.sortByLastName());
 
         return employeeRepository.findAll(filters).stream()
@@ -205,5 +220,14 @@ public class EmployeeService {
      */
     private static String upperCase(String text) {
         return text == null ? "" : text.toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * The current day, read from the clock of the application.
+     *
+     * @return the current day
+     */
+    private LocalDate today() {
+        return LocalDate.now(clock);
     }
 }

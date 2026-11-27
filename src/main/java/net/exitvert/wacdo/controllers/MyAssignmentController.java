@@ -36,8 +36,8 @@ public class MyAssignmentController {
     }
 
     /**
-     * Displays the assignments of the connected collaborator: the ones that are still running
-     * and the ones that ended.
+     * Displays the assignments of the connected collaborator: the ones that are running, the ones
+     * that have not started yet, and the ones that are over.
      *
      * @param principal the collaborator connected to the application
      * @param page      zero-based index of the requested page of the history, negative values are
@@ -56,6 +56,7 @@ public class MyAssignmentController {
 
         MyAssignments assignments = assignmentService.findMyAssignments(principal.getId(), page);
 
+        model.addAttribute("planned", assignments.planned());
         model.addAttribute("current", assignments.current());
         model.addAttribute("history", assignments.history().getContent());
         model.addAttribute("page", assignments.history().getNumber());

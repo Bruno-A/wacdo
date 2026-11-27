@@ -76,4 +76,58 @@ class FilterPanelTests {
         // encoded, the latter being essential to keep the parameter readable.
         assertThat(panel.urlWithPage(1)).isEqualTo("/restaurants?city=Ville%20d'%C3%89t%C3%A9%20%26%20Co&page=1");
     }
+
+    /**
+     * A criterion is added to the listing, and the other ones are kept: the link of the
+     * collaborators who are available drops the other criteria otherwise.
+     */
+    @Test
+    void appliesTheGivenCriterionAndKeepsTheOthers() {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("name", "Bastille");
+        criteria.put("available", null);
+
+        FilterPanel panel = new FilterPanel("/employees", criteria);
+
+        assertThat(panel.urlWith("available", "true")).isEqualTo("/employees?name=Bastille&available=true");
+    }
+
+    /**
+     * A criterion that is already applied is replaced, and not written twice.
+     */
+    @Test
+    void replacesTheCriterionThatIsAlreadyApplied() {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("name", "Bastille");
+        criteria.put("available", "true");
+
+        FilterPanel panel = new FilterPanel("/employees", criteria);
+
+        assertThat(panel.urlWith("available", "false")).isEqualTo("/employees?name=Bastille&available=false");
+    }
+
+    /**
+     * A criterion that is not applied yet is written alone.
+     */
+    @Test
+    void appliesACriterionThePanelDoesNotHoldYet() {
+        FilterPanel panel = new FilterPanel("/employees", new LinkedHashMap<>());
+
+        assertThat(panel.urlWith("available", "true")).isEqualTo("/employees?available=true");
+    }
+
+    /**
+     * The criterion that is dropped is the one the "all the collaborators" link carries: the other
+     * ones are kept.
+     */
+    @Test
+    void dropsTheAvailabilityAndKeepsTheOtherCriteria() {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("name", "Bastille");
+        criteria.put("available", "true");
+
+        FilterPanel panel = new FilterPanel("/employees", criteria);
+
+        assertThat(panel.urlWithout("available")).isEqualTo("/employees?name=Bastille");
+    }
 }

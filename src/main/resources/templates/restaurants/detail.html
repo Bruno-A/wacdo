@@ -106,7 +106,7 @@
                     <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                         <th class="pb-2 font-bold">Collaborateur</th>
                         <th class="pb-2 font-bold">Poste</th>
-                        <th class="pb-2 font-bold">Depuis le</th>
+                        <th class="pb-2 font-bold">Période</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -115,11 +115,19 @@
                             <span class="inline-flex items-center gap-2">
                                 <span th:replace="~{fragments/icon :: collaboratorIcon}"></span>
                                 <span th:text="${assignment.employeeLastName + ' ' + assignment.employeeFirstName}">Nom Prénom</span>
+                                <!-- The collaborator is coming: his assignment has not started yet. -->
+                                <span th:if="${assignment.isPlanned()}"
+                                      class="bg-amber-100 text-amber-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400">À venir</span>
                             </span>
                         </td>
                         <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
                         <td class="py-3 text-wacdo-muted font-medium">
-                            <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                            <span th:if="${assignment.isPlanned()}">à partir du
+                                <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                            </span>
+                            <span th:unless="${assignment.isPlanned()}">depuis le
+                                <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                            </span>
                         </td>
                     </tr>
                 </tbody>

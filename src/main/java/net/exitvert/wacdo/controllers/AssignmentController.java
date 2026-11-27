@@ -1,5 +1,8 @@
 package net.exitvert.wacdo.controllers;
 
+import java.time.Clock;
+import java.time.LocalDate;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -52,6 +55,8 @@ public class AssignmentController {
 
     private final JobPositionService jobPositionService;
 
+    private final Clock clock;
+
     /**
      * Builds the controller of the assignment screens.
      *
@@ -59,13 +64,15 @@ public class AssignmentController {
      * @param restaurantService  the service holding the rules of the restaurants
      * @param employeeService    the service holding the rules of the collaborators
      * @param jobPositionService the service holding the rules of the job positions
+     * @param clock              the clock the current day is read from
      */
     public AssignmentController(AssignmentService assignmentService, RestaurantService restaurantService,
-            EmployeeService employeeService, JobPositionService jobPositionService) {
+            EmployeeService employeeService, JobPositionService jobPositionService, Clock clock) {
         this.assignmentService = assignmentService;
         this.restaurantService = restaurantService;
         this.employeeService = employeeService;
         this.jobPositionService = jobPositionService;
+        this.clock = clock;
     }
 
     /**
@@ -80,7 +87,7 @@ public class AssignmentController {
      */
     @GetMapping("/restaurants/{restaurantId}/assignments/new")
     public String creationForm(@PathVariable Long restaurantId, Model model) {
-        return creationForm(restaurantId, new AssignmentForm(), model);
+        return creationForm(restaurantId, new AssignmentForm(LocalDate.now(clock)), model);
     }
 
     /**

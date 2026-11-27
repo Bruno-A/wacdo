@@ -1,5 +1,6 @@
 package net.exitvert.wacdo.services;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import net.exitvert.wacdo.models.Assignment;
+import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.models.Employee;
 import net.exitvert.wacdo.models.JobPosition;
 import net.exitvert.wacdo.models.Restaurant;
@@ -22,9 +24,14 @@ import net.exitvert.wacdo.repositories.RestaurantRepository;
 /**
  * Business logic of the assignments.
  *
- * <p>This layer owns the rules of the domain: which assignments are still running, who is in
- * post, and how the criteria of the searches combine. The controllers only translate an HTTP
- * request into a call to this service, and the repositories only talk to the database.
+ * <p>This layer owns the rules of the domain: which assignments are running, who is in post, and
+ * how the criteria of the searches combine. The controllers only translate an HTTP request into a
+ * call to this service, and the repositories only talk to the database.
+ *
+ * <p>An assignment is a period, and its state is derived from its two dates and from the day it
+ * is read on: an assignment that has not started yet is planned, one that is over is ended, and
+ * one that covers the day is running. The current day comes from the clock of the application, so
+ * that every screen reads the same day.
  */
 @Service
 @Transactional(readOnly = true)
@@ -41,6 +48,8 @@ public class AssignmentService {
 
     private final JobPositionRepository jobPositionRepository;
 
+    private final Clock clock;
+
     /**
      * Builds the service holding the rules of the assignments.
      *
@@ -48,21 +57,24 @@ public class AssignmentService {
      * @param restaurantRepository  the repository of the restaurants
      * @param employeeRepository    the repository of the collaborators
      * @param jobPositionRepository the repository of the job positions
+     * @param clock                 the clock the current day is read from
      */
     public AssignmentService(AssignmentRepository assignmentRepository, RestaurantRepository restaurantRepository,
-            EmployeeRepository employeeRepository, JobPositionRepository jobPositionRepository) {
+            EmployeeRepository employeeRepository, JobPositionRepository jobPositionRepository, Clock clock) {
         this.assignmentRepository = assignmentRepository;
         this.restaurantRepository = restaurantRepository;
         this.employeeRepository = employeeRepository;
         this.jobPositionRepository = jobPositionRepository;
+        this.clock = clock;
     }
 
     /**
      * Returns the assignments of the given collaborator.
      *
-     * <p>They come in two: the assignments that are still running, sorted by their start date,
-     * and the ones that ended, sorted by their end date — both the most recent one first. The
-     * history is paginated, the current assignments are not.
+     * <p>They come in three: the ones that are running, sorted by their start date, the ones that
+     * have not started yet, sorted by their start date too, and the ones that are over, sorted by
+     * their end date — the two most recent ones first. The history is paginated, the other two
+     * are not.
      *
      * <p>The collaborator is the connected one: the connection already proves that he has not
      * left the company, so the assignments of the other collaborators are never queried.
@@ -74,13 +86,20 @@ public class AssignmentService {
      */
     public MyAssignments findMyAssignments(Long employeeId, int pageNumber) {
 
+        LocalDate today = today();
+
         Specification<Assignment> current = AssignmentSpecifications.forEmployee(employeeId)
-                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.onGoing(today))
+                .and(AssignmentSpecifications.sortByStartDateDescending())
+                .and(AssignmentSpecifications.withRestaurant());
+
+        Specification<Assignment> planned = AssignmentSpecifications.forEmployee(employeeId)
+                .and(AssignmentSpecifications.planned(today))
                 .and(AssignmentSpecifications.sortByStartDateDescending())
                 .and(AssignmentSpecifications.withRestaurant());
 
         Specification<Assignment> history = AssignmentSpecifications.forEmployee(employeeId)
-                .and(AssignmentSpecifications.past())
+                .and(AssignmentSpecifications.ended(today))
                 .and(AssignmentSpecifications.sortByEndDateDescending())
                 .and(AssignmentSpecifications.withRestaurant());
 
@@ -88,22 +107,28 @@ public class AssignmentService {
 
         List<MyAssignmentSummary> currentAssignments = assignmentRepository.findAll(current)
                 .stream()
-                .map(MyAssignmentSummary::from)
+                .map(assignment -> MyAssignmentSummary.from(assignment, today))
+                .toList();
+
+        List<MyAssignmentSummary> plannedAssignments = assignmentRepository.findAll(planned)
+                .stream()
+                .map(assignment -> MyAssignmentSummary.from(assignment, today))
                 .toList();
 
         Page<MyAssignmentSummary> historyAssignments = assignmentRepository.findAll(history, pageRequest)
-                .map(MyAssignmentSummary::from);
+                .map(assignment -> MyAssignmentSummary.from(assignment, today));
 
-        return new MyAssignments(currentAssignments, historyAssignments);
+        return new MyAssignments(plannedAssignments, currentAssignments, historyAssignments);
     }
 
     /**
-     * Returns the team in post of the given restaurant.
+     * Returns the team of the given restaurant.
      *
-     * <p>Only the assignments that are still running are returned — an assignment that ended is
-     * a past one — and only the ones of a collaborator who has not left the company. The
-     * criteria combine: an empty criterion is ignored. The results are sorted by the name of the
-     * collaborator, the French way, and paginated.
+     * <p>The team holds the assignments that are not over: the ones that are running, and the ones
+     * that have not started yet — an administrator prepares a rotation in advance, and the
+     * collaborator who is coming is part of the team. Only the assignments of a collaborator who
+     * has not left the company are returned. The criteria combine: an empty criterion is ignored.
+     * The results are sorted by the name of the collaborator, the French way, and paginated.
      *
      * @param restaurantId  identifier of the restaurant
      * @param employeeName  searched in the name of the collaborator, ignored when blank
@@ -111,13 +136,15 @@ public class AssignmentService {
      * @param startDate     the date the assignment started on, ignored when {@code null}
      * @param pageNumber    zero-based index of the requested page, negative values are read as the
      *                      first page
-     * @return the page of the collaborators in post of the restaurant
+     * @return the page of the collaborators of the team of the restaurant
      */
     public Page<AssignmentSummary> findActiveTeam(Long restaurantId, String employeeName, String jobPosition,
             LocalDate startDate, int pageNumber) {
 
+        LocalDate today = today();
+
         Specification<Assignment> filters = AssignmentSpecifications.forRestaurant(restaurantId)
-                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.notEnded(today))
                 .and(AssignmentSpecifications.employeeNotDeleted())
                 .and(AssignmentSpecifications.employeeNameContains(employeeName))
                 .and(AssignmentSpecifications.jobPositionContains(jobPosition))
@@ -127,7 +154,8 @@ public class AssignmentService {
 
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
-        return assignmentRepository.findAll(filters, pageRequest).map(AssignmentSummary::from);
+        return assignmentRepository.findAll(filters, pageRequest)
+                .map(assignment -> AssignmentSummary.from(assignment, today));
     }
 
     /**
@@ -137,10 +165,10 @@ public class AssignmentService {
      * collaborator cannot be soft deleted, and the job position cannot be missing. The start
      * date is required, and it cannot precede the day the collaborator was hired.
      *
-     * <p>A collaborator is in post in a restaurant once: a second assignment in the same
-     * restaurant is refused. Only the assignments that are still running count, so a
-     * collaborator who left the restaurant and came back is a rotation, and his history stays
-     * valid.
+     * <p>A collaborator cannot be in two places at the same time in the same restaurant: the
+     * assignment is refused when he already holds one there on the period it covers. Two
+     * assignments whose periods do not overlap are a rotation: the collaborator leaves the
+     * restaurant and comes back, and his history stays valid.
      *
      * <p>A collaborator may hold several assignments at the same time, in different
      * restaurants: the application does not refuse a second one, and the administrator stays
@@ -156,7 +184,8 @@ public class AssignmentService {
      * @throws JobPositionNotFoundException     when no job position carries that identifier
      * @throws MissingStartDateException        when the assignment has no start date
      * @throws StartDateBeforeHireDateException when the assignment starts before the hire date
-     * @throws DuplicateAssignmentException     when the collaborator is already in post there
+     * @throws DuplicateAssignmentException     when the collaborator already holds an assignment
+     *                                         there on that period
      */
     @Transactional
     public AssignmentSummary create(Long restaurantId, Long employeeId, Long jobPositionId, LocalDate startDate) {
@@ -174,7 +203,7 @@ public class AssignmentService {
 
         checkStartDate(startDate, employee);
 
-        checkEmployeeIsNotAlreadyInPost(restaurantId, employeeId, employee, restaurant);
+        checkNoOverlap(restaurantId, employeeId, employee, restaurant, startDate, null, null);
 
         Assignment assignment = new Assignment();
         assignment.setRestaurant(restaurant);
@@ -182,29 +211,134 @@ public class AssignmentService {
         assignment.setJobPosition(jobPosition);
         assignment.setStartDate(startDate);
 
-        return AssignmentSummary.from(assignmentRepository.save(assignment));
+        return AssignmentSummary.from(assignmentRepository.save(assignment), today());
     }
 
     /**
-     * Checks that the collaborator is not already in post in the restaurant.
+     * Edits an assignment of a collaborator.
      *
-     * <p>Only the assignments that are still running count: the ones that ended are the history
-     * of the collaborator, and a rotation is a rotation.
+     * <p>Only the assignments that are not over are editable: an assignment that ended is the
+     * history of the collaborator, and the history is read-only.
+     *
+     * <p>The end date closes the assignment: it is the last day the collaborator works, and it
+     * cannot precede the start date. It may be in the future — that is how a rotation is
+     * prepared: the collaborator leaves on the 28th of February, and the administrator posts him
+     * again on the 1st of March. The period the assignment holds after the edition cannot
+     * overlap another assignment of the same collaborator in the same restaurant.
+     *
+     * @param employeeId    identifier of the collaborator the assignment belongs to
+     * @param assignmentId  identifier of the assignment being edited
+     * @param jobPositionId identifier of the job position the collaborator takes
+     * @param startDate     the day the collaborator joined the restaurant
+     * @param endDate       the day the collaborator left it, {@code null} when the assignment goes
+     *                      on
+     * @return the edited assignment
+     * @throws AssignmentNotFoundException      when no assignment of that collaborator carries that
+     *                                         identifier
+     * @throws ClosedAssignmentException        when the assignment is over
+     * @throws JobPositionNotFoundException     when no job position carries that identifier
+     * @throws MissingStartDateException        when the assignment has no start date
+     * @throws StartDateBeforeHireDateException when the assignment starts before the hire date
+     * @throws EndDateBeforeStartDateException  when the assignment ends before it starts
+     * @throws DuplicateAssignmentException     when the collaborator already holds an assignment
+     *                                         there on that period
+     */
+    @Transactional
+    public AssignmentSummary edit(Long employeeId, Long assignmentId, Long jobPositionId, LocalDate startDate,
+            LocalDate endDate) {
+
+        Assignment assignment = findEditableAssignment(employeeId, assignmentId);
+
+        Employee employee = assignment.getEmployee();
+
+        JobPosition jobPosition = jobPositionRepository.findById(jobPositionId)
+                .orElseThrow(() -> new JobPositionNotFoundException(jobPositionId));
+
+        checkStartDate(startDate, employee);
+
+        checkEndDate(startDate, endDate);
+
+        checkNoOverlap(assignment.getRestaurant().getId(), employeeId, employee, assignment.getRestaurant(),
+                startDate, endDate, assignmentId);
+
+        assignment.setJobPosition(jobPosition);
+        assignment.setStartDate(startDate);
+        assignment.setEndDate(endDate);
+
+        return AssignmentSummary.from(assignmentRepository.save(assignment), today());
+    }
+
+    /**
+     * Returns the assignment of a collaborator, for the screen that edits it.
+     *
+     * <p>Only the assignments that are not over are editable: an assignment that ended is the
+     * history of the collaborator, and the history is read-only.
+     *
+     * @param employeeId   identifier of the collaborator the assignment belongs to
+     * @param assignmentId identifier of the assignment
+     * @return the assignment to edit
+     * @throws AssignmentNotFoundException when no assignment of that collaborator carries that
+     *                                     identifier
+     * @throws ClosedAssignmentException   when the assignment is over
+     */
+    public EditableAssignment findEditable(Long employeeId, Long assignmentId) {
+        return EditableAssignment.from(findEditableAssignment(employeeId, assignmentId), today());
+    }
+
+    /**
+     * The assignment of a collaborator, when it can still be edited.
+     *
+     * @param employeeId   identifier of the collaborator the assignment belongs to
+     * @param assignmentId identifier of the assignment
+     * @return the assignment to edit
+     * @throws AssignmentNotFoundException when no assignment of that collaborator carries that
+     *                                     identifier
+     * @throws ClosedAssignmentException   when the assignment is over
+     */
+    private Assignment findEditableAssignment(Long employeeId, Long assignmentId) {
+        Assignment assignment = assignmentRepository.findById(assignmentId)
+                .filter(candidate -> candidate.getEmployee().getId().equals(employeeId))
+                .orElseThrow(() -> new AssignmentNotFoundException(assignmentId));
+
+        if (assignment.stateOn(today()) == AssignmentState.ENDED) {
+            throw new ClosedAssignmentException(assignment.getEmployee().getLastName() + " "
+                    + assignment.getEmployee().getFirstName(), assignment.getRestaurant().getName());
+        }
+
+        return assignment;
+    }
+
+    /**
+     * Checks that the collaborator does not already hold an assignment in the restaurant on the
+     * period the new one covers.
+     *
+     * <p>Two assignments overlap when they share at least one day: a collaborator cannot be twice
+     * in the same team on the same day. The assignment being edited is left out of the
+     * comparison, and the ones whose period is over do not count.
      *
      * @param restaurantId identifier of the restaurant the collaborator joins
      * @param employeeId   identifier of the collaborator being assigned
      * @param employee     the collaborator being assigned
      * @param restaurant   the restaurant the collaborator joins
-     * @throws DuplicateAssignmentException when the collaborator is already in post there
+     * @param startDate    the day the new assignment starts on
+     * @param endDate      the day the new assignment ends on, {@code null} when it goes on
+     * @param excludedId   identifier of the assignment to leave out, {@code null} when a new one is
+     *                     being created
+     * @throws DuplicateAssignmentException when the collaborator already holds an assignment there
+     *                                      on that period
      */
-    private void checkEmployeeIsNotAlreadyInPost(Long restaurantId, Long employeeId, Employee employee,
-            Restaurant restaurant) {
+    private void checkNoOverlap(Long restaurantId, Long employeeId, Employee employee, Restaurant restaurant,
+            LocalDate startDate, LocalDate endDate, Long excludedId) {
 
-        Specification<Assignment> alreadyInPost = AssignmentSpecifications.forRestaurant(restaurantId)
+        Specification<Assignment> overlapping = AssignmentSpecifications.forRestaurant(restaurantId)
                 .and(AssignmentSpecifications.forEmployee(employeeId))
-                .and(AssignmentSpecifications.active());
+                .and(AssignmentSpecifications.overlapping(startDate, endDate));
 
-        if (assignmentRepository.exists(alreadyInPost)) {
+        if (excludedId != null) {
+            overlapping = overlapping.and(AssignmentSpecifications.idNot(excludedId));
+        }
+
+        if (assignmentRepository.exists(overlapping)) {
             throw new DuplicateAssignmentException(employee.getLastName() + " " + employee.getFirstName(),
                     restaurant.getName());
         }
@@ -230,5 +364,30 @@ public class AssignmentService {
             throw new StartDateBeforeHireDateException(startDate,
                     employee.getLastName() + " " + employee.getFirstName(), employee.getHireDate());
         }
+    }
+
+    /**
+     * Checks that the assignment does not end before it starts.
+     *
+     * <p>An assignment is a period: it ends on the last day the collaborator works, and that day
+     * cannot be before the day he joined the restaurant.
+     *
+     * @param startDate the day the collaborator joined the restaurant
+     * @param endDate   the day the collaborator left it, {@code null} when the assignment goes on
+     * @throws EndDateBeforeStartDateException when the assignment ends before it starts
+     */
+    private void checkEndDate(LocalDate startDate, LocalDate endDate) {
+        if (endDate != null && endDate.isBefore(startDate)) {
+            throw new EndDateBeforeStartDateException(startDate, endDate);
+        }
+    }
+
+    /**
+     * The current day, read from the clock of the application.
+     *
+     * @return the current day
+     */
+    private LocalDate today() {
+        return LocalDate.now(clock);
     }
 }

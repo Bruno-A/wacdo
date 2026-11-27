@@ -34,22 +34,22 @@ class EmployeeServiceTests {
 
     @Test
     void returnsTheActiveCollaborators() {
-        Page<EmployeeSummary> results = employeeService.search(null, null, null, 0);
+        Page<EmployeeSummary> results = employeeService.search(null, null, null, false, 0);
 
-        assertThat(results.getTotalElements()).isEqualTo(14);
+        assertThat(results.getTotalElements()).isEqualTo(15);
         assertThat(namesOf(results)).isSorted()
                 .contains("FRITE Julie", "MCROY Ronald");
     }
 
     @Test
     void splitsTheCollaboratorsAcrossPages() {
-        Page<EmployeeSummary> first = employeeService.search(null, null, null, 0);
-        Page<EmployeeSummary> second = employeeService.search(null, null, null, 1);
-        Page<EmployeeSummary> last = employeeService.search(null, null, null, 2);
+        Page<EmployeeSummary> first = employeeService.search(null, null, null, false, 0);
+        Page<EmployeeSummary> second = employeeService.search(null, null, null, false, 1);
+        Page<EmployeeSummary> last = employeeService.search(null, null, null, false, 2);
 
         assertThat(first.getTotalPages()).isEqualTo(2);
         assertThat(first.getContent()).hasSize(10);
-        assertThat(second.getContent()).hasSize(4);
+        assertThat(second.getContent()).hasSize(5);
         assertThat(last.getContent()).isEmpty();
     }
 
@@ -57,25 +57,52 @@ class EmployeeServiceTests {
     void neverRepeatsACollaboratorAcrossPages() {
         List<String> names = new ArrayList<>();
         for (int page = 0; page < 2; page++) {
-            names.addAll(namesOf(employeeService.search(null, null, null, page)));
+            names.addAll(namesOf(employeeService.search(null, null, null, false, page)));
         }
 
-        assertThat(names).hasSize(14).doesNotHaveDuplicates()
+        assertThat(names).hasSize(15).doesNotHaveDuplicates()
                 .contains("MCROY Ronald");
     }
 
     @Test
     void ignoresBlankFilterCriteria() {
-        Page<EmployeeSummary> results = employeeService.search("", "  ", null, 0);
+        Page<EmployeeSummary> results = employeeService.search("", "  ", null, false, 0);
 
-        assertThat(results.getTotalElements()).isEqualTo(14);
+        assertThat(results.getTotalElements()).isEqualTo(15);
     }
 
     @Test
     void combinesTheFilterCriteria() {
-        Page<EmployeeSummary> results = employeeService.search("mcroy", "ronald", "wacdo.fr", 0);
+        Page<EmployeeSummary> results = employeeService.search("mcroy", "ronald", "wacdo.fr", false, 0);
 
         assertThat(results.getContent()).extracting(EmployeeSummary::lastName).containsExactly("MCROY");
+    }
+
+    /**
+     * A collaborator is available when no assignment of his is running on the current day: he has
+     * none at all, or the one he has has not started yet.
+     */
+    @Test
+    void returnsTheCollaboratorsWhoAreAvailable() {
+        Page<EmployeeSummary> results = employeeService.search(null, null, null, true, 0);
+
+        assertThat(results.getTotalElements()).isEqualTo(2);
+        assertThat(results.getContent()).extracting(EmployeeSummary::lastName)
+                .containsExactly("PATATE", "VACQUIN");
+    }
+
+    /**
+     * The availability is a criterion like the others: it combines with the text filters.
+     */
+    @Test
+    void combinesTheAvailabilityWithTheOtherCriteria() {
+        Page<EmployeeSummary> results = employeeService.search("vacquin", null, null, true, 0);
+
+        assertThat(results.getContent()).extracting(EmployeeSummary::lastName).containsExactly("VACQUIN");
+
+        Page<EmployeeSummary> none = employeeService.search("mcroy", null, null, true, 0);
+
+        assertThat(none.getContent()).isEmpty();
     }
 
     /**
@@ -83,7 +110,7 @@ class EmployeeServiceTests {
      */
     @Test
     void filtersOnFirstNameIgnoringTheAccents() {
-        Page<EmployeeSummary> results = employeeService.search(null, "chloe", null, 0);
+        Page<EmployeeSummary> results = employeeService.search(null, "chloe", null, false, 0);
 
         assertThat(results.getContent()).extracting(EmployeeSummary::firstName).containsExactly("Chloé");
     }
@@ -97,7 +124,7 @@ class EmployeeServiceTests {
         employeeRepository.saveAndFlush(employee("Émile", "emile.testa@wacdo.fr"));
         employeeRepository.saveAndFlush(employee("Zola", "zola.testa@wacdo.fr"));
 
-        Page<EmployeeSummary> results = employeeService.search(null, "Testa", null, 0);
+        Page<EmployeeSummary> results = employeeService.search(null, "Testa", null, false, 0);
 
         assertThat(results.getContent()).extracting(EmployeeSummary::lastName)
                 .containsExactly("Émile", "Zola");
@@ -118,9 +145,9 @@ class EmployeeServiceTests {
         deleted.setDeletedAt(LocalDateTime.now());
         employeeRepository.saveAndFlush(deleted);
 
-        Page<EmployeeSummary> results = employeeService.search(null, null, null, 0);
+        Page<EmployeeSummary> results = employeeService.search(null, null, null, false, 0);
 
-        assertThat(results.getTotalElements()).isEqualTo(13);
+        assertThat(results.getTotalElements()).isEqualTo(14);
         assertThat(results.getContent()).extracting(EmployeeSummary::lastName)
                 .doesNotContain(deleted.getLastName());
     }
@@ -139,7 +166,7 @@ class EmployeeServiceTests {
         List<EmployeeSummary> collaborators = employeeService.findAssignable(restaurant);
 
         // Alice LAITUE is in post in that restaurant: she is not proposed.
-        assertThat(collaborators).hasSize(12);
+        assertThat(collaborators).hasSize(13);
         assertThat(collaborators).extracting(EmployeeSummary::lastName).doesNotContain("LAITUE");
         assertThat(collaborators).extracting(EmployeeSummary::lastName).doesNotContain(deleted.getLastName());
         assertThat(collaborators).extracting(EmployeeSummary::lastName).isSorted();
@@ -170,7 +197,7 @@ class EmployeeServiceTests {
 
     @Test
     void readsANegativePageNumberAsTheFirstPage() {
-        Page<EmployeeSummary> results = employeeService.search(null, null, null, -1);
+        Page<EmployeeSummary> results = employeeService.search(null, null, null, false, -1);
 
         assertThat(results.getNumber()).isZero();
         assertThat(results.getContent()).hasSize(10);
@@ -178,7 +205,7 @@ class EmployeeServiceTests {
 
     @Test
     void exposesTheAdminFlagWithoutThePassword() {
-        EmployeeSummary summary = employeeService.search("mcroy", null, null, 0).getContent().getFirst();
+        EmployeeSummary summary = employeeService.search("mcroy", null, null, false, 0).getContent().getFirst();
 
         assertThat(summary.email()).isEqualTo("ronald.mcroy@wacdo.fr");
         assertThat(summary.admin()).isTrue();

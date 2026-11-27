@@ -25,12 +25,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.util.HtmlUtils;
 
+import net.exitvert.wacdo.configurations.TimeConfiguration;
+import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
 import net.exitvert.wacdo.services.DuplicateAssignmentException;
@@ -48,6 +51,7 @@ import net.exitvert.wacdo.services.StartDateBeforeHireDateException;
 
 @WebMvcTest(AssignmentController.class)
 @AutoConfigureMockMvc
+@Import(TimeConfiguration.class)
 @WithMockUser(roles = "ADMIN")
 class AssignmentControllerTests {
 
@@ -173,7 +177,7 @@ class AssignmentControllerTests {
         givenTheRestaurantAndTheChoices();
         when(assignmentService.create(eq(1L), eq(2L), eq(1L), eq(LocalDate.of(2026, 2, 1))))
                 .thenReturn(new AssignmentSummary(10L, 2L, "DURAND", "Camille", "Équipier polyvalent",
-                        LocalDate.of(2026, 2, 1)));
+                        LocalDate.of(2026, 2, 1), AssignmentState.ONGOING));
 
         mockMvc.perform(post("/restaurants/1/assignments").with(csrf())
                         .param("employeeId", "2")
@@ -255,8 +259,8 @@ class AssignmentControllerTests {
     }
 
     /**
-     * A collaborator who is already in post in the restaurant cannot be assigned again: the
-     * form is displayed again, with the reason of the refusal.
+     * A collaborator who already holds an assignment in the restaurant cannot be assigned again
+     * on the same period: the form is displayed again, with the reason of the refusal.
      */
     @Test
     void refusesToCreateASecondAssignmentInTheSameRestaurant() throws Exception {
@@ -269,8 +273,8 @@ class AssignmentControllerTests {
                 .param("jobPositionId", "1")
                 .param("startDate", "2026-02-01"));
 
-        assertThat(html).contains("Le collaborateur « DURAND Camille » a déjà une affectation en poste "
-                + "dans le restaurant « WacDO Paris - Bastille ».");
+        assertThat(html).contains("Le collaborateur « DURAND Camille » a déjà une affectation "
+                + "dans le restaurant « WacDO Paris - Bastille » sur cette période.");
     }
 
     /**

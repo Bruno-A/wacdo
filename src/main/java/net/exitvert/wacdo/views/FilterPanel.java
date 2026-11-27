@@ -68,7 +68,7 @@ public class FilterPanel {
      * @return the URL of the listing without that criterion
      */
     public String urlWithout(String name) {
-        return build(name, null);
+        return build(name, null, null, null);
     }
 
     /**
@@ -81,13 +81,28 @@ public class FilterPanel {
     }
 
     /**
+     * The URL of the listing, with the given criterion applied.
+     *
+     * <p>It is the counterpart of {@link #urlWithout(String)}: it adds a criterion, or it replaces
+     * the value of the one that is already applied, and it keeps the other ones. The listing uses
+     * it to turn a criterion on — the filter of the collaborators who are available, for instance.
+     *
+     * @param name  the name of the criterion to apply
+     * @param value the value applied to the criterion
+     * @return the URL of the listing with that criterion
+     */
+    public String urlWith(String name, String value) {
+        return build(null, null, name, value);
+    }
+
+    /**
      * The URL of the listing with the current criteria, on the given page.
      *
      * @param page the zero-based index of the requested page
      * @return the URL of the listing on that page
      */
     public String urlWithPage(int page) {
-        return build(null, page);
+        return build(null, page, null, null);
     }
 
     /**
@@ -96,18 +111,36 @@ public class FilterPanel {
      * @param excluded the name of the criterion to drop, {@code null} when none is dropped
      * @param page     the zero-based index of the requested page, {@code null} when the page is
      *                 left out
+     * @param replaced the name of the criterion to apply, {@code null} when none is applied
+     * @param value    the value applied to that criterion, {@code null} when none is applied
      * @return the URL of the listing
      */
-    private String build(String excluded, Integer page) {
+    private String build(String excluded, Integer page, String replaced, String value) {
         StringBuilder url = new StringBuilder(path);
         boolean first = true;
+        boolean replacedApplied = false;
 
         for (Map.Entry<String, String> criterion : criteria.entrySet()) {
-            if (criterion.getKey().equals(excluded) || !hasValue(criterion.getKey())) {
+            String name = criterion.getKey();
+            String applied = criterion.getValue();
+
+            if (name.equals(replaced)) {
+                applied = value;
+                replacedApplied = true;
+            }
+
+            if (name.equals(excluded) || !hasText(applied)) {
                 continue;
             }
-            url.append(first ? "?" : "&").append(criterion.getKey()).append('=')
-                    .append(UriUtils.encodeQueryParam(criterion.getValue(), StandardCharsets.UTF_8));
+
+            url.append(first ? "?" : "&").append(name).append('=')
+                    .append(UriUtils.encodeQueryParam(applied, StandardCharsets.UTF_8));
+            first = false;
+        }
+
+        if (replaced != null && !replacedApplied && hasText(value)) {
+            url.append(first ? "?" : "&").append(replaced).append('=')
+                    .append(UriUtils.encodeQueryParam(value, StandardCharsets.UTF_8));
             first = false;
         }
 
@@ -116,5 +149,15 @@ public class FilterPanel {
         }
 
         return url.toString();
+    }
+
+    /**
+     * Whether the given text carries something.
+     *
+     * @param text the text to read
+     * @return {@code true} when the text is neither null nor blank
+     */
+    private static boolean hasText(String text) {
+        return text != null && !text.isBlank();
     }
 }

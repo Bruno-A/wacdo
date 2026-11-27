@@ -24,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import net.exitvert.wacdo.configurations.CollaboratorPrincipal;
+import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.models.Role;
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.MyAssignmentSummary;
@@ -52,12 +53,13 @@ class MyAssignmentControllerTests {
 
     private void givenTheAssignmentsOfAlice() {
         MyAssignmentSummary current = new MyAssignmentSummary(1L, "WacDO Bordeaux - Lac", "Bordeaux",
-                "Équipier polyvalent", LocalDate.of(2025, 2, 1), null);
+                "Équipier polyvalent", LocalDate.of(2025, 2, 1), null, AssignmentState.ONGOING);
         MyAssignmentSummary history = new MyAssignmentSummary(2L, "WacDO Paris - Bastille", "Paris",
-                "Équipier polyvalent", LocalDate.of(2022, 6, 20), LocalDate.of(2024, 12, 31));
+                "Équipier polyvalent", LocalDate.of(2022, 6, 20), LocalDate.of(2024, 12, 31),
+                AssignmentState.ENDED);
 
         when(assignmentService.findMyAssignments(eq(ALICE_ID), anyInt()))
-                .thenReturn(new MyAssignments(List.of(current),
+                .thenReturn(new MyAssignments(List.of(), List.of(current),
                         new PageImpl<>(List.of(history), PageRequest.of(0, 10), 1)));
     }
 

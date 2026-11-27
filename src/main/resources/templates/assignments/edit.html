@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Modifier une affectation')}"></head>
+<body class="bg-wacdo-bg text-wacdo-dark min-h-full flex flex-col">
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="max-w-3xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
+
+    <a th:href="${cancel}"
+       class="inline-block bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm mb-4">
+        ← Retour à la liste
+    </a>
+
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Modifier l'affectation</h2>
+        <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
+            La fonction et la date de début sont obligatoires. La date de fin est facultative : une
+            affectation sans date de fin se poursuit. Elle ne peut pas précéder la date de début,
+            et elle peut être dans le futur — c'est ainsi qu'une rotation se prépare.
+        </p>
+
+        <!--
+            The collaborator and the restaurant belong to the assignment: they are displayed, and
+            they cannot be changed. The edit works on the period, and on the job position.
+        -->
+        <div class="bg-wacdo-bg rounded-xl border-2 border-wacdo-dark p-4 mb-6">
+            <p class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Collaborateur</p>
+            <p class="font-bold text-lg mt-1" th:text="${assignment.employeeName}">Nom Prénom</p>
+            <p class="text-xs text-wacdo-muted font-medium mt-0.5" th:text="${assignment.restaurantName}">
+                Restaurant
+            </p>
+        </div>
+
+        <!--
+            The label, the field and the error message are siblings inside a single container:
+            a field nested in an extra element loses its role in the accessibility tree, and
+            screen readers stop announcing it.
+
+            The first field takes the focus when the page opens, so that the user can choose
+            without clicking it first. The autofocus attribute is enough for that: the
+            application has no JavaScript.
+        -->
+        <form th:object="${form}" th:action="${action}" method="post" class="space-y-4">
+            <div>
+                <label for="jobPositionId" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Fonction</label>
+                <select id="jobPositionId" th:field="*{jobPositionId}" autofocus
+                        class="w-full cartoon-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                    <option value="">— Sélectionner une fonction —</option>
+                    <option th:each="jobPosition : ${jobPositions}" th:value="${jobPosition.id}"
+                            th:text="${jobPosition.title}">Équipier polyvalent</option>
+                </select>
+                <p th:if="${#fields.hasErrors('jobPositionId')}" th:errors="*{jobPositionId}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    La fonction est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="startDate" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Date de début</label>
+                <input type="date" id="startDate" th:field="*{startDate}"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    La date de début est obligatoire.
+                </p>
+            </div>
+
+            <div>
+                <label for="endDate" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Date de fin</label>
+                <input type="date" id="endDate" th:field="*{endDate}"
+                       class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
+                <p class="text-xs text-wacdo-muted mt-1">
+                    Le dernier jour du collaborateur dans le restaurant. Laissez la vide si
+                    l'affectation se poursuit.
+                </p>
+                <p th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"
+                   class="text-sm text-wacdo-danger font-semibold mt-1">
+                    La date de fin est invalide.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+                <button type="submit"
+                        class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Enregistrer
+                </button>
+                <a th:href="${cancel}"
+                   class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

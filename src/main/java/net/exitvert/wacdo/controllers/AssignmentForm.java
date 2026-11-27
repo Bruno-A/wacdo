@@ -33,12 +33,26 @@ public class AssignmentForm {
     private LocalDate startDate;
 
     /**
-     * Builds an empty form, for the creation of an assignment.
+     * Builds the empty form the browser sends back.
      *
-     * <p>The start date is the current date: a collaborator joins a restaurant most often
-     * today, and the field stays editable.
+     * <p>Spring binds the request parameters into a form it builds itself, and it needs a
+     * constructor without argument to do so. The start date is then the one the user typed, or
+     * nothing at all when he left the field empty.
      */
     public AssignmentForm() {
-        this.startDate = LocalDate.now();
+        this.startDate = null;
+    }
+
+    /**
+     * Builds the form for the creation of an assignment.
+     *
+     * <p>The start date is the current date: a collaborator joins a restaurant most often
+     * today, and the field stays editable. The current day comes from the clock of the
+     * application, so that the screen and the rules of the domain read the same day.
+     *
+     * @param startDate the day the collaborator joins the restaurant
+     */
+    public AssignmentForm(LocalDate startDate) {
+        this.startDate = startDate;
     }
 }

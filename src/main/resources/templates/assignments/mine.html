@@ -12,7 +12,49 @@
             <span th:replace="~{fragments/icon :: assignmentIcon}"></span> Mes affectations
         </h2>
         <p class="text-sm text-wacdo-muted font-medium mt-0.5">
-            Vos affectations en cours et votre parcours chez WacDO.
+            Vos affectations en cours, celles qui démarrent, et votre parcours chez WacDO.
+        </p>
+    </div>
+
+    <!--
+        The assignments that have not started yet: the collaborator is coming, and he is not in
+        post yet. The screen is read-only, so there is nothing to do with them.
+    -->
+    <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h3 class="brand-font text-xl font-bold text-wacdo-dark">Affectations à venir</h3>
+                <p class="text-sm text-wacdo-muted font-medium mt-0.5"
+                   th:text="${#lists.size(planned)} + ' affectation(s) à venir'">0</p>
+            </div>
+        </div>
+
+        <table class="w-full mt-4 text-sm">
+            <thead>
+                <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
+                    <th class="pb-2 font-bold">Restaurant</th>
+                    <th class="pb-2 font-bold">Poste</th>
+                    <th class="pb-2 font-bold">À partir du</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="assignment : ${planned}" class="border-t-2 border-dashed border-wacdo-muted/30">
+                    <td class="py-3 font-bold">
+                        <span class="inline-flex items-center gap-2">
+                            <span th:replace="~{fragments/icon :: restaurantIcon}"></span>
+                            <span th:text="${assignment.restaurantName}">Restaurant</span>
+                        </span>
+                    </td>
+                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                    <td class="py-3 text-wacdo-muted font-medium">
+                        <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p th:if="${#lists.isEmpty(planned)}" class="text-sm text-wacdo-muted font-medium mt-4">
+            Vous n'avez aucune affectation prévue.
         </p>
     </div>
 

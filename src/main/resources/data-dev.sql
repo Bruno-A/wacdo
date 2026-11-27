@@ -76,6 +76,14 @@ INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, passwor
     ('CHEVALIER', 'Léa', 'lea.chevalier@wacdo.fr', DATE '2020-07-06', FALSE, NULL),
     ('GAUTHIER', 'Antoine', 'antoine.gauthier@wacdo.fr', DATE '2023-12-11', FALSE, NULL);
 
+-- The collaborator who is available today, but already scheduled for later: he shows the
+-- planned state of an assignment, and the availability the application reads.
+--
+-- He comes last, so that the assignments referring to the collaborators by their identifier
+-- keep the identifiers they have.
+INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
+VALUES ('VACQUIN', 'Sylvie', 'sylvie.vacquin@wacdo.fr', DATE '2025-09-15', FALSE, NULL);
+
 -- Current assignments (end_date IS NULL)
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
 VALUES (DATE '2024-01-01', NULL, 1, 1, 2);
@@ -121,6 +129,17 @@ INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_po
     (DATE '2025-05-12', NULL, 11, 1, 3),
     (DATE '2025-08-04', NULL, 6, 1, 1),
     (DATE '2025-10-20', NULL, 10, 1, 3);
+
+-- The assignment that has not started yet
+--
+-- The collaborator is available today, and the team of the restaurant holds him already: the
+-- administrator prepared the rotation in advance.
+--
+-- The start date is relative, so that the assignment stays in the future whatever the day the
+-- demonstration runs. The syntax is the one of H2, and this file is only loaded by the
+-- development profile.
+INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
+VALUES (DATEADD('MONTH', 3, CURRENT_DATE), NULL, 15, 3, 3);
 
 -- Past assignments of that restaurant (history)
 --

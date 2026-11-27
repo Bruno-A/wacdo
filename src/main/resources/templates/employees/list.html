@@ -34,10 +34,27 @@
                 <h2 class="brand-font text-2xl font-bold text-wacdo-dark"><span th:replace="~{fragments/icon :: collaboratorIcon}"></span> Gestion des Collaborateurs</h2>
                 <p class="text-sm text-wacdo-muted font-medium mt-0.5" th:text="${totalElements} + ' collaborateur(s)'">0</p>
             </div>
-            <a th:href="@{/employees/new}"
-               class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
-                + Nouveau collaborateur
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <!--
+                    The quick filter of the availability: the collaborators who are available are
+                    the ones who hold no assignment running today. The two links are plain links:
+                    the application has no JavaScript.
+                -->
+                <a th:href="${panel.urlWithout('available')}"
+                   th:classappend="${available} ? 'bg-white hover:bg-stone-50' : 'bg-wacdo-yellow'"
+                   class="text-wacdo-dark font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Tous les collaborateurs
+                </a>
+                <a th:href="${panel.urlWith('available', 'true')}"
+                   th:classappend="${available} ? 'bg-wacdo-yellow' : 'bg-white hover:bg-stone-50'"
+                   class="text-wacdo-dark font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    Collaborateurs disponibles
+                </a>
+                <a th:href="@{/employees/new}"
+                   class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    + Nouveau collaborateur
+                </a>
+            </div>
         </div>
 
         <div th:if="${successMessage}"
@@ -55,7 +72,10 @@
                             <h3 class="font-bold text-lg" th:text="${employee.lastName + ' ' + employee.firstName}">Nom Prénom</h3>
                             <span th:if="${employee.admin}"
                                   class="bg-red-100 text-wacdo-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-red">ADMIN</span>
-                            <span class="bg-green-100 text-wacdo-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-success flex items-center gap-1">🟢 Actif</span>
+                            <span th:if="${available}"
+                                  class="bg-amber-100 text-amber-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-400 flex items-center gap-1">🟡 Disponible</span>
+                            <span th:unless="${available}"
+                                  class="bg-green-100 text-wacdo-success text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-success flex items-center gap-1">🟢 Actif</span>
                         </div>
                         <p class="text-sm text-wacdo-muted font-medium">
                             <span th:text="${employee.email}">email</span> • Embauché le
@@ -66,7 +86,8 @@
             </article>
 
             <p th:if="${#lists.isEmpty(employees)}" class="text-sm text-wacdo-muted font-medium">
-                Aucun collaborateur ne correspond aux filtres.
+                <span th:if="${available}">Aucun collaborateur disponible ne correspond aux filtres.</span>
+                <span th:unless="${available}">Aucun collaborateur ne correspond aux filtres.</span>
             </p>
         </div>
 

@@ -1,10 +1,13 @@
 package net.exitvert.wacdo.repositories;
 
+import java.time.LocalDate;
+
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Path;
 
 import net.exitvert.wacdo.models.Assignment;
 import net.exitvert.wacdo.models.Employee;
@@ -24,8 +27,7 @@ public final class EmployeeSpecifications {
     }
 
     /**
-     * Restrict the query to the collaborators who have no assignment in post in the given
-     * restaurant.
+     * Restrict the query to the collaborators who are not in post in the given restaurant.
      *
      * <p>It is a left join that keeps the rows without a match: the collaborators who are not
      * in post in that restaurant are kept, and the ones who are are left aside.
@@ -34,18 +36,50 @@ public final class EmployeeSpecifications {
      * collaborator who is in post in another restaurant is not in post in this one, and he
      * stays in the listing.
      *
+     * <p>A collaborator holds the restaurant as long as one of his assignments there is not over
+     * on the given day: the one that is running, and the one that has not started yet.
+     *
      * @param restaurantId identifier of the restaurant, ignored when {@code null}
+     * @param date         the day the collaborators are read on
      * @return the specification of the collaborators who are not in post in the restaurant
      */
-    public static Specification<Employee> notAssignedTo(Long restaurantId) {
+    public static Specification<Employee> notAssignedTo(Long restaurantId, LocalDate date) {
         return (root, query, builder) -> {
             if (restaurantId == null) {
                 return builder.conjunction();
             }
 
             Join<Assignment, Employee> assignments = root.join("assignments", JoinType.LEFT);
+            Path<LocalDate> end = assignments.get("endDate");
             assignments.on(builder.equal(assignments.get("restaurant").get("id"), restaurantId),
-                    builder.isNull(assignments.get("endDate")));
+                    builder.or(
+                            builder.isNull(end),
+                            builder.greaterThanOrEqualTo(end, date)));
+
+            return builder.isNull(assignments.get("id"));
+        };
+    }
+
+    /**
+     * Restrict the query to the collaborators who are available on the given day.
+     *
+     * <p>A collaborator is available when no assignment of his is running on that day: he has
+     * none at all, or all of them have not started yet, or all of them are over. It is a left
+     * join that keeps the rows without a match, and the conditions of the join sit in its ON
+     * clause, and not in the WHERE clause.
+     *
+     * @param date the day the collaborators are read on
+     * @return the specification of the collaborators who are available on that day
+     */
+    public static Specification<Employee> availableOn(LocalDate date) {
+        return (root, query, builder) -> {
+            Join<Assignment, Employee> assignments = root.join("assignments", JoinType.LEFT);
+            Path<LocalDate> start = assignments.get("startDate");
+            Path<LocalDate> end = assignments.get("endDate");
+            assignments.on(builder.lessThanOrEqualTo(start, date),
+                    builder.or(
+                            builder.isNull(end),
+                            builder.greaterThanOrEqualTo(end, date)));
 
             return builder.isNull(assignments.get("id"));
         };

@@ -63,7 +63,7 @@ class EmployeeControllerTests {
                 .map(name -> new EmployeeSummary(1L, name, "Marie", "marie@wacdo.fr",
                         java.time.LocalDate.of(2021, 3, 15), false))
                 .toList();
-        when(employeeService.search(any(), any(), any(), anyInt()))
+        when(employeeService.search(any(), any(), any(), anyBoolean(), anyInt()))
                 .thenReturn(new PageImpl<>(collaborators, PageRequest.of(0, 10), 14));
     }
 
@@ -201,6 +201,48 @@ class EmployeeControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Nouveau collaborateur")))
                 .andExpect(content().string(Matchers.containsString("href=\"/employees/new\"")));
+    }
+
+    /**
+     * The acceptance criteria ask for a dedicated button for the collaborators who are available.
+     */
+    @Test
+    void offersAButtonForTheCollaboratorsWhoAreAvailable() throws Exception {
+        givenCollaborators("DURAND Camille");
+
+        mockMvc.perform(get("/employees"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Collaborateurs disponibles")))
+                .andExpect(content().string(Matchers.containsString("href=\"/employees?available=true\"")));
+    }
+
+    /**
+     * The availability is a criterion of the listing: it is given to the service, and it is kept
+     * by the links of the panel.
+     */
+    @Test
+    void asksTheServiceForTheCollaboratorsWhoAreAvailable() throws Exception {
+        givenCollaborators("DURAND Camille");
+
+        mockMvc.perform(get("/employees").param("available", "true"))
+                .andExpect(status().isOk());
+
+        verify(employeeService).search(null, null, null, true, 0);
+    }
+
+    /**
+     * The listing of the collaborators who are available tells it: the badge is the one of a
+     * collaborator who is available, and not the one of an active collaborator.
+     */
+    @Test
+    void showsTheAvailableBadgeWhenTheListingIsFiltered() throws Exception {
+        givenCollaborators("DURAND Camille");
+
+        String html = mockMvc.perform(get("/employees").param("available", "true"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Disponible");
+        assertThat(html).doesNotContain("🟢 Actif");
     }
 
     @Test

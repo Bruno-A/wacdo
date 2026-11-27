@@ -27,7 +27,7 @@ class AssignmentRepositoryTests {
 
     @Test
     void demoDataIsSeededInDevelopment() {
-        assertThat(assignmentRepository.count()).isEqualTo(21);
+        assertThat(assignmentRepository.count()).isEqualTo(22);
     }
 
     /**
@@ -37,7 +37,7 @@ class AssignmentRepositoryTests {
     @Test
     void filtersOnTheRestaurantAndOnTheRunningAssignments() {
         Specification<Assignment> filters = AssignmentSpecifications.forRestaurant(1L)
-                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.notEnded(LocalDate.now()))
                 .and(AssignmentSpecifications.sortByEmployeeName());
 
         assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 20)))
@@ -57,7 +57,7 @@ class AssignmentRepositoryTests {
         employeeRepository.saveAndFlush(mcroi);
 
         Specification<Assignment> filters = AssignmentSpecifications.forRestaurant(1L)
-                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.notEnded(LocalDate.now()))
                 .and(AssignmentSpecifications.employeeNotDeleted());
 
         assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 10)))
@@ -101,7 +101,7 @@ class AssignmentRepositoryTests {
     @Test
     void fetchesTheTeamWithoutDuplicatingTheAssignments() {
         Specification<Assignment> filters = AssignmentSpecifications.forRestaurant(1L)
-                .and(AssignmentSpecifications.active())
+                .and(AssignmentSpecifications.notEnded(LocalDate.now()))
                 .and(AssignmentSpecifications.withTeam());
 
         assertThat(assignmentRepository.findAll(filters, PageRequest.of(0, 20))).hasSize(11);

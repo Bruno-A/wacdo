@@ -3,6 +3,9 @@ package net.exitvert.wacdo.repositories;
 import java.time.LocalDate;
 import java.util.List;
 
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Predicate;
+
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -11,6 +14,46 @@ import net.exitvert.wacdo.models.Assignment;
 public final class AssignmentSpecifications {
 
     private AssignmentSpecifications() {
+    }
+
+    /**
+     * Restrict the query to the assignments that overlap the given period.
+     *
+     * <p>Two periods overlap when they share at least one day: the assignment is over when the
+     * given period starts after it ended, and the given period is over when it ends before the
+     * assignment started. A period without an end date goes on, and it overlaps everything that
+     * starts after it.
+     *
+     * @param startDate the day the period starts on
+     * @param endDate   the day the period ends on, {@code null} when it goes on
+     * @return the specification of the assignments that overlap the period
+     */
+    public static Specification<Assignment> overlapping(LocalDate startDate, LocalDate endDate) {
+        return (root, query, builder) -> {
+            Path<LocalDate> existingEnd = root.get("endDate");
+            Predicate stillRunning = builder.or(
+                    builder.isNull(existingEnd),
+                    builder.greaterThanOrEqualTo(existingEnd, startDate));
+
+            if (endDate == null) {
+                return stillRunning;
+            }
+
+            Path<LocalDate> existingStart = root.get("startDate");
+            return builder.and(stillRunning, builder.lessThanOrEqualTo(existingStart, endDate));
+        };
+    }
+
+    /**
+     * Restrict the query to the assignments that are not the given one.
+     *
+     * <p>It lets an assignment be edited without being compared with itself.
+     *
+     * @param id the identifier of the assignment to leave out
+     * @return the specification of the assignments that are not the given one
+     */
+    public static Specification<Assignment> idNot(Long id) {
+        return (root, query, builder) -> builder.notEqual(root.get("id"), id);
     }
 
     /**
@@ -34,25 +77,80 @@ public final class AssignmentSpecifications {
     }
 
     /**
-     * Restrict the query to the assignments that are still running.
+     * Restrict the query to the assignments that are running on the given day.
      *
-     * <p>An assignment ends on a date: it stays in the database, and it is read as a past one.
+     * <p>An assignment covers a day when it has started and it has not ended yet: it starts on
+     * its start date, and it ends on its end date, the last day the collaborator works.
      *
-     * @return the specification of the assignments that are still running
+     * @param date the day the assignments are read on
+     * @return the specification of the assignments that are running on that day
      */
-    public static Specification<Assignment> active() {
-        return (root, query, builder) -> builder.isNull(root.get("endDate"));
+    public static Specification<Assignment> onGoing(LocalDate date) {
+        return (root, query, builder) -> {
+            Path<LocalDate> start = root.get("startDate");
+            Path<LocalDate> end = root.get("endDate");
+
+            return builder.and(
+                    builder.lessThanOrEqualTo(start, date),
+                    builder.or(
+                            builder.isNull(end),
+                            builder.greaterThanOrEqualTo(end, date)));
+        };
     }
 
     /**
-     * Restrict the query to the assignments that ended.
+     * Restrict the query to the assignments that are not over on the given day.
      *
-     * <p>They are the history of a collaborator: the assignments that are no longer running.
+     * <p>They are the ones that are running, and the ones that have not started yet: an assignment
+     * that ends in the future still holds its collaborator until that day.
      *
-     * @return the specification of the assignments that ended
+     * @param date the day the assignments are read on
+     * @return the specification of the assignments that are not over on that day
      */
-    public static Specification<Assignment> past() {
-        return (root, query, builder) -> builder.isNotNull(root.get("endDate"));
+    public static Specification<Assignment> notEnded(LocalDate date) {
+        return (root, query, builder) -> {
+            Path<LocalDate> end = root.get("endDate");
+
+            return builder.or(
+                    builder.isNull(end),
+                    builder.greaterThanOrEqualTo(end, date));
+        };
+    }
+
+    /**
+     * Restrict the query to the assignments that are over on the given day.
+     *
+     * <p>They are the history of a collaborator: the assignments whose period ended before that
+     * day.
+     *
+     * @param date the day the assignments are read on
+     * @return the specification of the assignments that are over on that day
+     */
+    public static Specification<Assignment> ended(LocalDate date) {
+        return (root, query, builder) -> {
+            Path<LocalDate> end = root.get("endDate");
+
+            return builder.and(
+                    builder.isNotNull(end),
+                    builder.lessThan(end, date));
+        };
+    }
+
+    /**
+     * Restrict the query to the assignments that have not started on the given day.
+     *
+     * <p>They are the ones the administrator prepared in advance: the collaborator is not in post
+     * yet, and he is available until the day the assignment starts.
+     *
+     * @param date the day the assignments are read on
+     * @return the specification of the assignments that have not started on that day
+     */
+    public static Specification<Assignment> planned(LocalDate date) {
+        return (root, query, builder) -> {
+            Path<LocalDate> start = root.get("startDate");
+
+            return builder.greaterThan(start, date);
+        };
     }
 
     /**
