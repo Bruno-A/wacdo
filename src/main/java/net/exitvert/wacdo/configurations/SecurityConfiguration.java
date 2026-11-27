@@ -61,6 +61,11 @@ public class SecurityConfiguration {
         http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/login", "/error").permitAll()
+                        // The browser asks for the icon of the site on every page, the login
+                        // screen included: without this rule the anonymous visitor would be sent
+                        // to the login page instead of being served the image. The logo of the
+                        // banner is asked for on the login screen too.
+                        .requestMatchers("/favicon.ico", "/favicon.svg", "/logo.svg").permitAll()
                         // The health check is the probe of the container and of the reverse proxy:
                         // it has to answer without any credential.
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()

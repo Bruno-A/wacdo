@@ -189,6 +189,20 @@ class SecurityConfigurationTests {
     }
 
     /**
+     * The browser asks for the icon of the site on every page, the login screen included, and
+     * the banner displays the logo on every page too: they have to be served to an anonymous
+     * visitor, otherwise the request would be answered with a redirection to the login page and
+     * the tab would show the default icon.
+     */
+    @Test
+    void letsTheImagesOfTheSiteBeReachedWithoutAuthenticating() throws Exception {
+        for (String path : new String[] { "/favicon.ico", "/favicon.svg", "/logo.svg" }) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    /**
      * The H2 console has its own chain in development: it is not sent to the login page.
      */
     @Test

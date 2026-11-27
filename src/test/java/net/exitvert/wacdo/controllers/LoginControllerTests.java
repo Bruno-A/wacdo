@@ -119,6 +119,22 @@ class LoginControllerTests {
     }
 
     /**
+     * The browser reads the icon of the site in the head of the page: without the links, it
+     * asks for {@code /favicon.ico} on its own, and the declaration makes it prefer the
+     * scalable one.
+     */
+    @Test
+    void declaresTheIconOfTheSite() throws Exception {
+        String html = mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("rel=\"icon\"");
+        assertThat(html).contains("/favicon.svg");
+        assertThat(html).contains("/favicon.ico");
+    }
+
+    /**
      * Asserts that the label and the input of the field are siblings: nothing may open an
      * element between them.
      *

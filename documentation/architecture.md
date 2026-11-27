@@ -496,6 +496,23 @@ banner and the footer. Adding a page means reusing the fragment, not copying the
 
 **All interface text is French**, reusing the wording of the mockup and the backlog.
 
+#### The icon and the logo
+
+`static/favicon.svg` is the badge of the application in the tab of the browser: the red of the
+palette, the dark outline, and the box of fries that titles the restaurants.
+`static/favicon.ico` holds the same drawing in 48, 32 and 16 pixels, for the browsers that do not
+read an SVG icon. `fragments/layout.html` declares both, and the security chain serves them to the
+anonymous visitors: the browser asks for the icon on the login screen too, and without the rule it
+would be answered with a redirection instead of the image.
+
+`static/logo.svg` is the same drawing on a light tile, so that its dark outline stays legible on
+the red banner **and** on the dark footer. The banner displays it at 56 px next to the wordmark,
+and the footer at 40 px next to « WacDO parodique SA ». It is declared once, in the layout
+fragment, and it is asked for on the login screen as well, hence its rule in the security chain.
+
+> The three files share one drawing on purpose: the tab, the banner and the footer of the
+> application must never show two different marks.
+
 #### The main menu
 
 The banner offers the four sections of the mockup, and **highlights the section of the page

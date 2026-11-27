@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${pageTitle} + ' - WacDO'">WacDO</title>
+    <!-- The badge of the application in the tab of the browser: the scalable icon first, and the
+         multi-size .ico for the browsers that do not read SVG icons. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -35,9 +39,12 @@
 <header th:fragment="navbar" class="bg-wacdo-red border-b-4 border-wacdo-dark sticky top-0 z-50 px-4 lg:px-8 py-3">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <a th:href="@{/}" class="flex items-center gap-3 group">
-            <div class="bg-wacdo-yellow cartoon-border rounded-xl p-1.5 cartoon-shadow-sm transition-transform group-hover:scale-105">
-                <span class="brand-font text-wacdo-dark text-2xl font-bold px-1.5">W</span>
-            </div>
+            <!--
+                The mark of the application: the sticker of the tab, drawn once in logo.svg, so
+                that the banner and the footer share the same drawing as the favicon.
+            -->
+            <img th:src="@{/logo.svg}" alt="" aria-hidden="true" width="56" height="56"
+                 class="h-14 w-14 transition-transform group-hover:scale-105 group-hover:rotate-3">
             <div>
                 <span class="brand-font text-3xl font-bold text-white tracking-wide">Wac<span class="text-wacdo-yellow">DO</span></span>
                 <p class="text-white text-xs font-semibold opacity-90 tracking-wider uppercase">C'est tout ce que j'affecte</p>
@@ -74,9 +81,12 @@
 </header>
 
 <footer th:fragment="footer" class="bg-wacdo-dark border-t-4 border-wacdo-dark text-white py-6 mt-12 px-4">
-    <div class="max-w-7xl mx-auto text-center">
-        <p class="brand-font text-lg font-bold">Wac<span class="text-wacdo-yellow">DO</span> parodique SA</p>
-        <p class="text-xs text-stone-400 mt-1">Projet de validation &amp; gestion du personnel</p>
+    <div class="max-w-7xl mx-auto flex flex-col items-center gap-2 text-center">
+        <div class="flex items-center gap-3">
+            <img th:src="@{/logo.svg}" alt="" aria-hidden="true" width="40" height="40" class="h-10 w-10">
+            <p class="brand-font text-lg font-bold">Wac<span class="text-wacdo-yellow">DO</span> parodique SA</p>
+        </div>
+        <p class="text-xs text-stone-400">Projet de validation &amp; gestion du personnel</p>
     </div>
 </footer>
 

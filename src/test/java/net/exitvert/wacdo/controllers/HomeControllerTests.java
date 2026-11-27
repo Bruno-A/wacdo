@@ -51,6 +51,18 @@ class HomeControllerTests {
     }
 
     /**
+     * The banner and the footer both display the mark of the application, and it is the very
+     * drawing of the icon of the tab: the logo is declared once, in the layout fragment.
+     */
+    @Test
+    void displaysTheLogoInTheBannerAndInTheFooter() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html.split("src=\"/logo.svg\"", -1)).hasSize(3);
+    }
+
+    /**
      * The home page offers the entry points of the implemented listings: the restaurants, the
      * collaborators and the job positions.
      */
