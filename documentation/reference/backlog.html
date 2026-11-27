@@ -1,2 +1,443 @@
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"><link type="text/css" rel="stylesheet" href="resources/sheet.css" >
-<style type="text/css">.ritz .waffle a { color: inherit; }.ritz .waffle .s5{border-bottom:1px SOLID #2b3e68;border-right:1px SOLID #d1d5db;background-color:#ffffff;text-align:center;color:#191a20;font-family:docs-Roboto,Arial;vertical-align:top;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}.ritz .waffle .s4{border-bottom:1px SOLID #d1d5db;border-right:1px SOLID #d1d5db;background-color:#f4f6fa;text-align:left;color:#191a20;font-family:docs-Roboto,Arial;vertical-align:top;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}.ritz .waffle .s6{border-bottom:1px SOLID #2b3e68;border-right:1px SOLID #d1d5db;background-color:#ffffff;text-align:left;color:#191a20;font-family:docs-Roboto,Arial;vertical-align:top;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}.ritz .waffle .s2{border-bottom:1px SOLID #d1d5db;border-right:1px SOLID #d1d5db;background-color:#ffffff;text-align:left;color:#191a20;font-family:docs-Roboto,Arial;vertical-align:top;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}.ritz .waffle .s7{border-bottom:3px DOUBLE #2b3e68;border-right:1px SOLID #d1d5db;background-color:#f4f6fa;text-align:center;font-weight:bold;color:#2b3e68;font-family:docs-Montserrat,Arial;vertical-align:middle;white-space:nowrap;padding:2px 3px 2px 3px;}.ritz .waffle .s3{border-bottom:1px SOLID #d1d5db;border-right:1px SOLID #d1d5db;background-color:#f4f6fa;text-align:center;color:#191a20;font-family:docs-Roboto,Arial;vertical-align:top;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}.ritz .waffle .s0{border-bottom:1px SOLID #d1d5db;border-right:1px SOLID #d1d5db;background-color:#2b3e68;text-align:center;font-weight:bold;color:#ffffff;font-family:docs-Montserrat,Arial;vertical-align:middle;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}.ritz .waffle .s1{border-bottom:1px SOLID #d1d5db;border-right:1px SOLID #d1d5db;background-color:#ffffff;text-align:center;color:#191a20;font-family:docs-Roboto,Arial;vertical-align:top;white-space:normal;overflow:hidden;word-wrap:break-word;padding:2px 3px 2px 3px;}</style><div class="ritz grid-container" dir="ltr"><table class="waffle grid-minimized" cellspacing="0" cellpadding="0"><thead><tr><th class="row-header freezebar-vertical-handle"></th><th id="0C0" style="width:100px;">A</th><th id="0C1" style="width:230px;">B</th><th id="0C2" style="width:320px;">C</th><th id="0C3" style="width:270px;">D</th><th id="0C4" style="width:420px;">E</th><th id="0C5" style="width:120px;">F</th><th id="0C6" style="width:100px;">G</th></tr></thead><tbody><tr style="height: 35px"><th id="0R0" style="height: 35px;"><div style="line-height: 35px">1</div></th><td class="s0">User stories</td><td class="s0">Rôles/Personas</td><td class="s0">Fonctions/Fonctionnalités</td><td class="s0">Raisons/Objectifs</td><td class="s0">Acceptation</td><td class="s0">Évaluation</td><td class="s0">Story point</td></tr><tr><th style="height:3px;" class="freezebar-cell freezebar-horizontal-handle"></th><td class="freezebar-cell"></td><td class="freezebar-cell"></td><td class="freezebar-cell"></td><td class="freezebar-cell"></td><td class="freezebar-cell"></td><td class="freezebar-cell"></td><td class="freezebar-cell"></td></tr><tr><th id="0R1"><div>2</div></th><td class="s1">1</td><td class="s2">En tant que collaborateur (ou administrateur)</td><td class="s2">Je veux me connecter à l&#39;application avec mon email et mon mot de passe</td><td class="s2">Afin d&#39;accéder aux fonctionnalités autorisées selon mon profil</td><td class="s2">- Connexion autorisée uniquement si le compte possède un mot de passe valide et n&#39;est pas supprimé (deleted_at IS NULL).<br>- Redirection vers l&#39;espace d&#39;administration (si is_admin = true) ou vers la vue &quot;Mes affectations&quot; (si is_admin = false).<br>- Message d&#39;erreur clair en cas d&#39;identifiants invalides.</td><td class="s1">Must Have</td><td class="s1">3</td></tr><tr><th id="0R2"><div>3</div></th><td class="s3">2</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux accéder à un menu principal de navigation</td><td class="s4">Afin de basculer facilement entre les restaurants, collaborateurs, fonctions et affectations</td><td class="s4">- Le menu affiche les 4 sections : Gestion des restaurants, Gestion des collaborateurs, Gestion des fonctions, Recherche des affectations.<br>- Ces sections sont masquées et inaccessibles pour un collaborateur non-administrateur.<br>- Bouton de déconnexion visible.</td><td class="s3">Must Have</td><td class="s3">1</td></tr><tr><th id="0R3"><div>4</div></th><td class="s1">3</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux consulter la liste des restaurants et la filtrer par nom, code postal ou ville</td><td class="s2">Afin de trouver rapidement un établissement spécifique du réseau WacDO</td><td class="s2">- Affichage par défaut des restaurants actifs (deleted_at IS NULL).<br>- Formulaire fonctionnel permettant de filtrer par nom, code postal et/ou ville.</td><td class="s1">Must Have</td><td class="s1">2</td></tr><tr><th id="0R4"><div>5</div></th><td class="s3">4</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux créer un nouveau restaurant</td><td class="s4">Afin d&#39;ajouter un nouvel établissement dans le système</td><td class="s4">- Bouton &quot;Créer&quot; accessible depuis la liste des restaurants.<br>- Validation des champs obligatoires (nom, adresse, code postal, ville).<br>- Enregistrement en base avec created_at et updated_at auto-générés.</td><td class="s3">Must Have</td><td class="s3">2</td></tr><tr><th id="0R5"><div>6</div></th><td class="s1">5</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux cliquer sur un restaurant pour voir son détail et la liste des collaborateurs actuellement en poste</td><td class="s2">Afin de connaître l&#39;équipe active au sein de cet établissement</td><td class="s2">- Affiche les coordonnées complètes du restaurant.<br>- Liste uniquement les collaborateurs ayant une affectation active (end_date IS NULL) dans ce restaurant.<br>- Liste filtrable par poste, nom de collaborateur et date de début.</td><td class="s1">Must Have</td><td class="s1">3</td></tr><tr><th id="0R6"><div>7</div></th><td class="s3">6</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux modifier les informations d&#39;un restaurant</td><td class="s4">Afin de mettre à jour les coordonnées du restaurant et suivre le roulement du personnel passé</td><td class="s4">- Bouton &quot;Modifier&quot; sur la vue détail.<br>- Édition et validation des champs du restaurant avec mise à jour de updated_at.</td><td class="s3">Should Have</td><td class="s3">3</td></tr><tr><th id="0R7"><div>8</div></th><td class="s1">7</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux affecter un nouveau collaborateur directement depuis la fiche d&#39;un restaurant</td><td class="s2">Afin de compléter l&#39;équipe de cet établissement rapidement</td><td class="s2">- Sélection d&#39;un collaborateur actif, d&#39;une fonction et d&#39;une date de début.<br>- Le restaurant courant est pré-sélectionné.<br>- L&#39;affectation apparaît dans les postes en cours du restaurant.</td><td class="s1">Must Have</td><td class="s1">3</td></tr><tr><th id="0R8"><div>9</div></th><td class="s3">8</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux consulter la liste des fonctions existantes</td><td class="s4">Afin de voir l&#39;ensemble des postes disponibles chez WacDO</td><td class="s4">- Affichage de la liste complète des intitulés de postes (ex: équipier polyvalent, manager).</td><td class="s3">Must Have</td><td class="s3">1</td></tr><tr><th id="0R9"><div>10</div></th><td class="s1">9</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux créer et éditer une fonction</td><td class="s2">Afin de maintenir à jour le référentiel des métiers de l&#39;entreprise</td><td class="s2">- Bouton de création et bouton d&#39;édition sur chaque fonction.<br>- Champ title obligatoire et unique.<br>- Mise à jour de updated_at lors de l&#39;édition.</td><td class="s1">Must Have</td><td class="s1">2</td></tr><tr><th id="0R10"><div>11</div></th><td class="s3">10</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux consulter la liste des collaborateurs et la filtrer par nom, prénom ou email</td><td class="s4">Afin de retrouver rapidement la fiche d&#39;un employé</td><td class="s4">- Affichage par défaut des collaborateurs actifs (deleted_at IS NULL).<br>- Formulaire de recherche multi-critères (nom, prénom, email) opérationnel.</td><td class="s3">Must Have</td><td class="s3">2</td></tr><tr><th id="0R11"><div>12</div></th><td class="s1">11</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux filtrer les collaborateurs non affectés</td><td class="s2">Afin d&#39;identifier le personnel disponible pour lui attribuer un poste</td><td class="s2">- Bouton dédié &quot;Collaborateurs non affectés&quot; sur la vue liste.<br>- Retourne uniquement les collaborateurs actifs n&#39;ayant aucune affectation en cours (end_date IS NULL).</td><td class="s1">Should Have</td><td class="s1">2</td></tr><tr><th id="0R12"><div>13</div></th><td class="s3">12</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux créer un nouveau collaborateur (avec ou sans accès à l&#39;application)</td><td class="s4">Afin d&#39;enregistrer une nouvelle recrue et lui donner éventuellement un compte de connexion</td><td class="s4">- Validation des champs obligatoires (nom, prénom, email unique, date d&#39;embauche).<br>- Possibilité de définir un mot de passe (haché en base) pour activer son compte collaborateur.<br>- Possibilité de cocher is_admin pour lui donner les droits d&#39;administration.</td><td class="s3">Must Have</td><td class="s3">3</td></tr><tr><th id="0R13"><div>14</div></th><td class="s1">13</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux consulter le détail d&#39;un collaborateur, ses affectations en cours et son historique</td><td class="s2">Afin de suivre la carrière et le poste actuel de l&#39;employé chez WacDO</td><td class="s2">- Vue détaillée accessible au clic sur la liste.<br>- Séparation claire entre affectation(s) en cours et historique.<br>- Filtres par poste et par date de début d&#39;affectation fonctionnels.</td><td class="s1">Must Have</td><td class="s1">3</td></tr><tr><th id="0R14"><div>15</div></th><td class="s3">14</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux modifier les informations d&#39;un collaborateur et l&#39;affecter à un nouveau poste</td><td class="s4">Afin de mettre à jour son profil, ses droits d&#39;accès ou le muter dans un restaurant</td><td class="s4">- Vérification des champs obligatoires (nom, prénom, email, date d&#39;embauche) et gestion du mot de passe / rôle admin.<br>- Formulaire permettant de créer une nouvelle affectation (restaurant, poste, date de début).</td><td class="s3">Must Have</td><td class="s3">3</td></tr><tr><th id="0R15"><div>16</div></th><td class="s1">15</td><td class="s2">En tant qu&#39;administrateur</td><td class="s2">Je veux modifier une affectation en cours d&#39;un collaborateur</td><td class="s2">Afin de clôturer une affectation (ajouter une date de fin) ou corriger une erreur de saisie</td><td class="s2">- Seules les affectations en cours sont éditables depuis la fiche collaborateur.<br>- L&#39;ajout d&#39;une date de fin (end_date) bascule l&#39;affectation dans l&#39;historique.</td><td class="s1">Must Have</td><td class="s1">2</td></tr><tr><th id="0R16"><div>17</div></th><td class="s3">16</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux rechercher et filtrer l&#39;ensemble des affectations par poste, date de début, date de fin, ville et restaurant</td><td class="s4">Afin d&#39;avoir une vue globale et transversale des ressources humaines sur tout le réseau</td><td class="s4">- Page dédiée listant toutes les affectations.<br>- Filtres combinables par fonction, période (début/fin), ville et restaurant.</td><td class="s3">Should Have</td><td class="s3">3</td></tr><tr><th id="0R17"><div>18</div></th><td class="s1">17</td><td class="s2">En tant que collaborateur</td><td class="s2">Je veux consulter mes affectations en cours et mon historique d&#39;affectations</td><td class="s2">Afin de connaître mon lieu de travail actuel, mon poste et suivre mon parcours chez WacDO</td><td class="s2">- Accessible dès la connexion pour un collaborateur disposant d&#39;un compte.<br>- Affiche uniquement les affectations (actives et passées) liées au collaborateur connecté (lecture seule).<br>- Aucun accès aux données des autres collaborateurs ni aux menus d&#39;administration.</td><td class="s1">Should Have</td><td class="s1">3</td></tr><tr><th id="0R18"><div>19</div></th><td class="s3">18</td><td class="s4">En tant qu&#39;administrateur</td><td class="s4">Je veux supprimer logiquement un restaurant s&#39;il n&#39;a plus d&#39;affectation en cours</td><td class="s4">Afin de retirer un établissement fermé des listes actives tout en conservant son historique et en évitant les incohérences</td><td class="s4">- Bouton &quot;Supprimer&quot; avec demande de confirmation.<br>- Blocage : Si au moins une affectation active (end_date IS NULL) est liée au restaurant, la suppression est refusée avec un message d&#39;erreur explicite.<br>- Sinon, renseigne deleted_at (et updated_at) avec le timestamp actuel.<br>- Le restaurant disparaît des listes actives mais reste visible dans l&#39;historique des affectations passées.</td><td class="s3">Should Have</td><td class="s3">2</td></tr><tr><th id="0R19"><div>20</div></th><td class="s5">19</td><td class="s6">En tant qu&#39;administrateur</td><td class="s6">Je veux supprimer logiquement un collaborateur s&#39;il n&#39;a plus d&#39;affectation en cours</td><td class="s6">Afin de désactiver le profil d&#39;un employé ayant quitté l&#39;entreprise tout en gardant la trace de son historique</td><td class="s6">- Bouton &quot;Supprimer&quot; avec demande de confirmation.<br>- Blocage : Si le collaborateur possède au moins une affectation en cours (end_date IS NULL), la suppression est refusée avec un message demandant de clôturer d&#39;abord ses affectations.<br>- Sinon, renseigne deleted_at (et updated_at) avec le timestamp actuel.<br>- Le collaborateur ne peut plus se connecter et n&#39;apparaît plus dans les listes actives.</td><td class="s5">Should Have</td><td class="s5">2</td></tr><tr style="height: 31px"><th id="0R20" style="height: 31px;"><div style="line-height: 31px">21</div></th><td class="s7">Total</td><td class="s7"></td><td class="s7"></td><td class="s7"></td><td class="s7"></td><td class="s7"></td><td class="s7">45</td></tr></tbody></table></div>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<link type="text/css" rel="stylesheet" href="resources/sheet.css" >
+
+<style type="text/css">.ritz .waffle a {
+    color: inherit;
+}
+.ritz .waffle .s5{
+    border-bottom:1px SOLID #2b3e68;
+    border-right:1px SOLID #d1d5db;
+    background-color:#ffffff;
+    text-align:center;
+    color:#191a20;
+    font-family:docs-Roboto,Arial;
+    vertical-align:top;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s4{
+    border-bottom:1px SOLID #d1d5db;
+    border-right:1px SOLID #d1d5db;
+    background-color:#f4f6fa;
+    text-align:left;
+    color:#191a20;
+    font-family:docs-Roboto,Arial;
+    vertical-align:top;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s6{
+    border-bottom:1px SOLID #2b3e68;
+    border-right:1px SOLID #d1d5db;
+    background-color:#ffffff;
+    text-align:left;
+    color:#191a20;
+    font-family:docs-Roboto,Arial;
+    vertical-align:top;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s2{
+    border-bottom:1px SOLID #d1d5db;
+    border-right:1px SOLID #d1d5db;
+    background-color:#ffffff;
+    text-align:left;
+    color:#191a20;
+    font-family:docs-Roboto,Arial;
+    vertical-align:top;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s7{
+    border-bottom:3px DOUBLE #2b3e68;
+    border-right:1px SOLID #d1d5db;
+    background-color:#f4f6fa;
+    text-align:center;
+    font-weight:bold;
+    color:#2b3e68;
+    font-family:docs-Montserrat,Arial;
+    vertical-align:middle;
+    white-space:nowrap;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s3{
+    border-bottom:1px SOLID #d1d5db;
+    border-right:1px SOLID #d1d5db;
+    background-color:#f4f6fa;
+    text-align:center;
+    color:#191a20;
+    font-family:docs-Roboto,Arial;
+    vertical-align:top;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s0{
+    border-bottom:1px SOLID #d1d5db;
+    border-right:1px SOLID #d1d5db;
+    background-color:#2b3e68;
+    text-align:center;
+    font-weight:bold;
+    color:#ffffff;
+    font-family:docs-Montserrat,Arial;
+    vertical-align:middle;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+.ritz .waffle .s1{
+    border-bottom:1px SOLID #d1d5db;
+    border-right:1px SOLID #d1d5db;
+    background-color:#ffffff;
+    text-align:center;
+    color:#191a20;
+    font-family:docs-Roboto,Arial;
+    vertical-align:top;
+    white-space:normal;
+    overflow:hidden;
+    word-wrap:break-word;
+    padding:2px 3px 2px 3px;
+}
+</style>
+<div class="ritz grid-container" dir="ltr">
+    <table class="waffle grid-minimized" cellspacing="0" cellpadding="0">
+        <thead>
+            <tr>
+                <th class="row-header freezebar-vertical-handle"></th>
+                <th id="0C0" style="width:100px;">A</th>
+                <th id="0C1" style="width:230px;">B</th>
+                <th id="0C2" style="width:320px;">C</th>
+                <th id="0C3" style="width:270px;">D</th>
+                <th id="0C4" style="width:420px;">E</th>
+                <th id="0C5" style="width:120px;">F</th>
+                <th id="0C6" style="width:100px;">G</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="height: 35px">
+                <th id="0R0" style="height: 35px;">
+                    <div style="line-height: 35px">1</div>
+                </th>
+                <td class="s0">User stories</td>
+                <td class="s0">Rôles/Personas</td>
+                <td class="s0">Fonctions/Fonctionnalités</td>
+                <td class="s0">Raisons/Objectifs</td>
+                <td class="s0">Acceptation</td>
+                <td class="s0">Évaluation</td>
+                <td class="s0">Story point</td>
+            </tr>
+
+            <tr>
+                <th style="height:3px;" class="freezebar-cell freezebar-horizontal-handle"></th>
+                <td class="freezebar-cell"></td>
+                <td class="freezebar-cell"></td>
+                <td class="freezebar-cell"></td>
+                <td class="freezebar-cell"></td>
+                <td class="freezebar-cell"></td>
+                <td class="freezebar-cell"></td>
+                <td class="freezebar-cell"></td>
+            </tr>
+
+            <tr>
+                <th id="0R1">
+                    <div>2</div>
+                </th>
+                <td class="s1">1</td>
+                <td class="s2">En tant que collaborateur (ou administrateur)</td>
+                <td class="s2">Je veux me connecter à l&#39;application avec mon email et mon mot de passe</td>
+                <td class="s2">Afin d&#39;accéder aux fonctionnalités autorisées selon mon profil</td>
+                <td class="s2">- Connexion autorisée uniquement si le compte possède un mot de passe valide et n&#39;est pas supprimé (deleted_at IS NULL).<br>
+                    - Redirection vers l&#39;espace d&#39;administration (si is_admin = true) ou vers la vue &quot;Mes affectations&quot; (si is_admin = false).<br>
+                    - Message d&#39;erreur clair en cas d&#39;identifiants invalides.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R2">
+                    <div>3</div>
+                </th>
+                <td class="s3">2</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux accéder à un menu principal de navigation</td>
+                <td class="s4">Afin de basculer facilement entre les restaurants, collaborateurs, fonctions et affectations</td>
+                <td class="s4">- Le menu affiche les 4 sections : Gestion des restaurants, Gestion des collaborateurs, Gestion des fonctions, Recherche des affectations.<br>
+                    - Ces sections sont masquées et inaccessibles pour un collaborateur non-administrateur.<br>
+                    - Bouton de déconnexion visible.</td>
+                <td class="s3">Must Have</td>
+                <td class="s3">1</td>
+            </tr>
+
+            <tr>
+                <th id="0R3">
+                    <div>4</div>
+                </th>
+                <td class="s1">3</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux consulter la liste des restaurants et la filtrer par nom, code postal ou ville</td>
+                <td class="s2">Afin de trouver rapidement un établissement spécifique du réseau WacDO</td>
+                <td class="s2">- Affichage par défaut des restaurants actifs (deleted_at IS NULL).<br>
+                    - Formulaire fonctionnel permettant de filtrer par nom, code postal et/ou ville.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R4">
+                    <div>5</div>
+                </th>
+                <td class="s3">4</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux créer un nouveau restaurant</td>
+                <td class="s4">Afin d&#39;ajouter un nouvel établissement dans le système</td>
+                <td class="s4">- Bouton &quot;Créer&quot; accessible depuis la liste des restaurants.<br>
+                    - Validation des champs obligatoires (nom, adresse, code postal, ville).<br>
+                    - Enregistrement en base avec created_at et updated_at auto-générés.</td>
+                <td class="s3">Must Have</td>
+                <td class="s3">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R5">
+                    <div>6</div>
+                </th>
+                <td class="s1">5</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux cliquer sur un restaurant pour voir son détail et la liste des collaborateurs actuellement en poste</td>
+                <td class="s2">Afin de connaître l&#39;équipe active au sein de cet établissement</td>
+                <td class="s2">- Affiche les coordonnées complètes du restaurant.<br>
+                    - Liste uniquement les collaborateurs ayant une affectation active (end_date IS NULL) dans ce restaurant.<br>
+                    - Liste filtrable par poste, nom de collaborateur et date de début.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R6">
+                    <div>7</div>
+                </th>
+                <td class="s3">6</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux modifier les informations d&#39;un restaurant</td>
+                <td class="s4">Afin de mettre à jour les coordonnées du restaurant</td>
+                <td class="s4">- Bouton &quot;Modifier&quot; sur la vue détail.<br>
+                    - Édition et validation des champs du restaurant avec mise à jour de updated_at.</td>
+                <td class="s3">Should Have</td>
+                <td class="s3">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R7">
+                    <div>8</div>
+                </th>
+                <td class="s1">7</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux affecter un nouveau collaborateur directement depuis la fiche d&#39;un restaurant</td>
+                <td class="s2">Afin de compléter l&#39;équipe de cet établissement rapidement</td>
+                <td class="s2">- Sélection d&#39;un collaborateur actif, d&#39;une fonction et d&#39;une date de début.<br>
+                    - Le restaurant courant est pré-sélectionné.<br>
+                    - L&#39;affectation apparaît dans les postes en cours du restaurant.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R8">
+                    <div>9</div>
+                </th>
+                <td class="s3">8</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux consulter la liste des fonctions existantes</td>
+                <td class="s4">Afin de voir l&#39;ensemble des postes disponibles chez WacDO</td>
+                <td class="s4">- Affichage de la liste complète des intitulés de postes (ex: équipier polyvalent, manager).</td>
+                <td class="s3">Must Have</td>
+                <td class="s3">1</td>
+            </tr>
+
+            <tr>
+                <th id="0R9">
+                    <div>10</div>
+                </th>
+                <td class="s1">9</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux créer et éditer une fonction</td>
+                <td class="s2">Afin de maintenir à jour le référentiel des métiers de l&#39;entreprise</td>
+                <td class="s2">- Bouton de création et bouton d&#39;édition sur chaque fonction.<br>
+                    - Champ title obligatoire et unique.<br>
+                    - Mise à jour de updated_at lors de l&#39;édition.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R10">
+                    <div>11</div>
+                </th>
+                <td class="s3">10</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux consulter la liste des collaborateurs et la filtrer par nom, prénom ou email</td>
+                <td class="s4">Afin de retrouver rapidement la fiche d&#39;un employé</td>
+                <td class="s4">- Affichage par défaut des collaborateurs actifs (deleted_at IS NULL).<br>
+                    - Formulaire de recherche multi-critères (nom, prénom, email) opérationnel.</td>
+                <td class="s3">Must Have</td>
+                <td class="s3">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R11">
+                    <div>12</div>
+                </th>
+                <td class="s1">11</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux filtrer les collaborateurs non affectés</td>
+                <td class="s2">Afin d&#39;identifier le personnel disponible pour lui attribuer un poste</td>
+                <td class="s2">- Bouton dédié &quot;Collaborateurs non affectés&quot; sur la vue liste.<br>
+                    - Retourne uniquement les collaborateurs actifs n&#39;ayant aucune affectation en cours (end_date IS NULL).</td>
+                <td class="s1">Should Have</td>
+                <td class="s1">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R12">
+                    <div>13</div>
+                </th>
+                <td class="s3">12</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux créer un nouveau collaborateur (avec ou sans accès à l&#39;application)</td>
+                <td class="s4">Afin d&#39;enregistrer une nouvelle recrue et lui donner éventuellement un compte de connexion</td>
+                <td class="s4">- Validation des champs obligatoires (nom, prénom, email unique, date d&#39;embauche).<br>
+                    - Possibilité de définir un mot de passe (haché en base) pour activer son compte collaborateur.<br>
+                    - Possibilité de cocher is_admin pour lui donner les droits d&#39;administration.</td>
+                <td class="s3">Must Have</td>
+                <td class="s3">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R13">
+                    <div>14</div>
+                </th>
+                <td class="s1">13</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux consulter le détail d&#39;un collaborateur, ses affectations en cours et son historique</td>
+                <td class="s2">Afin de suivre la carrière et le poste actuel de l&#39;employé chez WacDO</td>
+                <td class="s2">- Vue détaillée accessible au clic sur la liste.<br>
+                    - Séparation claire entre affectation(s) en cours et historique.<br>
+                    - Filtres par poste et par date de début d&#39;affectation fonctionnels.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R14">
+                    <div>15</div>
+                </th>
+                <td class="s3">14</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux modifier les informations d&#39;un collaborateur et l&#39;affecter à un nouveau poste</td>
+                <td class="s4">Afin de mettre à jour son profil, ses droits d&#39;accès ou le muter dans un restaurant</td>
+                <td class="s4">- Vérification des champs obligatoires (nom, prénom, email, date d&#39;embauche) et gestion du mot de passe / rôle admin.<br>
+                    - Formulaire permettant de créer une nouvelle affectation (restaurant, poste, date de début).</td>
+                <td class="s3">Must Have</td>
+                <td class="s3">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R15">
+                    <div>16</div>
+                </th>
+                <td class="s1">15</td>
+                <td class="s2">En tant qu&#39;administrateur</td>
+                <td class="s2">Je veux modifier une affectation en cours d&#39;un collaborateur</td>
+                <td class="s2">Afin de clôturer une affectation (ajouter une date de fin) ou corriger une erreur de saisie</td>
+                <td class="s2">- Seules les affectations en cours sont éditables depuis la fiche collaborateur.<br>
+                    - L&#39;ajout d&#39;une date de fin (end_date) bascule l&#39;affectation dans l&#39;historique.</td>
+                <td class="s1">Must Have</td>
+                <td class="s1">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R16">
+                    <div>17</div>
+                </th>
+                <td class="s3">16</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux rechercher et filtrer l&#39;ensemble des affectations par poste, date de début, date de fin, ville et restaurant</td>
+                <td class="s4">Afin d&#39;avoir une vue globale et transversale des ressources humaines sur tout le réseau</td>
+                <td class="s4">- Page dédiée listant toutes les affectations.<br>
+                    - Filtres combinables par fonction, période (début/fin), ville et restaurant.</td>
+                <td class="s3">Should Have</td>
+                <td class="s3">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R17">
+                    <div>18</div>
+                </th>
+                <td class="s1">17</td>
+                <td class="s2">En tant que collaborateur</td>
+                <td class="s2">Je veux consulter mes affectations en cours et mon historique d&#39;affectations</td>
+                <td class="s2">Afin de connaître mon lieu de travail actuel, mon poste et suivre mon parcours chez WacDO</td>
+                <td class="s2">- Accessible dès la connexion pour un collaborateur disposant d&#39;un compte.<br>
+                    - Affiche uniquement les affectations (actives et passées) liées au collaborateur connecté (lecture seule).<br>
+                    - Aucun accès aux données des autres collaborateurs ni aux menus d&#39;administration.</td>
+                <td class="s1">Should Have</td>
+                <td class="s1">3</td>
+            </tr>
+
+            <tr>
+                <th id="0R18">
+                    <div>19</div>
+                </th>
+                <td class="s3">18</td>
+                <td class="s4">En tant qu&#39;administrateur</td>
+                <td class="s4">Je veux supprimer logiquement un restaurant s&#39;il n&#39;a plus d&#39;affectation en cours</td>
+                <td class="s4">Afin de retirer un établissement fermé des listes actives tout en conservant son historique et en évitant les incohérences</td>
+                <td class="s4">- Bouton &quot;Supprimer&quot; avec demande de confirmation.<br>
+                    - Blocage : Si au moins une affectation active (end_date IS NULL) est liée au restaurant, la suppression est refusée avec un message d&#39;erreur explicite.<br>
+                    - Sinon, renseigne deleted_at (et updated_at) avec le timestamp actuel.<br>
+                    - Le restaurant disparaît des listes actives mais reste visible dans l&#39;historique des affectations passées.</td>
+                <td class="s3">Should Have</td>
+                <td class="s3">2</td>
+            </tr>
+
+            <tr>
+                <th id="0R19">
+                    <div>20</div>
+                </th>
+                <td class="s5">19</td>
+                <td class="s6">En tant qu&#39;administrateur</td>
+                <td class="s6">Je veux supprimer logiquement un collaborateur s&#39;il n&#39;a plus d&#39;affectation en cours</td>
+                <td class="s6">Afin de désactiver le profil d&#39;un employé ayant quitté l&#39;entreprise tout en gardant la trace de son historique</td>
+                <td class="s6">- Bouton &quot;Supprimer&quot; avec demande de confirmation.<br>
+                    - Blocage : Si le collaborateur possède au moins une affectation en cours (end_date IS NULL), la suppression est refusée avec un message demandant de clôturer d&#39;abord ses affectations.<br>
+                    - Sinon, renseigne deleted_at (et updated_at) avec le timestamp actuel.<br>
+                    - Le collaborateur ne peut plus se connecter et n&#39;apparaît plus dans les listes actives.</td>
+                <td class="s5">Should Have</td>
+                <td class="s5">2</td>
+            </tr>
+
+            <tr style="height: 31px">
+                <th id="0R20" style="height: 31px;">
+                    <div style="line-height: 31px">21</div>
+                </th>
+                <td class="s7">Total</td>
+                <td class="s7"></td>
+                <td class="s7"></td>
+                <td class="s7"></td>
+                <td class="s7"></td>
+                <td class="s7"></td>
+                <td class="s7">45</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
