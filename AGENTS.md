@@ -357,7 +357,7 @@ can still say "Administrateur".
 ## Demo data (dev only)
 
 `src/main/resources/data-dev.sql` holds a French demo set (24 restaurants, 3 job positions,
-15 collaborators, 22 assignments). It is loaded because `application-dev.properties` points
+15 collaborators, 24 assignments). It is loaded because `application-dev.properties` points
 `spring.sql.init.data-locations` at it.
 
 The 24 restaurants and the 15 collaborators are deliberate: the lists are paginated 10 rows per
@@ -366,18 +366,29 @@ first restaurants are the historical demo set and the assignments refer to them 
 so **they must keep their position** when the dataset grows. The same goes for the four first
 collaborators: the assignments refer to them by id (1, 2 and 4).
 
-The 22 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
+The 24 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
 **eleven collaborators in post** — the ten staff and Ronald MCROY — so the team of the detail
 screen spans two pages. The other assignments are the past ones: the rotations of that team, and
 the career of Alice LAITUE — one assignment in Bordeaux - Lac and three rotations before it,
 which give the screen of the own assignments a history to show. **Pierre PATATE keeps no
 assignment at all**: he is the "collaborateur disponible" of the story 11, and he is the empty
-state of the screen of the own assignments. **Sylvie VACQUIN has an assignment that starts in
-three months**: she is the other available collaborator, and she is the one that shows the
-`PLANNED` state — the roster of the restaurant of Lille - Vieux-Lille displays her as *à partir
-du …*. Her start date is relative (`DATEADD('MONTH', 3, CURRENT_DATE)`), so that the assignment
-stays in the future whatever the day the demonstration runs; the syntax is the one of H2, and
-the file is only loaded by the `dev` profile.
+state of the screen of the own assignments.
+
+**Three assignments have not started yet**, and they are the ones that show the state
+`PLANNED`:
+
+- **Alice LAITUE** leaves Bordeaux - Lac in two months and joins Nantes - Graslin. She has an
+  account, so her screen of the own assignments shows the section *Affectations à venir*.
+- **Julie FRITE** leaves Lille - Vieux-Lille in three months and joins Tours - Plumereau. She
+  has an account too.
+- **Sylvie VACQUIN** joins Lille - Vieux-Lille in three months, the day after Julie leaves it.
+  She has no account, and she shows the state on the roster of the restaurant, which displays
+  her as *à partir du …*.
+
+The two running assignments that end in the future are the **rotation prepared in advance**: the
+collaborator is still in post until that day, and he is available from that day on. The dates are
+relative (`DATEADD('MONTH', 2, CURRENT_DATE)`), so that the demonstration holds whatever the day
+it runs; the syntax is the one of H2, and the file is only loaded by the `dev` profile.
 
 **It is never loaded in production**: `application-prod.properties` sets
 `spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with

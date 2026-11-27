@@ -332,7 +332,7 @@ Acceptance criteria:
 
 Beyond the criteria: the listing is paginated (10 rows per page), each criterion can be removed
 on its own with a `✕` link, plus a global "Réinitialiser", and the panel is the very same
-`FilterPanel` and `fragments/filter-field.html` as the restaurant screen. The demo set holds 14
+`FilterPanel` and `fragments/filter-field.html` as the restaurant screen. The demo set holds 15
 collaborators, so the listing spans two pages and the pagination is exercised rather than merely
 implemented.
 

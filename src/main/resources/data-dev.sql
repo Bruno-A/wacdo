@@ -84,13 +84,20 @@ INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, passwor
 INSERT INTO employee (last_name, first_name, email, hire_date, is_admin, password)
 VALUES ('VACQUIN', 'Sylvie', 'sylvie.vacquin@wacdo.fr', DATE '2025-09-15', FALSE, NULL);
 
--- Current assignments (end_date IS NULL)
+-- Current assignments
+--
+-- Two of them end in the future: the administrator prepared the rotation in advance, and the
+-- collaborator leaves the restaurant on that day. He is still in post until then, and he is
+-- available from that day on.
+--
+-- The end dates are relative, so that the demonstration holds whatever the day it runs. The
+-- syntax is the one of H2, and this file is only loaded by the development profile.
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
 VALUES (DATE '2024-01-01', NULL, 1, 1, 2);
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
-VALUES (DATE '2025-02-01', NULL, 2, 2, 1);
+VALUES (DATE '2025-02-01', DATEADD('DAY', -1, DATEADD('MONTH', 2, CURRENT_DATE)), 2, 2, 1);
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
-VALUES (DATE '2023-09-01', NULL, 4, 3, 3);
+VALUES (DATE '2023-09-01', DATEADD('DAY', -1, DATEADD('MONTH', 3, CURRENT_DATE)), 4, 3, 3);
 
 -- Past assignment (history)
 --
@@ -130,16 +137,24 @@ INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_po
     (DATE '2025-08-04', NULL, 6, 1, 1),
     (DATE '2025-10-20', NULL, 10, 1, 3);
 
--- The assignment that has not started yet
+-- The assignments that have not started yet
 --
--- The collaborator is available today, and the team of the restaurant holds him already: the
--- administrator prepared the rotation in advance.
+-- The collaborators are not in post, and they are available until the day their assignment
+-- starts. Two of them have an account, and they are the ones who show the "Affectations à venir"
+-- section of the screen of the own assignments.
 --
--- The start date is relative, so that the assignment stays in the future whatever the day the
--- demonstration runs. The syntax is the one of H2, and this file is only loaded by the
--- development profile.
+-- Each one starts the day after the assignment he leaves ends: nobody is in two places at the
+-- same time. The start dates are relative, so that the demonstration holds whatever the day it
+-- runs.
 INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
-VALUES (DATEADD('MONTH', 3, CURRENT_DATE), NULL, 15, 3, 3);
+VALUES (DATEADD('MONTH', 2, CURRENT_DATE), NULL, 2,
+        (SELECT id FROM restaurant WHERE name = 'WacDO Nantes - Graslin'), 1);
+INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
+VALUES (DATEADD('MONTH', 3, CURRENT_DATE), NULL, 4,
+        (SELECT id FROM restaurant WHERE name = 'WacDO Tours - Plumereau'), 3);
+INSERT INTO assignment (start_date, end_date, employee_id, restaurant_id, job_position_id)
+VALUES (DATEADD('MONTH', 3, CURRENT_DATE), NULL, 15,
+        (SELECT id FROM restaurant WHERE name = 'WacDO Lille - Vieux-Lille'), 3);
 
 -- Past assignments of that restaurant (history)
 --

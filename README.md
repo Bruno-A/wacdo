@@ -70,11 +70,15 @@ démonstration est rechargé automatiquement.
 | Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (disponible) |
 | Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
-24 restaurants, 3 fonctions, 15 collaborateurs et 22 affectations (13 en cours, 1 planifiée et 8
+24 restaurants, 3 fonctions, 15 collaborateurs et 24 affectations (13 en cours, 3 planifiées et 8
 dans l'historique) sont insérés par `src/main/resources/data-dev.sql`.
 
 Les 24 restaurants et les 15 collaborateurs ne sont pas un hasard : les listes sont paginées
 par 10, il faut donc plusieurs pages pour que la pagination soit visible et testable.
+
+Les 3 affectations planifiées sont les rotations préparées en avance : Alice LAITUE et Julie
+FRITE ont un compte et montrent la section « Affectations à venir » de l'écran *Mes
+affectations*, et Sylvie VACQUIN montre l'état sur le roster du restaurant.
 
 ### Console H2
 

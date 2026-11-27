@@ -27,7 +27,7 @@ class AssignmentRepositoryTests {
 
     @Test
     void demoDataIsSeededInDevelopment() {
-        assertThat(assignmentRepository.count()).isEqualTo(22);
+        assertThat(assignmentRepository.count()).isEqualTo(24);
     }
 
     /**

@@ -255,6 +255,40 @@ class AssignmentServiceTests {
     }
 
     /**
+     * The assignments that have not started yet are the ones the administrator prepared in
+     * advance: they are neither running, nor over.
+     */
+    @Test
+    void returnsTheAssignmentsThatHaveNotStartedYet() {
+        Employee alice = employeeOf("LAITUE");
+
+        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+
+        assertThat(assignments.planned()).extracting(MyAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Nantes - Graslin");
+        assertThat(assignments.planned()).extracting(MyAssignmentSummary::state)
+                .containsExactly(AssignmentState.PLANNED);
+        assertThat(assignments.planned()).extracting(MyAssignmentSummary::startDate)
+                .containsExactly(LocalDate.now().plusMonths(2));
+    }
+
+    /**
+     * The demo set holds the two collaborators who have an account and an assignment that starts
+     * in the future: they are the ones who show the "Affectations à venir" section of the screen
+     * of the own assignments.
+     */
+    @Test
+    void holdsTheAssignmentsThatHaveNotStartedYet() {
+        MyAssignments assignments = assignmentService.findMyAssignments(employeeOf("FRITE").getId(), 0);
+
+        assertThat(assignments.planned()).extracting(MyAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Tours - Plumereau");
+        assertThat(assignments.current()).extracting(MyAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Lille - Vieux-Lille");
+        assertThat(assignments.history()).isEmpty();
+    }
+
+    /**
      * The assignments of a collaborator are the ones of nobody else.
      */
     @Test
@@ -295,7 +329,9 @@ class AssignmentServiceTests {
         assertThat(current.restaurantCity()).isEqualTo("Bordeaux");
         assertThat(current.jobPositionTitle()).isEqualTo("Équipier polyvalent");
         assertThat(current.startDate()).isEqualTo(LocalDate.of(2025, 2, 1));
-        assertThat(current.endDate()).isNull();
+        // The administrator prepared the rotation in advance: the assignment ends in the future,
+        // and the collaborator is still in post until that day.
+        assertThat(current.endDate()).isEqualTo(LocalDate.now().plusMonths(2).minusDays(1));
         assertThat(current.state()).isEqualTo(AssignmentState.ONGOING);
     }
 
