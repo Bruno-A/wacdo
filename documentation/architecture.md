@@ -49,7 +49,7 @@ package is plural — `models`, `repositories`, `services`, `controllers`, `view
 
 | Package | Annotation | Responsibility |
 |---|---|---|
-| `net.exitvert.wacdo.models` | `@Entity` | The data model, mirroring `wacdo.puml`, plus the derived accessors that restate its state (`isActive()`, `isDeleted()`) |
+| `net.exitvert.wacdo.models` | `@Entity` | The data model, mirroring `wacdo.puml`, plus the derived accessors that restate its state (`stateOn(date)`, `isDeleted()`) |
 | `net.exitvert.wacdo.repositories` | Spring Data interfaces | Talk to the database |
 | `net.exitvert.wacdo.services` | `@Service` | **The business logic** |
 | `net.exitvert.wacdo.controllers` | `@Controller` | HTTP: read the request, call the service, choose the view |
@@ -66,16 +66,16 @@ a repository, and a repository never decides what is visible. Concretely:
 - A repository only executes the query and maps the rows.
 
 This is what makes the rules testable without HTTP and reusable across screens. The rules the
-backlog describes — a restaurant with an active assignment cannot be deleted, an assignment is
-active while `end_date IS NULL`, only the active restaurants are listed — belong in
+backlog describes — a restaurant with an active assignment cannot be deleted, an assignment that
+has not ended yet is still running, only the active restaurants are listed — belong in
 `services/`.
 
 The service returns **read models** (`RestaurantSummary`, `RestaurantDetail`, `EmployeeSummary`,
-`JobPositionSummary`, `AssignmentSummary`) rather than JPA entities, so the templates never depend on
-the persistence model and only the data actually displayed is loaded. A screen has its own read
-model when it displays something the other screens do not: the listing of the restaurants carries
-`RestaurantSummary`, and its detail carries `RestaurantDetail`, which adds the technical
-timestamps.
+`JobPositionSummary`, `AssignmentSummary`, `MyAssignmentSummary`, `EditableAssignment`) rather
+than JPA entities, so the templates never depend on the persistence model and only the data
+actually displayed is loaded. A screen has its own read model when it displays something the
+other screens do not: the listing of the restaurants carries `RestaurantSummary`, and its detail
+carries `RestaurantDetail`, which adds the technical timestamps.
 
 ### The write flows
 
@@ -84,7 +84,7 @@ its layer:
 
 | Step | Layer | What it does |
 |---|---|---|
-| The form | `controllers` | `JobPositionForm`, `RestaurantForm`, `EmployeeForm` and `AssignmentForm` hold the fields the browser sends, with the validation annotations and their French messages |
+| The form | `controllers` | `JobPositionForm`, `RestaurantForm`, `EmployeeForm`, `AssignmentForm` and `AssignmentEditForm` hold the fields the browser sends, with the validation annotations and their French messages |
 | The rule | `services` | The service decides whether the operation is allowed, and raises a domain exception when it is not |
 | The outcome | `controllers` | The controller catches the exception, puts the reason on the field and displays the form again |
 
@@ -92,7 +92,8 @@ A business failure is a **domain exception** (`DuplicateJobPositionTitleExceptio
 `DuplicateRestaurantNameException`, `DuplicateEmployeeEmailException`,
 `MissingAdminPasswordException`, `JobPositionNotFoundException`, `RestaurantNotFoundException`,
 `EmployeeNotFoundException`, `MissingStartDateException`, `StartDateBeforeHireDateException`,
-`DuplicateAssignmentException`),
+`EndDateBeforeStartDateException`, `DuplicateAssignmentException`, `AssignmentNotFoundException`,
+`ClosedAssignmentException`),
 not an HTTP status: the service raises it, and the controller decides what the client receives —
 a field error, or a `404` page.
 
@@ -338,9 +339,37 @@ rule and the constraint agree.
 
 ### Assignments
 An `Assignment` links a collaborator, a restaurant and a job position, from `start_date` to
-`end_date`. **An assignment is active while `end_date IS NULL`** — the backlog's own wording.
-Adding an end date closes it and moves it to the history.
+`end_date`. The end date is the **last day the collaborator works**: a rotation ends the day
+before the assignment that replaces it.
 
+#### The three states of an assignment
+The state of an assignment is **never stored**: it is derived from its two dates and from the day
+it is read on. `Assignment.stateOn(LocalDate)` holds the rule, and the specifications
+`onGoing(date)`, `notEnded(date)`, `ended(date)` and `planned(date)` mirror it in SQL.
+
+| State | Condition | Reading |
+|---|---|---|
+| `PLANNED` | `start_date > D` | the assignment has not started yet |
+| `ONGOING` | `start_date <= D AND (end_date IS NULL OR end_date >= D)` | the collaborator works on that day |
+| `ENDED` | `end_date IS NOT NULL AND end_date < D` | the period is over |
+
+The three states share the whole space, as long as **`end_date >= start_date`**: the rule is
+applied by the service when an assignment is closed. The current day comes from the **clock of
+the application** — the `Clock` bean of `configurations/TimeConfiguration.java` — and never from
+a direct call to the system clock: every screen and every rule reads the same day, and the
+tests pin it.
+
+> The backlog writes `end_date IS NULL` in the criteria of the stories 5, 11, 18 and 19. That
+> formula reads "the assignment has not ended yet", which is the same thing as long as no
+> assignment starts in the future. The application allows it — the administrator prepares a
+> rotation in advance — and the distinction is then necessary: an assignment that ends on the
+> 28th of February still holds its collaborator until that day, and an assignment that starts on
+> the 1st of March holds nobody yet.
+>
+> The two predicates are named after what they answer: `notEnded(date)` for the assignments that
+> still have a future, and `onGoing(date)` for the ones that are running on that day.
+
+#### The rules
 The rules of the creation live in `AssignmentService.create`, and the service checks the three
 rows the assignment points at before it writes anything:
 
@@ -349,23 +378,26 @@ rows the assignment points at before it writes anything:
 - the **job position** must exist;
 - the **start date** is required, and it cannot precede the day the collaborator was hired.
 
-A collaborator is **in post in a restaurant once**: a second assignment in the same restaurant
-is refused, with the `DuplicateAssignmentException`. Only the assignments that are still
-running count, so a collaborator who left the restaurant and came back is a rotation, and his
-history stays valid.
+A collaborator **cannot be twice in the same team on the same day**: a second assignment in the
+same restaurant whose period overlaps the first one is refused, with the
+`DuplicateAssignmentException`. The rule is the **overlap of the periods** and not the presence
+of an open assignment: two assignments whose periods do not overlap are a rotation, and a
+rotation stays valid. The story 15 closes an assignment with an end date in the future, and the
+collaborator may be posted again the day after.
 
 A collaborator may hold **several assignments at the same time**, in different restaurants: the
 application does not refuse a second one, and the administrator organises the team the way he
-wants. The rule that a collaborator is "non affecté" when he has no assignment in progress
-belongs to the story 11.
+wants. The rule that a collaborator is **available** when no assignment of his is running on the
+current day is the story 11, and it is the same rule written for another question.
 
 The list of the collaborators of the assignment screen carries the same rule: the collaborators
-who are already in post in that restaurant are **not proposed**. The query is an **anti-join**,
-and the conditions sit in the `ON` clause of the join, and not in the `WHERE` clause:
+who hold the restaurant are **not proposed**. The query is an **anti-join**, and the conditions
+sit in the `ON` clause of the join, and not in the `WHERE` clause:
 
 ```sql
 FROM employee e
-LEFT JOIN assignment a ON a.employee_id = e.id AND a.restaurant_id = ? AND a.end_date IS NULL
+LEFT JOIN assignment a ON a.employee_id = e.id AND a.restaurant_id = ?
+                      AND (a.end_date IS NULL OR a.end_date >= ?)
 WHERE a.id IS NULL
 ```
 
@@ -383,6 +415,33 @@ poste* holds the new assignment.
 > The paths are in English and the interface is in French: the screen is
 > `/restaurants/{id}/assignments/new`, and it displays *Collaborateur*, *Fonction* and *Date de
 > début*.
+
+An assignment is edited from the sheet of its collaborator:
+`/employees/{id}/assignments/{assignmentId}/edit` opens the form, and
+`/employees/{id}/assignments/{assignmentId}` saves it. Only the assignments that are not over
+are editable: an assignment that ended is the history of the collaborator, and the history is
+read-only. The form edits the job position, the start date and the end date; the collaborator
+and the restaurant belong to the assignment and cannot be changed by the request.
+
+#### The availability
+A collaborator is **available** when no assignment of his is **running** on the current day. The
+three cases of the rule are covered: a collaborator who has no assignment at all is available, a
+collaborator whose assignments have not started yet is available, and a collaborator whose
+assignments are all over is available.
+
+The query is an anti-join, and its conditions sit in the `ON` clause:
+
+```sql
+FROM employee e
+LEFT JOIN assignment a ON a.employee_id = e.id
+                      AND a.start_date <= ?
+                      AND (a.end_date IS NULL OR a.end_date >= ?)
+WHERE a.id IS NULL
+```
+
+> The availability is the mirror of the rule of the assignment form: the collaborator who holds
+> no running assignment may be posted, and the collaborator who runs somewhere may not be posted
+> twice on the same day.
 
 ### Portable filters
 Filters are built with **Specifications** (`RestaurantSpecifications`, `EmployeeSpecifications`,
@@ -539,16 +598,24 @@ A criterion that is a date uses the `fragments/filter-date-field.html` fragment,
 same field with a date input. It keeps the same structure — the label, the input and the reset
 link are siblings — and the same accessibility rules.
 
+A criterion that is a **switch** is not a field of the panel: the availability of the
+collaborators is a group of two links — *Tous les collaborateurs* and *Collaborateurs
+disponibles* — in the header of the listing. They are built by the `FilterPanel` as well, with
+`urlWith(name, value)` and `urlWithout(name)`, so that they keep the other criteria of the
+listing.
+
 #### The detail screens
 
 A detail screen shows a row and what it holds: the restaurant detail displays the coordinates of
-the restaurant and **the team in post**, the collaborators whose assignment is still running
-(`end_date IS NULL`). The team is filtered like any other listing — by job position, by
-collaborator name and by start date — and it is paginated.
+the restaurant and **the team in post**, the collaborators whose assignment has not ended yet —
+the ones that are running, and the ones that have not started yet. The team is filtered like any
+other listing — by job position, by collaborator name and by start date — and it is paginated.
 
 The team comes from `AssignmentService`, which owns the rules of the assignments and returns a
 flat read model, `AssignmentSummary`: the collaborator and the job position are fetched with the
-assignment, so the page does not run a query per row.
+assignment, so the page does not run a query per row. The read model also carries the **state** of
+the assignment, and the team tells the two apart: *depuis le 01/01/2024* for a collaborator who
+works there, *à partir du 01/03/2027* for one who is coming.
 
 The *Équipe en poste* card also carries the **« + Affecter un collaborateur »** button, which
 opens the form of the assignment. The form is a screen of its own, served by
@@ -558,20 +625,21 @@ the form are two screens of the same flow, not one screen.
 #### The screen of the own assignments
 
 The screen **« Mes affectations »** (`/my-assignments`) is the one a collaborator lands on
-after a connection. It shows his assignments in two sections: the ones that are still running —
-where he works now — and the ones that ended, which are his history. It is **read-only**: a
-collaborator consults his assignments, he does not change them.
+after a connection. It shows his assignments in three sections: the ones that are **à venir** —
+those that have not started yet —, the ones that are **en cours** — where he works now — and the
+ones that are **over**, which are his history. It is **read-only**: a collaborator consults his
+assignments, he does not change them.
 
 The read model is `MyAssignmentSummary`, the companion of `AssignmentSummary`: it carries the
 restaurant and the job position instead of the collaborator, because the collaborator is the
-connected one and the screen knows him already. The service returns the two lists in
-`MyAssignments`: the current assignments are a list, the history is a page.
+connected one and the screen knows him already. The service returns the three lists in
+`MyAssignments`: the planned assignments and the current ones are lists, the history is a page.
 
-The two lists come from the same specifications as the team of a restaurant
+The three lists come from the same specifications as the team of a restaurant
 (`repositories/AssignmentSpecifications.java`), with two additions: `forEmployee` restricts the
-query to one collaborator, and `past` is the symmetric of `active`. The history is paginated,
-the current assignments are not: a collaborator is in post in one or two establishments, and the
-list cannot grow.
+query to one collaborator, and `ended` is the symmetric of `onGoing`. The history is paginated,
+the other two are not: a collaborator is in post in one or two establishments, and the list cannot
+grow.
 
 > The identifier of the collaborator comes from the session, never from the request: the screen
 > cannot display the assignments of somebody else.
@@ -820,6 +888,17 @@ The comparisons that ignore the case and the accents have their own tests, on bo
 repository tests check the filtering and the ordering of the folded columns, and the service
 tests check that the listing is sorted the French way.
 
+The **states of an assignment** have their own test as well, `AssignmentStateTests`: it checks
+the three states and the days that stand between them, including the end date that falls on the
+current day — the last day the collaborator works.
+
+The **availability** of the collaborators is checked at the persistence level
+(`EmployeeRepositoryTests`: the collaborators who are available are the ones who have no
+assignment at all, and the ones whose assignment has not started yet) and at the service level
+(`EmployeeServiceTests`: the criterion combines with the other ones). The **overlap of the
+periods** is checked in `AssignmentServiceTests`: a rotation prepared in advance is accepted, and
+an assignment that overlaps a planned one is refused.
+
 The write flows are tested on the three levels as well: `JobPositionServiceTests` checks that a
 job position is created, that a duplicate title is refused, that the update timestamp is
 refreshed by an edition and that an unknown identifier is refused;
@@ -869,6 +948,7 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 16 |
-| Only three listings are implemented | The other screens do not exist yet | 6, 7, 11, 13 to 16 |
-| The edition screens do not exist yet | A restaurant and a collaborator cannot be edited | 6, 14 |
+| Only three listings are implemented | The other screens do not exist yet | 6, 7, 13 to 16 |
+| The edition screens do not exist yet | A collaborator cannot be edited | 14 |
+| The screen of the edition of an assignment has no entry point | It is reached by its URL, the collaborator's sheet does not exist yet | 13, 15 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

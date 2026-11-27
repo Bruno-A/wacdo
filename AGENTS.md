@@ -123,7 +123,7 @@ controllers (@Controller)  →  services (@Service)  →  repositories (Spring D
 
 | Package | Holds | Never holds |
 |---|---|---|
-| `net.exitvert.wacdo.models` | `@Entity` classes, and the derived accessors that restate their own state (`isActive()`, `isDeleted()`) | business rules, HTTP |
+| `net.exitvert.wacdo.models` | `@Entity` classes, and the derived accessors that restate their own state (`Assignment.stateOn(date)`, `SoftDeletableEntity.isDeleted()`) | business rules, HTTP |
 | `net.exitvert.wacdo.repositories` | Spring Data interfaces, `Specification` classes | business rules |
 | `net.exitvert.wacdo.services` | `@Service` classes — **the business logic** | HTTP concerns |
 | `net.exitvert.wacdo.controllers` | `@Controller` classes | business rules, repositories |
@@ -132,10 +132,10 @@ controllers (@Controller)  →  services (@Service)  →  repositories (Spring D
 `models` and `views` are helper packages, not layers: `models` holds the data the three layers
 manipulate, and `views` holds the helpers a controller uses to fill its view.
 
-A **derived accessor** — `Assignment.isActive()`, `SoftDeletableEntity.isDeleted()` — restates the
-state of the row it belongs to; it is not a business rule. The *decision* taken from it (does this
-assignment block the deletion of the restaurant? does this collaborator count as "non affecté"?)
-belongs in `services`.
+A **derived accessor** — `Assignment.stateOn(date)`, `SoftDeletableEntity.isDeleted()` — restates
+the state of the row it belongs to; it is not a business rule. The *decision* taken from it (does
+this assignment block the deletion of the restaurant? does this collaborator count as
+"disponible"?) belongs in `services`.
 
 ### Every leaf package is plural
 
@@ -169,16 +169,14 @@ Typical new-screen recipe:
 Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
 5 (restaurant detail and team in post), 6 (restaurant edition), 7 (assignment of a collaborator
 from a restaurant), 8 (job position list with filters), 9 (job position creation and edition),
-10 (collaborator list with filters), 12 (collaborator creation) and 17 (my assignments) are
-**done**. Every other story is todo.
+10 (collaborator list with filters), 11 (collaborators available), 12 (collaborator creation),
+15 (edition of an assignment, **partial** — the entry point comes with the story 13) and
+17 (my assignments) are **done**. Every other story is todo.
 `documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
 there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and
 the folded filters of the three listings are the pattern to copy.
-
-Story 11 (the collaborators without an assignment) is the natural continuation of story 10: the
-listing and its filter panel now exist, only the sub-query on the assignments is missing.
 
 Note that story 16 is the first screen that combines several entities, so it needs a join — and
 the join already exists: `repositories/AssignmentSpecifications.java` joins the assignment, the
@@ -204,8 +202,8 @@ Story 2 (main menu) is done: the menu only offers the sections the connected use
 the logout button sits in the banner next to the email of the connected user.
 
 Story 17 (my assignments) is done too: `controllers/MyAssignmentController.java` serves
-`/my-assignments`, the screen a collaborator lands on after a connection. It shows his
-current assignments and his history, and it is read-only.
+`/my-assignments`, the screen a collaborator lands on after a connection. It shows the
+assignations that are coming, the ones that are running and his history, and it is read-only.
 
 Story 7 (assignment of a collaborator from a restaurant) is done too:
 `controllers/AssignmentController.java` serves `/restaurants/{id}/assignments/new` and
@@ -214,10 +212,43 @@ restaurant comes from the path and is displayed on the form, so it is the restau
 pre-selected and it cannot be changed by the request. The creation ends with a redirect to the
 restaurant, whose *Équipe en poste* holds the new assignment. A collaborator may hold several
 assignments at the same time, in **different** restaurants: the application does not refuse a
-second one. But he cannot be assigned twice to the **same** restaurant: the service refuses it
-with `DuplicateAssignmentException`, and the collaborators who are already in post there are not
-proposed in the list of the form either — that list is an anti-join, and the conditions sit in
-the `ON` clause of the join, and not in the `WHERE` clause.
+second one. But he cannot be twice in the same team on the same day: the service refuses it
+with `DuplicateAssignmentException` when the period of the new assignment overlaps the period of
+the one he holds, and the collaborators who hold the restaurant are not proposed in the list of
+the form either — that list is an anti-join, and the conditions sit in the `ON` clause of the
+join, and not in the `WHERE` clause.
+
+## The three states of an assignment
+
+An assignment is a period: it starts on a day, and it ends on a day — the **last day** the
+collaborator works. Its state is **never stored**: it is derived from the two dates and from the
+day it is read on, by `models/Assignment.java` (`stateOn(LocalDate)`) and, in SQL, by the
+specifications `onGoing(date)`, `notEnded(date)`, `ended(date)` and `planned(date)`.
+
+| State | Condition |
+|---|---|
+| `PLANNED` | `start_date > today` — the assignment has not started yet |
+| `ONGOING` | `start_date <= today AND (end_date IS NULL OR end_date >= today)` |
+| `ENDED` | `end_date IS NOT NULL AND end_date < today` |
+
+The three states share the whole space only if **`end_date >= start_date`**: that rule is applied
+by the service when an assignment is closed, and the model assumes it everywhere.
+
+The current day comes from the **`Clock` bean** of `configurations/TimeConfiguration.java`, and
+never from a direct call to the system clock: every screen and every rule reads the same day,
+and the tests pin it. A service that reasons about "today" takes the clock in its constructor.
+
+Two rules follow from the model, and they are not the same rule:
+
+- **who is in post** — `notEnded(today)`: the team of a restaurant holds the collaborators who
+  are running, and the ones who are coming;
+- **who is available** — no `onGoing(today)` assignment: a collaborator who has no assignment at
+  all, whose assignments have not started yet, or whose assignments are all over.
+
+> The backlog writes `end_date IS NULL` in the criteria of the stories 5, 11, 18 and 19. That
+> formula reads "the assignment has not ended yet", and it is the same thing as long as no
+> assignment starts in the future. The application allows it — the administrator prepares a
+> rotation in advance — and the distinction is then necessary.
 
 ## The connected collaborator
 
@@ -326,22 +357,27 @@ can still say "Administrateur".
 ## Demo data (dev only)
 
 `src/main/resources/data-dev.sql` holds a French demo set (24 restaurants, 3 job positions,
-14 collaborators, 21 assignments). It is loaded because `application-dev.properties` points
+15 collaborators, 22 assignments). It is loaded because `application-dev.properties` points
 `spring.sql.init.data-locations` at it.
 
-The 24 restaurants and the 14 collaborators are deliberate: the lists are paginated 10 rows per
+The 24 restaurants and the 15 collaborators are deliberate: the lists are paginated 10 rows per
 page, so the datasets have to span several pages for the pagination to be exercised. The three
 first restaurants are the historical demo set and the assignments refer to them by id (1, 2, 3),
 so **they must keep their position** when the dataset grows. The same goes for the four first
 collaborators: the assignments refer to them by id (1, 2 and 4).
 
-The 21 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
+The 22 assignments are deliberate too: the restaurant of Paris - Bastille holds a team of
 **eleven collaborators in post** — the ten staff and Ronald MCROY — so the team of the detail
 screen spans two pages. The other assignments are the past ones: the rotations of that team, and
 the career of Alice LAITUE — one assignment in Bordeaux - Lac and three rotations before it,
 which give the screen of the own assignments a history to show. **Pierre PATATE keeps no
-assignment at all**: he is the "collaborateur non affecté" of the story 11, and he is the empty
-state of the screen of the own assignments.
+assignment at all**: he is the "collaborateur disponible" of the story 11, and he is the empty
+state of the screen of the own assignments. **Sylvie VACQUIN has an assignment that starts in
+three months**: she is the other available collaborator, and she is the one that shows the
+`PLANNED` state — the roster of the restaurant of Lille - Vieux-Lille displays her as *à partir
+du …*. Her start date is relative (`DATEADD('MONTH', 3, CURRENT_DATE)`), so that the assignment
+stays in the future whatever the day the demonstration runs; the syntax is the one of H2, and
+the file is only loaded by the `dev` profile.
 
 **It is never loaded in production**: `application-prod.properties` sets
 `spring.sql.init.mode=never`. Keep it that way — verified against PostgreSQL: prod starts with
@@ -353,15 +389,16 @@ Demo credentials (BCrypt hashes of `wacdo` / `collaborateur`):
 |---|---|---|---|
 | Ronald MCROY | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
 | Alice LAITUE | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
-| Pierre PATATE | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
+| Pierre PATATE | `pierre.patate@wacdo.fr` | — | Collaborateur (disponible) |
 | Julie FRITE | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
 The last names are in upper case, like the ones the creation form stores. The emails keep their
 lower case.
 
 The ten other collaborators of the demo set have no password: they are staff without access to
-the application, which is what the `password IS NULL` case of the backlog describes. They are
-the team of the restaurant of Paris - Bastille.
+the application, which is what the `password IS NULL` case of the backlog describes. Ten of them
+are the team of the restaurant of Paris - Bastille; the eleventh is Sylvie VACQUIN, who is not in
+post yet.
 
 ## Profiles
 

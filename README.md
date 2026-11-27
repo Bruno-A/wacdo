@@ -67,13 +67,13 @@ démonstration est rechargé automatiquement.
 |---|---|---|---|
 | Ronald McRoy | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
 | Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
-| Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (non affecté) |
+| Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (disponible) |
 | Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
-24 restaurants, 3 fonctions, 14 collaborateurs et 4 affectations (3 en cours, 1 dans l'historique)
-sont insérés par `src/main/resources/data-dev.sql`.
+24 restaurants, 3 fonctions, 15 collaborateurs et 22 affectations (13 en cours, 1 planifiée et 8
+dans l'historique) sont insérés par `src/main/resources/data-dev.sql`.
 
-Les 24 restaurants et les 14 collaborateurs ne sont pas un hasard : les listes sont paginées
+Les 24 restaurants et les 15 collaborateurs ne sont pas un hasard : les listes sont paginées
 par 10, il faut donc plusieurs pages pour que la pagination soit visible et testable.
 
 ### Console H2

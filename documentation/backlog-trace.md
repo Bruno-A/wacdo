@@ -17,11 +17,11 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 8 | Must Have | Liste des fonctions | **Done** | `controllers/JobPositionController.java`, `services/JobPositionService.java`, `services/JobPositionSummary.java`, `repositories/JobPositionSpecifications.java`, `templates/job-positions/list.html` |
 | 9 | Must Have | Créer et éditer une fonction | **Done** | `controllers/JobPositionController.java`, `controllers/JobPositionForm.java`, `services/JobPositionService.java`, `templates/job-positions/form.html` |
 | 10 | Must Have | Liste des collaborateurs filtrable | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html` |
-| 11 | Should Have | Collaborateurs non affectés | Todo | — |
+| 11 | Should Have | Collaborateurs non affectés | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `views/FilterPanel.java`, `templates/employees/list.html` |
 | 12 | Must Have | Créer un collaborateur | **Done** | `controllers/EmployeeController.java`, `controllers/EmployeeForm.java`, `services/EmployeeService.java`, `services/DuplicateEmployeeEmailException.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html`, `templates/employees/form.html` |
 | 13 | Must Have | Détail d'un collaborateur et historique | Todo | — |
 | 14 | Must Have | Modifier un collaborateur et l'affecter | Todo | — |
-| 15 | Must Have | Modifier une affectation en cours | Todo | — |
+| 15 | Must Have | Modifier une affectation en cours | **Partial** | `controllers/EmployeeAssignmentController.java`, `controllers/AssignmentEditForm.java`, `services/AssignmentService.java`, `services/EndDateBeforeStartDateException.java`, `templates/assignments/edit.html` |
 | 16 | Should Have | Recherche des affectations | Todo | — |
 | 17 | Should Have | Mes affectations | **Done** | `controllers/MyAssignmentController.java`, `services/AssignmentService.java`, `services/MyAssignments.java`, `services/MyAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `configurations/CollaboratorPrincipal.java`, `templates/assignments/mine.html` |
 | 18 | Should Have | Supprimer logiquement un restaurant | Todo | — |
@@ -155,7 +155,12 @@ Acceptance criteria:
   detail.
 - *Liste uniquement les collaborateurs ayant une affectation active (`end_date IS NULL`) dans ce
   restaurant* — done. The team comes from `AssignmentService`, which keeps the assignments that
-  have no end date, and the ones of a collaborator who has not left the company.
+  are not over on the current day — the ones that are running, and the ones that have not
+  started yet — and the ones of a collaborator who has not left the company. The formula of the
+  backlog reads `end_date IS NULL`; it is read as *the assignment has not ended yet*, which is
+  the same thing as long as no assignment starts in the future. The distinction matters since
+  the story 11: see the section *The three states of an assignment* of
+  `documentation/architecture.md`.
 - *Liste filtrable par poste, nom de collaborateur et date de début* — done. The panel of the
   team filters by job position, by collaborator name — the last name and the first name — and by
   start date. The criteria combine, each one can be dropped on its own, and the team is
@@ -232,13 +237,19 @@ domain exception, and the controller puts it under the field it concerns. A coll
 hold several assignments at the same time, in **different** restaurants: the administrator
 organises the team the way he wants.
 
-A collaborator is **in post in a restaurant once**: a second assignment in the same restaurant is
-refused, with the `DuplicateAssignmentException` — « Le collaborateur « LAITUE Alice » a déjà une
-affectation en poste dans le restaurant « WacDO Bordeaux - Lac ». » Only the assignments that
-are still running count, so a rotation — a collaborator who left the restaurant and came back —
-stays valid. The collaborators who are already in post in the restaurant are **not proposed** in
-the list of the form either, and the query that builds it is an anti-join whose conditions sit
-in the `ON` clause of the join.
+A collaborator **cannot be twice in the same team on the same day**: a second assignment in the
+same restaurant whose period overlaps the first one is refused, with the
+`DuplicateAssignmentException` — « Le collaborateur « LAITUE Alice » a déjà une affectation dans le
+restaurant « WacDO Bordeaux - Lac » sur cette période. » Two assignments whose periods do not
+overlap are a rotation, and a rotation stays valid: the collaborator leaves the restaurant and
+comes back. The collaborators who hold the restaurant are **not proposed** in the list of the form
+either, and the query that builds it is an anti-join whose conditions sit in the `ON` clause of
+the join.
+
+> The rule is the **overlap of the periods**, and not the presence of an open assignment: a
+> collaborator whose assignment ends on the 28th of February may be posted again on the 1st of
+> March, and the application accepts the rotation. It is the story 15 that makes it possible to
+> close an assignment in advance.
 
 The list of the collaborators carries their **hire date** — « DURAND Camille — embauche le
 15/03/2021 » — and the refusal of a start date that precedes it names the collaborator and
@@ -334,10 +345,51 @@ for the layout and the wording. The lines of the mockup that show the restaurant
 position and the assignment of a collaborator need the join of the stories 5, 11 and 13; they
 are not on this screen yet.
 
-### 11. Collaborateurs non affectés — Todo
+### 11. Collaborateurs non affectés — Done
 
-Needs the sub-query returning the active collaborators with no active assignment
-(`end_date IS NULL`). The "non affecté" status is visible in the mockup as a distinct badge.
+`controllers/EmployeeController.java`, `services/EmployeeService.java`,
+`repositories/EmployeeSpecifications.java`, `views/FilterPanel.java` and
+`templates/employees/list.html`.
+
+Acceptance criteria:
+
+- *Bouton dédié « Collaborateurs non affectés » sur la vue liste* — done. The listing carries a
+  group of two links, **« Tous les collaborateurs »** and **« Collaborateurs disponibles »**, on
+  the right of the section header. The second one is the dedicated button: it is a plain link
+  towards `/employees?available=true`, because the application has no JavaScript. The other
+  criteria are kept by the link, and the link that drops the availability is the one of the
+  first button.
+- *Retourne uniquement les collaborateurs actifs n'ayant aucune affectation en cours
+  (`end_date IS NULL`)* — done, with the criterion read as the availability of the collaborator.
+  A collaborator is **available** when no assignment of his is **running** on the current day, and
+  an assignment runs when it has started and it has not ended yet. The three cases of the rule
+  are therefore covered: a collaborator who has no assignment at all is available, a collaborator
+  whose assignments have not started yet is available, and a collaborator whose assignments are
+  all over is available.
+
+Beyond the criteria: the availability is a **criterion of the listing** like the other ones, so
+it combines with the name, the first name and the email, and the pagination still works. The
+listing of the available collaborators shows the badge **🟡 Disponible** instead of the badge
+**🟢 Actif**, which tells the administrator at a glance that the collaborator has no team yet.
+
+> The button is named « Collaborateurs disponibles » rather than « Collaborateurs non affectés »:
+> a collaborator with a rotation prepared for next month is not in post, and he is not
+> "non affecté" either — he is available. The mockup already carried the two words: *« Non
+> affecté / Dispo 🟡 »*.
+>
+> The query is an **anti-join**, and the conditions sit in the `ON` clause of the join:
+>
+> ```sql
+> FROM employee e
+> LEFT JOIN assignment a ON a.employee_id = e.id
+>                       AND a.start_date <= :today
+>                       AND (a.end_date IS NULL OR a.end_date >= :today)
+> WHERE a.id IS NULL AND e.deleted_at IS NULL
+> ```
+>
+> The `WHERE` clause would be a bug: an assignment that ends in the future still holds the
+> collaborator, and the version that reads it as a running assignment would hide him from the
+> listing. See the section *The three states of an assignment* of `documentation/architecture.md`.
 
 ### 12. Créer un collaborateur — Done
 
@@ -399,10 +451,39 @@ position and start date.
 
 Needs the form including the password and admin role, plus the creation of a new assignment.
 
-### 15. Modifier une affectation en cours — Todo
+### 15. Modifier une affectation en cours — Partial
 
-Setting `end_date` closes the assignment and moves it to the history — the rule is already
-expressed by `Assignment.isActive()`.
+`controllers/EmployeeAssignmentController.java`, `controllers/AssignmentEditForm.java`,
+`services/AssignmentService.java`, `services/EndDateBeforeStartDateException.java` and
+`templates/assignments/edit.html`.
+
+Acceptance criteria:
+
+- *Seules les affectations en cours sont éditables depuis la fiche collaborateur* — **partly
+  done**. Only the assignments that are not over are editable: the service refuses the others
+  with a `ClosedAssignmentException`, and the screen answers `404`. The **entry point** is
+  missing: the collaborator's sheet is the story 13, which is not done yet, and the screen of
+  the edition is reached by its URL for the time being.
+- *L'ajout d'une date de fin (`end_date`) bascule l'affectation dans l'historique* — done. The
+  end date closes the assignment, and the assignment leaves the team of the restaurant and the
+  current assignments of the collaborator: it becomes history.
+
+Beyond the criteria: the form edits the **job position**, the **start date** and the **end
+date**. The collaborator and the restaurant are not fields of the form: they belong to the
+assignment, and they cannot be changed by the request. The end date is the **last day the
+collaborator works**, and it cannot precede the start date — the service refuses it with an
+`EndDateBeforeStartDateException`, and the reason is displayed under the field.
+
+The end date may be **in the future**, and that is the point of the story: the administrator
+closes an assignment on the 28th of February, and posts the collaborator again on the 1st of
+March. The two assignments do not overlap, and the rule of the story 7 accepts the rotation. It
+is the capability that `end_date IS NULL` could not express: an assignment that ends in the
+future holds its collaborator until that day.
+
+> The dates of the assignment are the only thing that the edition changes, and they are the
+> only thing the service reasons about: the state of an assignment is derived from its two dates
+> and from the day it is read on. See the section *The three states of an assignment* of
+> `documentation/architecture.md`.
 
 ### 16. Recherche des affectations — Todo
 
@@ -428,9 +509,10 @@ Acceptance criteria:
   page of the role `COLLAB` is already `/my-assignments`, and the screen answers `200`: the
   `404` that the story 1 left behind is gone.
 - *Affiche uniquement les affectations (actives et passées) liées au collaborateur connecté
-  (lecture seule)* — done. The screen shows two sections: the assignments that are still
-  running and the ones that ended, which are the history of the collaborator. It is read-only:
-  no button changes an assignment.
+  (lecture seule)* — done. The screen shows three sections: the assignments that are **à venir**
+  — the ones that have not started yet —, the ones that are **en cours**, and the ones that are
+  **over**, which are the history of the collaborator. It is read-only: no button changes an
+  assignment.
 - *Aucun accès aux données des autres collaborateurs ni aux menus d'administration* — done. The
   collaborator comes from the session, which holds his identifier
   (`configurations/CollaboratorPrincipal.java`), and nothing in the request can ask for the
@@ -452,10 +534,19 @@ Needs the rule "no active assignment attached". The soft-delete mechanism itself
 exists: set `deleted_at`, and the restaurant disappears from the active lists while staying
 visible in the assignment history.
 
+The blocking rule is now written: a restaurant holds its team as long as one of its assignments
+is **not over** — the ones that are running, and the ones that have not started yet. An
+assignment that ends in the future still holds the restaurant, and its deletion is refused until
+that day.
+
 ### 19. Supprimer logiquement un collaborateur — Todo
 
 Same mechanism, with the same blocking rule. The `deleted_at IS NULL` check on login is
 already part of the plan for story 1.
+
+The blocking rule is the same as the one of the story 18: a collaborator holds his post as long
+as one of his assignments is **not over**, and his deletion is refused until the day the last
+of them ends.
 
 ---
 
@@ -467,18 +558,19 @@ Beyond the screens, these support almost every story and are already done:
 |---|---|
 | `V1__baseline.sql` | The four tables with their constraints and indexes already exist |
 | `deleted_at` on `employee` and `restaurant` | Soft deletion, and the "active" filter the stories 3, 10, 11, 18 and 19 rely on |
-| `end_date IS NULL` = active assignment | The definition used by stories 5, 7, 11, 15, 18 and 19 |
+| The three states of an assignment | The state is derived from the dates of the assignment and from the current day: the stories 5, 7, 11, 15, 17, 18 and 19 all read it |
 | `updated_at` / `created_at` maintained by Hibernate | The acceptance criteria of stories 4, 6, 9, 12, 14, 18 and 19 |
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
-| `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by story 10 and ready for story 11 |
-| `AssignmentRepository` + `AssignmentSpecifications` + `AssignmentService` | The persistence layer and the rules of the assignments, used by story 5 and ready for stories 13 and 16 |
+| `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by stories 10 and 11, with the anti-join of the available ones |
+| `AssignmentRepository` + `AssignmentSpecifications` + `AssignmentService` | The persistence layer and the rules of the assignments, used by stories 5, 7, 11, 15 and 17, and ready for stories 13 and 16 |
 | `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and still to be copied for story 16 |
 | `FrenchText` | The folding of the French accents, applied by the database and by the Java side, for every filter and every sort that ignores the case and the accents |
 | `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |
 | The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `EmployeeService` and their read models | The pattern to copy for every other screen: a service returning a read model |
 | `JobPositionForm` + the write flow of story 9 | The pattern to copy for the forms of stories 4, 12 and 14: a form object, a domain exception, a field error |
+| `AssignmentEditForm` + the write flow of story 15 | The pattern to copy for the forms of stories 13 and 14: a form object, a domain exception, a field error |
 | Pagination on the restaurant and collaborator lists | The pattern to copy for every other list |
 | `LikePattern` | The escaping of the wildcards a searched value may contain, for every filter of every screen |
 | French interface and Tailwind layout fragment | The look to reuse on every new screen |
