@@ -641,6 +641,10 @@ query to one collaborator, and `ended` is the symmetric of `onGoing`. The histor
 the other two are not: a collaborator is in post in one or two establishments, and the list cannot
 grow.
 
+The period of an assignment is shown as it is: *depuis le 01/02/2025* when the assignment goes
+on, and *du 01/02/2025 au 26/01/2027* when it ends in the future — the administrator prepared the
+rotation in advance, and the collaborator leaves the restaurant on that day.
+
 > The identifier of the collaborator comes from the session, never from the request: the screen
 > cannot display the assignments of somebody else.
 

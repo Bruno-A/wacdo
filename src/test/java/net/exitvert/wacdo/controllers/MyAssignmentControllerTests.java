@@ -116,6 +116,41 @@ class MyAssignmentControllerTests {
     }
 
     /**
+     * An assignment that goes on shows the day the collaborator joined the restaurant.
+     */
+    @Test
+    void showsTheStartDateOfAnAssignmentThatGoesOn() throws Exception {
+        givenTheAssignmentsOfAlice();
+
+        String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("depuis le").contains("01/02/2025").doesNotContain("au 31/12/2024");
+    }
+
+    /**
+     * An assignment that ends in the future shows its whole period: the administrator prepared
+     * the rotation in advance, and the collaborator leaves the restaurant on that day.
+     */
+    @Test
+    void showsThePeriodOfAnAssignmentThatEndsInTheFuture() throws Exception {
+        MyAssignmentSummary bounded = new MyAssignmentSummary(3L, "WacDO Bordeaux - Lac", "Bordeaux",
+                "Équipier polyvalent", LocalDate.of(2025, 2, 1), LocalDate.of(2027, 1, 26),
+                AssignmentState.ONGOING);
+
+        when(assignmentService.findMyAssignments(eq(ALICE_ID), anyInt()))
+                .thenReturn(new MyAssignments(List.of(), List.of(bounded),
+                        new PageImpl<>(List.of(), PageRequest.of(0, 10), 0)));
+
+        String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("01/02/2025").contains("26/01/2027").doesNotContain("depuis le");
+    }
+
+    /**
      * A collaborator reaches no section of the administration.
      */
     @Test
