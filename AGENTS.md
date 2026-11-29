@@ -170,8 +170,8 @@ Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restauran
 5 (restaurant detail and team in post), 6 (restaurant edition), 7 (assignment of a collaborator
 from a restaurant), 8 (job position list with filters), 9 (job position creation and edition),
 10 (collaborator list with filters), 11 (collaborators available), 12 (collaborator creation),
-15 (edition of an assignment, **partial** — the entry point comes with the story 13) and
-17 (my assignments) are **done**. Every other story is todo.
+13 (collaborator detail and history), 15 (edition of an assignment) and 17 (my assignments) are
+**done**. Every other story is todo.
 `documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
@@ -183,6 +183,19 @@ the join already exists: `repositories/AssignmentSpecifications.java` joins the 
 employee and the job position, and `services/AssignmentSummary.java` is the flat read model of
 that join. The story 16 has to reuse them, and to add the city and the restaurant to the
 criteria.
+
+Story 13 (collaborator detail) is done: `controllers/EmployeeController.java` serves
+`/employees/{id}`, the sheet of a collaborator, and the name of a collaborator in the listing
+opens it. The sheet shows the assignments that are coming, the ones that are running and his
+history, in three sections — the three states of an assignment — and the panel filters them all
+at once by job position and by start date. It is also the entry point of the edition of an
+assignment (story 15): the *Modifier* button is offered on the assignments that are not over, and
+never on the history.
+
+The sheet of a collaborator and the screen of the own assignments (story 17) share their read
+models: `services/CollaboratorAssignments.java` holds the three lists, and
+`services/CollaboratorAssignmentSummary.java` the assignment itself. A new screen that displays
+the assignments of a collaborator reuses them.
 
 Every text filter and every sort of the application ignores the case and the accents. The
 folding is in `repositories/FrenchText.java`; a new filter has to go through it rather than
@@ -491,14 +504,29 @@ The mockup defines the look: Tailwind via CDN, and the `wacdo` colour palette
 the `cartoon-border` / `cartoon-shadow` / `cartoon-button` utilities. The Tailwind config and the
 CSS live in `templates/fragments/layout.html`; every page reuses that fragment.
 
+### The cards of the listings
+
+A row of a listing is a card, and the card of the listing of the restaurants is the reference:
+`bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start
+md:items-center justify-between gap-4 hover:bg-wacdo-yellowLight hover:-translate-y-0.5
+focus:outline-none focus-visible:ring-4 focus-visible:ring-wacdo-yellow transition-all`.
+
+When the row opens a detail screen, **the card is the link**: it carries the `href`, and the name
+of the row is plain text — a link inside a link is invalid. The card ends with the **"Voir la
+fiche →"** label. The listing of the restaurants and the listing of the collaborators follow it,
+and their tests assert the same affordance on both sides.
+
+A row whose only action is an edition carries the **button** instead of the label — a job
+position has no detail screen — and it still lights up on hover.
+
 ### Filter panels
 
 A filter panel is a `FilterPanel` (in the `views/` package, built by the controller) plus the
 `fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
 The fragment takes five parameters — the panel, the label, the name, the placeholder and the
 focus flag. The restaurant, collaborator and job position screens (stories 3, 10 and 8) reuse
-them, and so does the team in post of the restaurant detail (story 5); the assignment screen
-(story 16) has to do the same.
+them, and so does the team in post of the restaurant detail (story 5) and the sheet of the
+collaborator (story 13); the assignment screen (story 16) has to do the same.
 
 A criterion that is a **date** uses `fragments/filter-date-field.html`, which is the same field
 with a date input. It takes four parameters — the panel, the label, the name and the focus flag

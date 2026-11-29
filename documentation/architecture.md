@@ -71,11 +71,12 @@ has not ended yet is still running, only the active restaurants are listed — b
 `services/`.
 
 The service returns **read models** (`RestaurantSummary`, `RestaurantDetail`, `EmployeeSummary`,
-`JobPositionSummary`, `AssignmentSummary`, `MyAssignmentSummary`, `EditableAssignment`) rather
-than JPA entities, so the templates never depend on the persistence model and only the data
-actually displayed is loaded. A screen has its own read model when it displays something the
-other screens do not: the listing of the restaurants carries `RestaurantSummary`, and its detail
-carries `RestaurantDetail`, which adds the technical timestamps.
+`EmployeeDetail`, `JobPositionSummary`, `AssignmentSummary`, `CollaboratorAssignmentSummary`,
+`EditableAssignment`) rather than JPA entities, so the templates never depend on the persistence
+model and only the data actually displayed is loaded. A screen has its own read model when it
+displays something the other screens do not: the listing of the restaurants carries
+`RestaurantSummary`, and its detail carries `RestaurantDetail`, which adds the technical
+timestamps.
 
 ### The write flows
 
@@ -421,7 +422,9 @@ An assignment is edited from the sheet of its collaborator:
 `/employees/{id}/assignments/{assignmentId}` saves it. Only the assignments that are not over
 are editable: an assignment that ended is the history of the collaborator, and the history is
 read-only. The form edits the job position, the start date and the end date; the collaborator
-and the restaurant belong to the assignment and cannot be changed by the request.
+and the restaurant belong to the assignment and cannot be changed by the request. The sheet of
+the collaborator carries the **Modifier** button on the assignments that are not over, and the
+browser comes back there after the edition.
 
 #### The availability
 A collaborator is **available** when no assignment of his is **running** on the current day. The
@@ -604,6 +607,28 @@ disponibles* — in the header of the listing. They are built by the `FilterPane
 `urlWith(name, value)` and `urlWithout(name)`, so that they keep the other criteria of the
 listing.
 
+#### The cards of the listings
+
+A row of a listing is a **card**. The card of a row that opens a detail screen **is** the link:
+the whole card carries the `href`, it lights up on hover (`hover:bg-wacdo-yellowLight`) and lifts
+slightly (`hover:-translate-y-0.5`), it shows a focus ring for the keyboard
+(`focus-visible:ring-4 focus-visible:ring-wacdo-yellow`), and it ends with the **"Voir la fiche →"**
+label.
+
+The name of the row is plain text: a link inside a link is invalid. The listing of the
+restaurants and the listing of the collaborators follow the convention, and the two controller
+tests assert it on both sides — `RestaurantControllerTests` and `EmployeeControllerTests` — so
+that the two listings cannot drift apart.
+
+A card whose only action is an edition carries the **button** instead of the label: a job
+position has no detail screen. It still lights up on hover, so that the three listings feel the
+same.
+
+> The mockup `documentation/reference/wacdo_interface_example.html` draws the card of a
+> collaborator as an `<article>` with a `hover:scale-[1.01]` and a row of action buttons, and it
+> knows neither the label nor the background of the hover. The card of the restaurant is the
+> reference of the project, and this section is the reference for the next listings.
+
 #### The detail screens
 
 A detail screen shows a row and what it holds: the restaurant detail displays the coordinates of
@@ -624,6 +649,22 @@ opens the form of the assignment. The form is a screen of its own, served by
 `AssignmentController`, and the creation ends with a redirect to the restaurant: the detail and
 the form are two screens of the same flow, not one screen.
 
+#### The sheet of the collaborator
+
+The **sheet of a collaborator** (`/employees/{id}`) shows his identity — email, hire date, rights
+and technical timestamps — and his assignments, in three sections: **Affectations à venir**,
+**Affectations en cours** and **Historique**. The three sections are the three states of an
+assignment, and the criterion of the panel — the job position and the start date — filters them
+all at once. The history is paginated, the two others are not.
+
+The collaborator comes from the **path of the screen**, and nothing in the request can ask for
+the sheet of somebody else. A collaborator who has left the company has no sheet: the service
+raises `EmployeeNotFoundException`, and the controller answers `404`, exactly like the
+restaurants do.
+
+The sheet is the **entry point of the edition of an assignment**: the *Modifier* button is
+offered on the assignments that are not over, and never on the history.
+
 #### The screen of the own assignments
 
 The screen **« Mes affectations »** (`/my-assignments`) is the one a collaborator lands on
@@ -632,10 +673,13 @@ those that have not started yet —, the ones that are **en cours** — where he
 ones that are **over**, which are his history. It is **read-only**: a collaborator consults his
 assignments, he does not change them.
 
-The read model is `MyAssignmentSummary`, the companion of `AssignmentSummary`: it carries the
-restaurant and the job position instead of the collaborator, because the collaborator is the
-connected one and the screen knows him already. The service returns the three lists in
-`MyAssignments`: the planned assignments and the current ones are lists, the history is a page.
+The read model is `CollaboratorAssignmentSummary`, the companion of `AssignmentSummary`: it
+carries the restaurant and the job position instead of the collaborator, because the collaborator
+is the subject of the screen and the screen knows him already. The service returns the three
+lists in `CollaboratorAssignments`: the planned assignments and the current ones are lists, the
+history is a page. **The sheet of the collaborator and the screen of the own assignments share
+them**: the two screens display the same thing, and the sheet only adds the criteria of the
+filter panel.
 
 The three lists come from the same specifications as the team of a restaurant
 (`repositories/AssignmentSpecifications.java`), with two additions: `forEmployee` restricts the
@@ -932,6 +976,13 @@ administration to a collaborator. `CollaboratorPrincipalTests` and
 `EmployeeUserDetailsServiceTests` check that the session carries the identifier of the
 collaborator.
 
+The **sheet of the collaborator** is covered on the three levels as well:
+`EmployeeServiceTests` checks that the sheet of an active collaborator is read, and that an
+unknown or a soft deleted collaborator is refused; `AssignmentServiceTests` checks that the three
+sections are separated and that the criteria of the panel filter them; `EmployeeControllerTests`
+checks that the screen is served, that the *Modifier* button is only offered on the assignments
+that are not over, and that the collaborator of the path is the one the service is asked for.
+
 `SecurityConfigurationTests` covers the rules themselves on the real context and the real demo
 data: an anonymous visitor is sent to the login page, an administrator lands on the
 administration space, a collaborator lands on their own assignments, a wrong password is
@@ -955,7 +1006,6 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 16 |
-| Only three listings are implemented | The other screens do not exist yet | 6, 7, 13 to 16 |
+| Several screens do not exist yet | The edition of a collaborator, the search of the assignments and the soft deletions are not written | 14, 16, 18, 19 |
 | The edition screens do not exist yet | A collaborator cannot be edited | 14 |
-| The screen of the edition of an assignment has no entry point | It is reached by its URL, the collaborator's sheet does not exist yet | 13, 15 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |
