@@ -211,6 +211,58 @@ class EmployeeServiceTests {
         assertThat(summary.admin()).isTrue();
     }
 
+    /**
+     * The sheet of a collaborator carries his whole identity: his coordinates, his hire date, his
+     * rights and his technical timestamps.
+     */
+    @Test
+    void readsTheSheetOfACollaborator() {
+        EmployeeDetail detail = employeeService.findById(employeeOf("MCROY").getId());
+
+        assertThat(detail.lastName()).isEqualTo("MCROY");
+        assertThat(detail.firstName()).isEqualTo("Ronald");
+        assertThat(detail.email()).isEqualTo("ronald.mcroy@wacdo.fr");
+        assertThat(detail.hireDate()).isNotNull();
+        assertThat(detail.admin()).isTrue();
+        assertThat(detail.createdAt()).isNotNull();
+        assertThat(detail.updatedAt()).isNotNull();
+    }
+
+    /**
+     * A collaborator that does not exist has no sheet to display.
+     */
+    @Test
+    void refusesToReadAnUnknownCollaborator() {
+        assertThatThrownBy(() -> employeeService.findById(999L))
+                .isInstanceOf(EmployeeNotFoundException.class)
+                .hasMessageContaining("999");
+    }
+
+    /**
+     * A collaborator who has left the company has no sheet either: he does not show up in the
+     * listings any more, and his history stays in the assignments.
+     */
+    @Test
+    void refusesToReadASoftDeletedCollaborator() {
+        Employee deleted = employeeRepository.findAll().getFirst();
+        deleted.setDeletedAt(LocalDateTime.now());
+        employeeRepository.saveAndFlush(deleted);
+
+        assertThatThrownBy(() -> employeeService.findById(deleted.getId()))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    /**
+     * The collaborator of the given name.
+     *
+     * @param lastName the last name of the collaborator
+     * @return the collaborator
+     */
+    private Employee employeeOf(String lastName) {
+        return employeeRepository.findAll().stream()
+                .filter(employee -> lastName.equals(employee.getLastName())).findFirst().orElseThrow();
+    }
+
     private static List<String> namesOf(Page<EmployeeSummary> page) {
         return page.getContent().stream()
                 .map(summary -> summary.lastName() + " " + summary.firstName())

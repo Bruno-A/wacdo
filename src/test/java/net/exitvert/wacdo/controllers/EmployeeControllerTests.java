@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,8 +15,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,7 +36,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.util.HtmlUtils;
 
+import net.exitvert.wacdo.models.AssignmentState;
+import net.exitvert.wacdo.services.AssignmentService;
+import net.exitvert.wacdo.services.CollaboratorAssignmentSummary;
+import net.exitvert.wacdo.services.CollaboratorAssignments;
 import net.exitvert.wacdo.services.DuplicateEmployeeEmailException;
+import net.exitvert.wacdo.services.EmployeeDetail;
+import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
@@ -51,6 +60,13 @@ class EmployeeControllerTests {
     private EmployeeService employeeService;
 
     /**
+     * The sheet of a collaborator displays his assignments, and the service holds the rules of
+     * them.
+     */
+    @MockitoBean
+    private AssignmentService assignmentService;
+
+    /**
      * The collaborators are read from the database to authenticate them. The test does not
      * log anybody in, but the real service replaces the in-memory user Spring Boot would
      * create otherwise.
@@ -65,6 +81,30 @@ class EmployeeControllerTests {
                 .toList();
         when(employeeService.search(any(), any(), any(), anyBoolean(), anyInt()))
                 .thenReturn(new PageImpl<>(collaborators, PageRequest.of(0, 10), 14));
+    }
+
+    /**
+     * The sheet of a collaborator: his identity, the assignment that is coming, the one that is
+     * running, and the one that is over.
+     */
+    private void givenACollaboratorSheet() {
+        EmployeeDetail collaborator = new EmployeeDetail(2L, "LAITUE", "Alice", "alice.laitue@wacdo.fr",
+                LocalDate.of(2019, 5, 13), false, LocalDateTime.of(2021, 1, 4, 9, 30),
+                LocalDateTime.of(2026, 2, 1, 10, 0));
+
+        CollaboratorAssignmentSummary planned = new CollaboratorAssignmentSummary(11L, "WacDO Nantes - Graslin",
+                "Nantes", "Équipier polyvalent", LocalDate.of(2026, 1, 15), null, AssignmentState.PLANNED);
+
+        CollaboratorAssignmentSummary current = new CollaboratorAssignmentSummary(10L, "WacDO Bordeaux - Lac",
+                "Bordeaux", "Équipier polyvalent", LocalDate.of(2024, 1, 1), null, AssignmentState.ONGOING);
+
+        CollaboratorAssignmentSummary history = new CollaboratorAssignmentSummary(9L, "WacDO Paris - Bastille",
+                "Paris", "Manager", LocalDate.of(2022, 6, 20), LocalDate.of(2024, 12, 31), AssignmentState.ENDED);
+
+        when(employeeService.findById(2L)).thenReturn(collaborator);
+        when(assignmentService.findCollaboratorAssignments(eq(2L), any(), any(), anyInt()))
+                .thenReturn(new CollaboratorAssignments(List.of(planned), List.of(current),
+                        new PageImpl<>(List.of(history), PageRequest.of(0, 10), 1)));
     }
 
     @Test
@@ -387,6 +427,136 @@ class EmployeeControllerTests {
                 .flashAttr("successMessage", "Le collaborateur « DURAND Camille » a été créé."));
 
         assertThat(html).contains("Le collaborateur « DURAND Camille » a été créé.");
+    }
+
+    /**
+     * The sheet of a collaborator displays his identity, and the dates in the French format.
+     */
+    @Test
+    void rendersTheSheetOfTheCollaborator() throws Exception {
+        givenACollaboratorSheet();
+
+        mockMvc.perform(get("/employees/2"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("employees/detail"))
+                .andExpect(content().string(Matchers.containsString("LAITUE Alice")))
+                .andExpect(content().string(Matchers.containsString("alice.laitue@wacdo.fr")))
+                .andExpect(content().string(Matchers.containsString("13/05/2019")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("2019-05-13"))));
+    }
+
+    /**
+     * The acceptance criteria ask for a clear separation between the assignments that are
+     * running and the history: the three sections of the sheet carry them.
+     */
+    @Test
+    void separatesTheCurrentAssignmentsFromTheHistory() throws Exception {
+        givenACollaboratorSheet();
+
+        String html = render(get("/employees/2"));
+
+        assertThat(html).contains("Affectations à venir");
+        assertThat(html).contains("Affectations en cours");
+        assertThat(html).contains("Historique");
+        assertThat(html).contains("WacDO Nantes - Graslin");
+        assertThat(html).contains("WacDO Bordeaux - Lac");
+        assertThat(html).contains("WacDO Paris - Bastille");
+    }
+
+    /**
+     * The assignments that are not over can be edited, and the history cannot: the screen of the
+     * edition is only offered on the assignments that are still running or coming.
+     */
+    @Test
+    void offersTheEditionOfTheAssignmentsThatAreNotOver() throws Exception {
+        givenACollaboratorSheet();
+
+        String html = render(get("/employees/2"));
+
+        assertThat(html).contains("href=\"/employees/2/assignments/11/edit\"");
+        assertThat(html).contains("href=\"/employees/2/assignments/10/edit\"");
+        assertThat(html).doesNotContain("href=\"/employees/2/assignments/9/edit\"");
+    }
+
+    /**
+     * The criteria of the panel are given to the service, and they are the ones of the sheet of
+     * the collaborator.
+     */
+    @Test
+    void asksTheServiceForTheAssignmentsWithTheCriteria() throws Exception {
+        givenACollaboratorSheet();
+
+        mockMvc.perform(get("/employees/2").param("jobPosition", "equipier").param("startDate", "2024-01-01"))
+                .andExpect(status().isOk());
+
+        verify(assignmentService).findCollaboratorAssignments(2L, "equipier", LocalDate.of(2024, 1, 1), 0);
+    }
+
+    /**
+     * A date that cannot be read is ignored, rather than refused: a mistyped date must not
+     * break the page.
+     */
+    @Test
+    void ignoresACriterionThatIsNotADate() throws Exception {
+        givenACollaboratorSheet();
+
+        mockMvc.perform(get("/employees/2").param("startDate", "hier"))
+                .andExpect(status().isOk());
+
+        verify(assignmentService).findCollaboratorAssignments(2L, null, null, 0);
+    }
+
+    /**
+     * A collaborator that does not exist has no screen: the client is told that the page it asked
+     * for does not exist.
+     */
+    @Test
+    void answersNotFoundWhenTheCollaboratorDoesNotExist() throws Exception {
+        when(employeeService.findById(99L)).thenThrow(new EmployeeNotFoundException(99L));
+
+        mockMvc.perform(get("/employees/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"));
+    }
+
+    /**
+     * The first field of the panel takes the focus, so that the user can type without clicking
+     * the field first. The other field does not.
+     */
+    @Test
+    void focusesTheFirstFieldOfTheFilterPanelOfTheSheet() throws Exception {
+        givenACollaboratorSheet();
+
+        String html = render(get("/employees/2"));
+
+        FormAssertions.assertFieldIsFocused(html, "jobPosition");
+        FormAssertions.assertFieldIsNotFocused(html, "startDate");
+    }
+
+    /**
+     * The menu highlights the section of the page being displayed, so that the user always knows
+     * where he is.
+     */
+    @Test
+    void highlightsTheCollaboratorsSectionInTheMenuOfTheSheet() throws Exception {
+        givenACollaboratorSheet();
+
+        String html = render(get("/employees/2"));
+
+        MenuAssertions.assertMenuHighlights(html, "Collaborateurs", "Restaurants", "Fonctions");
+    }
+
+    /**
+     * The acceptance criteria ask for a detail view reachable from the listing: the name of the
+     * collaborator opens his sheet.
+     */
+    @Test
+    void opensTheSheetOfTheCollaboratorFromTheListing() throws Exception {
+        givenCollaborators("DURAND Camille");
+
+        mockMvc.perform(get("/employees"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("href=\"/employees/1\"")));
     }
 
     /**

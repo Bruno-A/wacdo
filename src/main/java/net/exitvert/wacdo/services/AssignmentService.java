@@ -84,41 +84,68 @@ public class AssignmentService {
      *                   are read as the first page
      * @return the assignments of the collaborator
      */
-    public MyAssignments findMyAssignments(Long employeeId, int pageNumber) {
+    public CollaboratorAssignments findMyAssignments(Long employeeId, int pageNumber) {
+        return findCollaboratorAssignments(employeeId, null, null, pageNumber);
+    }
+
+    /**
+     * Returns the assignments of the given collaborator, filtered.
+     *
+     * <p>They come in three: the ones that are running, the ones that have not started yet, and
+     * the ones that are over, which are the history of the collaborator. The history is
+     * paginated, the other two are not.
+     *
+     * <p>The criteria combine: an empty criterion is ignored. The job position is searched in the
+     * title of the position, ignoring the case and the accents, and the start date is the day the
+     * assignment started on or after — the same filter as the one of the team of a restaurant.
+     *
+     * @param employeeId  identifier of the collaborator
+     * @param jobPosition searched in the title of the job positions, ignored when blank
+     * @param startDate   the date the assignment started on, ignored when {@code null}
+     * @param pageNumber  zero-based index of the requested page of the history, negative values
+     *                    are read as the first page
+     * @return the assignments of the collaborator
+     */
+    public CollaboratorAssignments findCollaboratorAssignments(Long employeeId, String jobPosition,
+            LocalDate startDate, int pageNumber) {
 
         LocalDate today = today();
 
-        Specification<Assignment> current = AssignmentSpecifications.forEmployee(employeeId)
+        Specification<Assignment> criteria = AssignmentSpecifications.forEmployee(employeeId)
+                .and(AssignmentSpecifications.jobPositionContains(jobPosition))
+                .and(AssignmentSpecifications.startedOnOrAfter(startDate));
+
+        Specification<Assignment> current = criteria
                 .and(AssignmentSpecifications.onGoing(today))
                 .and(AssignmentSpecifications.sortByStartDateDescending())
                 .and(AssignmentSpecifications.withRestaurant());
 
-        Specification<Assignment> planned = AssignmentSpecifications.forEmployee(employeeId)
+        Specification<Assignment> planned = criteria
                 .and(AssignmentSpecifications.planned(today))
                 .and(AssignmentSpecifications.sortByStartDateDescending())
                 .and(AssignmentSpecifications.withRestaurant());
 
-        Specification<Assignment> history = AssignmentSpecifications.forEmployee(employeeId)
+        Specification<Assignment> history = criteria
                 .and(AssignmentSpecifications.ended(today))
                 .and(AssignmentSpecifications.sortByEndDateDescending())
                 .and(AssignmentSpecifications.withRestaurant());
 
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
-        List<MyAssignmentSummary> currentAssignments = assignmentRepository.findAll(current)
+        List<CollaboratorAssignmentSummary> currentAssignments = assignmentRepository.findAll(current)
                 .stream()
-                .map(assignment -> MyAssignmentSummary.from(assignment, today))
+                .map(assignment -> CollaboratorAssignmentSummary.from(assignment, today))
                 .toList();
 
-        List<MyAssignmentSummary> plannedAssignments = assignmentRepository.findAll(planned)
+        List<CollaboratorAssignmentSummary> plannedAssignments = assignmentRepository.findAll(planned)
                 .stream()
-                .map(assignment -> MyAssignmentSummary.from(assignment, today))
+                .map(assignment -> CollaboratorAssignmentSummary.from(assignment, today))
                 .toList();
 
-        Page<MyAssignmentSummary> historyAssignments = assignmentRepository.findAll(history, pageRequest)
-                .map(assignment -> MyAssignmentSummary.from(assignment, today));
+        Page<CollaboratorAssignmentSummary> historyAssignments = assignmentRepository.findAll(history, pageRequest)
+                .map(assignment -> CollaboratorAssignmentSummary.from(assignment, today));
 
-        return new MyAssignments(plannedAssignments, currentAssignments, historyAssignments);
+        return new CollaboratorAssignments(plannedAssignments, currentAssignments, historyAssignments);
     }
 
     /**

@@ -69,7 +69,15 @@
                     <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0"><span th:replace="~{fragments/icon :: collaboratorIcon}"></span></div>
                     <div>
                         <div class="flex items-center flex-wrap gap-2">
-                            <h3 class="font-bold text-lg" th:text="${employee.lastName + ' ' + employee.firstName}">Nom Prénom</h3>
+                            <!--
+                                The name opens the sheet of the collaborator: his assignments and
+                                his history.
+                            -->
+                            <h3 class="font-bold text-lg">
+                                <a th:href="@{/employees/{id}(id=${employee.id})}"
+                                   class="hover:text-wacdo-red transition-colors"
+                                   th:text="${employee.lastName + ' ' + employee.firstName}">Nom Prénom</a>
+                            </h3>
                             <span th:if="${employee.admin}"
                                   class="bg-red-100 text-wacdo-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-red">ADMIN</span>
                             <span th:if="${available}"

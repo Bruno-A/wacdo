@@ -27,8 +27,8 @@ import net.exitvert.wacdo.configurations.CollaboratorPrincipal;
 import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.models.Role;
 import net.exitvert.wacdo.services.AssignmentService;
-import net.exitvert.wacdo.services.MyAssignmentSummary;
-import net.exitvert.wacdo.services.MyAssignments;
+import net.exitvert.wacdo.services.CollaboratorAssignmentSummary;
+import net.exitvert.wacdo.services.CollaboratorAssignments;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 
 @WebMvcTest(MyAssignmentController.class)
@@ -52,14 +52,14 @@ class MyAssignmentControllerTests {
     private EmployeeUserDetailsService employeeUserDetailsService;
 
     private void givenTheAssignmentsOfAlice() {
-        MyAssignmentSummary current = new MyAssignmentSummary(1L, "WacDO Bordeaux - Lac", "Bordeaux",
+        CollaboratorAssignmentSummary current = new CollaboratorAssignmentSummary(1L, "WacDO Bordeaux - Lac", "Bordeaux",
                 "Équipier polyvalent", LocalDate.of(2025, 2, 1), null, AssignmentState.ONGOING);
-        MyAssignmentSummary history = new MyAssignmentSummary(2L, "WacDO Paris - Bastille", "Paris",
+        CollaboratorAssignmentSummary history = new CollaboratorAssignmentSummary(2L, "WacDO Paris - Bastille", "Paris",
                 "Équipier polyvalent", LocalDate.of(2022, 6, 20), LocalDate.of(2024, 12, 31),
                 AssignmentState.ENDED);
 
         when(assignmentService.findMyAssignments(eq(ALICE_ID), anyInt()))
-                .thenReturn(new MyAssignments(List.of(), List.of(current),
+                .thenReturn(new CollaboratorAssignments(List.of(), List.of(current),
                         new PageImpl<>(List.of(history), PageRequest.of(0, 10), 1)));
     }
 
@@ -135,12 +135,12 @@ class MyAssignmentControllerTests {
      */
     @Test
     void showsThePeriodOfAnAssignmentThatEndsInTheFuture() throws Exception {
-        MyAssignmentSummary bounded = new MyAssignmentSummary(3L, "WacDO Bordeaux - Lac", "Bordeaux",
+        CollaboratorAssignmentSummary bounded = new CollaboratorAssignmentSummary(3L, "WacDO Bordeaux - Lac", "Bordeaux",
                 "Équipier polyvalent", LocalDate.of(2025, 2, 1), LocalDate.of(2027, 1, 26),
                 AssignmentState.ONGOING);
 
         when(assignmentService.findMyAssignments(eq(ALICE_ID), anyInt()))
-                .thenReturn(new MyAssignments(List.of(), List.of(bounded),
+                .thenReturn(new CollaboratorAssignments(List.of(), List.of(bounded),
                         new PageImpl<>(List.of(), PageRequest.of(0, 10), 0)));
 
         String html = mockMvc.perform(get("/my-assignments").with(user(alice())))
@@ -156,11 +156,11 @@ class MyAssignmentControllerTests {
      */
     @Test
     void showsTheStartDateOfAnAssignmentThatHasNotStartedYet() throws Exception {
-        MyAssignmentSummary planned = new MyAssignmentSummary(4L, "WacDO Nantes - Graslin", "Nantes",
+        CollaboratorAssignmentSummary planned = new CollaboratorAssignmentSummary(4L, "WacDO Nantes - Graslin", "Nantes",
                 "Équipier polyvalent", LocalDate.of(2027, 1, 27), null, AssignmentState.PLANNED);
 
         when(assignmentService.findMyAssignments(eq(ALICE_ID), anyInt()))
-                .thenReturn(new MyAssignments(List.of(planned), List.of(),
+                .thenReturn(new CollaboratorAssignments(List.of(planned), List.of(),
                         new PageImpl<>(List.of(), PageRequest.of(0, 10), 0)));
 
         String html = mockMvc.perform(get("/my-assignments").with(user(alice())))

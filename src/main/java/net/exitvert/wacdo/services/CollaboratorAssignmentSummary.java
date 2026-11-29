@@ -15,10 +15,10 @@ import net.exitvert.wacdo.models.AssignmentState;
  * works there now, he starts there later, or that period is over.
  *
  * <p>It is the companion of {@link AssignmentSummary}, which carries the collaborator of the
- * assignment for the team of a restaurant: here, the collaborator is the connected one and the
- * screen knows him already.
+ * assignment for the team of a restaurant: here, the collaborator is the subject of the screen,
+ * and the screen knows him already.
  */
-public record MyAssignmentSummary(Long id, String restaurantName, String restaurantCity,
+public record CollaboratorAssignmentSummary(Long id, String restaurantName, String restaurantCity,
         String jobPositionTitle, LocalDate startDate, LocalDate endDate, AssignmentState state) {
 
     /**
@@ -28,8 +28,8 @@ public record MyAssignmentSummary(Long id, String restaurantName, String restaur
      * @param date       the day the screen is read on
      * @return the view of the assignment
      */
-    public static MyAssignmentSummary from(Assignment assignment, LocalDate date) {
-        return new MyAssignmentSummary(assignment.getId(), assignment.getRestaurant().getName(),
+    public static CollaboratorAssignmentSummary from(Assignment assignment, LocalDate date) {
+        return new CollaboratorAssignmentSummary(assignment.getId(), assignment.getRestaurant().getName(),
                 assignment.getRestaurant().getCity(), assignment.getJobPosition().getTitle(),
                 assignment.getStartDate(), assignment.getEndDate(), assignment.stateOn(date));
     }

@@ -1,21 +1,31 @@
 package net.exitvert.wacdo.controllers;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 
+import net.exitvert.wacdo.services.AssignmentService;
+import net.exitvert.wacdo.services.CollaboratorAssignments;
 import net.exitvert.wacdo.services.DuplicateEmployeeEmailException;
+import net.exitvert.wacdo.services.EmployeeDetail;
+import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.MissingAdminPasswordException;
@@ -33,13 +43,17 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
 
+    private final AssignmentService assignmentService;
+
     /**
      * Builds the controller of the collaborator screens.
      *
-     * @param employeeService the service holding the rules of the collaborators
+     * @param employeeService   the service holding the rules of the collaborators
+     * @param assignmentService the service holding the rules of the assignments
      */
-    public EmployeeController(EmployeeService employeeService) {
+    public EmployeeController(EmployeeService employeeService, AssignmentService assignmentService) {
         this.employeeService = employeeService;
+        this.assignmentService = assignmentService;
     }
 
     /**
@@ -69,6 +83,54 @@ public class EmployeeController {
         model.addAttribute("available", available);
         model.addAttribute("panel", filterPanel(lastName, firstName, email, available));
         return "employees/list";
+    }
+
+    /**
+     * Displays the detail of a collaborator: his assignments and his history.
+     *
+     * <p>The assignments come in three: the ones that have not started yet, the ones that are
+     * running, and the ones that are over, which are the history of the collaborator. The
+     * criteria filter the three lists at once.
+     *
+     * @param id          the identifier of the collaborator
+     * @param jobPosition searched in the title of the job positions, ignored when blank
+     * @param startDate   the date the assignment started on, ignored when blank
+     * @param page        zero-based index of the requested page of the history, negative values
+     *                    are read as the first page
+     * @param model       the model of the view
+     * @return the name of the template of the detail
+     */
+    @GetMapping("/employees/{id}")
+    public String detail(@PathVariable Long id, @RequestParam(required = false) String jobPosition,
+            @RequestParam(required = false) String startDate, @RequestParam(defaultValue = "0") int page,
+            Model model) {
+
+        EmployeeDetail employee = employeeService.findById(id);
+
+        CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(id, jobPosition,
+                parseDate(startDate), page);
+
+        model.addAttribute("employee", employee);
+        model.addAttribute("planned", assignments.planned());
+        model.addAttribute("current", assignments.current());
+        model.addAttribute("history", assignments.history().getContent());
+        model.addAttribute("page", assignments.history().getNumber());
+        model.addAttribute("totalPages", assignments.history().getTotalPages());
+        model.addAttribute("totalHistory", assignments.history().getTotalElements());
+        model.addAttribute("panel", assignmentsFilterPanel(id, jobPosition, startDate));
+        return "employees/detail";
+    }
+
+    /**
+     * A collaborator that does not exist has no screen to display: the client is told that the
+     * page it asked for does not exist.
+     *
+     * @return the name of the template of the error page
+     */
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String employeeNotFound() {
+        return "error/404";
     }
 
     /**
@@ -152,5 +214,41 @@ public class EmployeeController {
         criteria.put("email", email);
         criteria.put("available", available ? "true" : null);
         return new FilterPanel("/employees", criteria);
+    }
+
+    /**
+     * Builds the filter panel of the assignments of a collaborator.
+     *
+     * @param employeeId  identifier of the collaborator the assignments belong to
+     * @param jobPosition the criterion applied to the job positions
+     * @param startDate   the criterion applied to the start date
+     * @return the panel the assignments render
+     */
+    private FilterPanel assignmentsFilterPanel(Long employeeId, String jobPosition, String startDate) {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("jobPosition", jobPosition);
+        criteria.put("startDate", startDate);
+        return new FilterPanel("/employees/" + employeeId, criteria);
+    }
+
+    /**
+     * The date the assignments started on.
+     *
+     * <p>A date that cannot be read is ignored, rather than refused: the criterion comes from a
+     * form, and a mistyped date must not break the page.
+     *
+     * @param startDate the date to read, ignored when blank
+     * @return the date, {@code null} when it is blank or cannot be read
+     */
+    private static LocalDate parseDate(String startDate) {
+        if (startDate == null || startDate.isBlank()) {
+            return null;
+        }
+
+        try {
+            return LocalDate.parse(startDate);
+        } catch (DateTimeParseException exception) {
+            return null;
+        }
     }
 }

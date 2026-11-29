@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import net.exitvert.wacdo.configurations.CollaboratorPrincipal;
 import net.exitvert.wacdo.services.AssignmentService;
-import net.exitvert.wacdo.services.MyAssignments;
+import net.exitvert.wacdo.services.CollaboratorAssignments;
 
 /**
  * The screen of the assignments of the connected collaborator.
@@ -54,7 +54,7 @@ public class MyAssignmentController {
                     "Les affectations du collaborateur connecté sont demandées.");
         }
 
-        MyAssignments assignments = assignmentService.findMyAssignments(principal.getId(), page);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(principal.getId(), page);
 
         model.addAttribute("planned", assignments.planned());
         model.addAttribute("current", assignments.current());

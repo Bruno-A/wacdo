@@ -117,7 +117,7 @@ public class EmployeeAssignmentController {
 
         redirectAttributes.addFlashAttribute("successMessage", "L'affectation a été modifiée.");
 
-        return "redirect:/employees";
+        return "redirect:/employees/" + employeeId;
     }
 
     /**
@@ -133,7 +133,7 @@ public class EmployeeAssignmentController {
         model.addAttribute("form", form);
         model.addAttribute("assignment", assignment);
         model.addAttribute("action", "/employees/" + employeeId + "/assignments/" + assignment.id());
-        model.addAttribute("cancel", "/employees");
+        model.addAttribute("cancel", "/employees/" + employeeId);
         model.addAttribute("jobPositions", jobPositionService.findAll());
         return "assignments/edit";
     }

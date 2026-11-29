@@ -86,6 +86,24 @@ public class EmployeeService {
     }
 
     /**
+     * Returns the active collaborator of the given identifier.
+     *
+     * <p>A collaborator that is soft deleted has no screen: he has left the company, and he does
+     * not show up in the listings any more. His history stays in the assignments, which the
+     * administrator reads from the restaurant.
+     *
+     * @param id identifier of the collaborator
+     * @return the collaborator of the given identifier
+     * @throws EmployeeNotFoundException when no active collaborator carries that identifier
+     */
+    public EmployeeDetail findById(Long id) {
+        return employeeRepository.findById(id)
+                .filter(candidate -> !candidate.isDeleted())
+                .map(EmployeeDetail::from)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
+    }
+
+    /**
      * Returns the collaborators who can be assigned to the given restaurant.
      *
      * <p>They are the collaborators who have not left the company and who hold no assignment in

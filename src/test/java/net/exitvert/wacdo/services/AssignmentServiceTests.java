@@ -245,11 +245,11 @@ class AssignmentServiceTests {
     void returnsTheAssignmentsOfTheCollaborator() {
         Employee alice = employeeOf("LAITUE");
 
-        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
 
-        assertThat(assignments.current()).extracting(MyAssignmentSummary::restaurantName)
+        assertThat(assignments.current()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .containsExactly("WacDO Bordeaux - Lac");
-        assertThat(assignments.history()).extracting(MyAssignmentSummary::restaurantName)
+        assertThat(assignments.history()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .containsExactly("WacDO Paris - Bastille", "WacDO Lille - Vieux-Lille",
                         "WacDO Bordeaux - Lac", "WacDO Lille - Vieux-Lille");
     }
@@ -262,13 +262,13 @@ class AssignmentServiceTests {
     void returnsTheAssignmentsThatHaveNotStartedYet() {
         Employee alice = employeeOf("LAITUE");
 
-        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
 
-        assertThat(assignments.planned()).extracting(MyAssignmentSummary::restaurantName)
+        assertThat(assignments.planned()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .containsExactly("WacDO Nantes - Graslin");
-        assertThat(assignments.planned()).extracting(MyAssignmentSummary::state)
+        assertThat(assignments.planned()).extracting(CollaboratorAssignmentSummary::state)
                 .containsExactly(AssignmentState.PLANNED);
-        assertThat(assignments.planned()).extracting(MyAssignmentSummary::startDate)
+        assertThat(assignments.planned()).extracting(CollaboratorAssignmentSummary::startDate)
                 .containsExactly(LocalDate.now().plusMonths(2));
     }
 
@@ -279,11 +279,11 @@ class AssignmentServiceTests {
      */
     @Test
     void holdsTheAssignmentsThatHaveNotStartedYet() {
-        MyAssignments assignments = assignmentService.findMyAssignments(employeeOf("FRITE").getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(employeeOf("FRITE").getId(), 0);
 
-        assertThat(assignments.planned()).extracting(MyAssignmentSummary::restaurantName)
+        assertThat(assignments.planned()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .containsExactly("WacDO Tours - Plumereau");
-        assertThat(assignments.current()).extracting(MyAssignmentSummary::restaurantName)
+        assertThat(assignments.current()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .containsExactly("WacDO Lille - Vieux-Lille");
         assertThat(assignments.history()).isEmpty();
     }
@@ -295,9 +295,9 @@ class AssignmentServiceTests {
     void leavesTheAssignmentsOfTheOtherCollaboratorsOut() {
         Employee alice = employeeOf("LAITUE");
 
-        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
 
-        assertThat(assignments.current()).extracting(MyAssignmentSummary::restaurantName)
+        assertThat(assignments.current()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .doesNotContain("WacDO Paris - Bastille");
     }
 
@@ -308,9 +308,9 @@ class AssignmentServiceTests {
     void sortsTheHistoryByTheEndDate() {
         Employee alice = employeeOf("LAITUE");
 
-        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
 
-        assertThat(assignments.history()).extracting(MyAssignmentSummary::endDate)
+        assertThat(assignments.history()).extracting(CollaboratorAssignmentSummary::endDate)
                 .containsExactly(LocalDate.of(2024, 12, 31), LocalDate.of(2022, 6, 19),
                         LocalDate.of(2021, 2, 26), LocalDate.of(2020, 1, 3));
     }
@@ -322,9 +322,9 @@ class AssignmentServiceTests {
     void describesTheCurrentAssignment() {
         Employee alice = employeeOf("LAITUE");
 
-        MyAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(alice.getId(), 0);
 
-        MyAssignmentSummary current = assignments.current().getFirst();
+        CollaboratorAssignmentSummary current = assignments.current().getFirst();
         assertThat(current.restaurantName()).isEqualTo("WacDO Bordeaux - Lac");
         assertThat(current.restaurantCity()).isEqualTo("Bordeaux");
         assertThat(current.jobPositionTitle()).isEqualTo("Équipier polyvalent");
@@ -343,7 +343,7 @@ class AssignmentServiceTests {
     void returnsNothingForACollaboratorWithoutAssignment() {
         Employee patate = employeeOf("PATATE");
 
-        MyAssignments assignments = assignmentService.findMyAssignments(patate.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(patate.getId(), 0);
 
         assertThat(assignments.current()).isEmpty();
         assertThat(assignments.history()).isEmpty();
@@ -364,11 +364,77 @@ class AssignmentServiceTests {
                     LocalDate.of(2024, month, 1), LocalDate.of(2024, month, 28)));
         }
 
-        MyAssignments assignments = assignmentService.findMyAssignments(employee.getId(), 0);
+        CollaboratorAssignments assignments = assignmentService.findMyAssignments(employee.getId(), 0);
 
         assertThat(assignments.history().getTotalElements()).isEqualTo(12);
         assertThat(assignments.history().getTotalPages()).isEqualTo(2);
         assertThat(assignments.history().getContent()).hasSize(10);
+    }
+
+    /**
+     * The sheet of a collaborator holds the three series of assignments: the ones that are
+     * coming, the ones that are running, and the ones that are over.
+     */
+    @Test
+    void returnsTheAssignmentsOfTheSheetOfTheCollaborator() {
+        Employee alice = employeeOf("LAITUE");
+
+        CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(alice.getId(), null,
+                null, 0);
+
+        assertThat(assignments.planned()).extracting(CollaboratorAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Nantes - Graslin");
+        assertThat(assignments.current()).extracting(CollaboratorAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Bordeaux - Lac");
+        assertThat(assignments.history()).extracting(CollaboratorAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Paris - Bastille", "WacDO Lille - Vieux-Lille",
+                        "WacDO Bordeaux - Lac", "WacDO Lille - Vieux-Lille");
+    }
+
+    /**
+     * The criterion of the job position filters the three series at once: it is searched in the
+     * title of the position, ignoring the case and the accents.
+     */
+    @Test
+    void filtersTheAssignmentsOfTheSheetOnTheJobPosition() {
+        Employee alice = employeeOf("LAITUE");
+
+        CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(alice.getId(),
+                "responsable", null, 0);
+
+        assertThat(assignments.history()).extracting(CollaboratorAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Bordeaux - Lac");
+        assertThat(assignments.current()).isEmpty();
+        assertThat(assignments.planned()).isEmpty();
+    }
+
+    /**
+     * The criterion of the start date keeps the assignments that started on that day or after.
+     */
+    @Test
+    void filtersTheAssignmentsOfTheSheetOnTheStartDate() {
+        Employee alice = employeeOf("LAITUE");
+
+        CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(alice.getId(), null,
+                LocalDate.of(2021, 1, 1), 0);
+
+        assertThat(assignments.history()).extracting(CollaboratorAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Paris - Bastille", "WacDO Lille - Vieux-Lille");
+    }
+
+    /**
+     * The criteria of the sheet combine: an empty criterion is ignored.
+     */
+    @Test
+    void ignoresTheBlankCriteriaOfTheSheet() {
+        Employee alice = employeeOf("LAITUE");
+
+        CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(alice.getId(), "  ", null,
+                0);
+
+        assertThat(assignments.current()).extracting(CollaboratorAssignmentSummary::restaurantName)
+                .containsExactly("WacDO Bordeaux - Lac");
+        assertThat(assignments.history()).hasSize(4);
     }
 
     /**

@@ -83,7 +83,9 @@ class EmployeeAssignmentControllerTests {
     }
 
     /**
-     * The assignment is edited with its job position, its start date and its end date.
+     * The assignment is edited with its job position, its start date and its end date. The
+     * browser is sent back to the sheet of the collaborator, which is where the edition comes
+     * from.
      */
     @Test
     void editsTheAssignment() throws Exception {
@@ -94,9 +96,21 @@ class EmployeeAssignmentControllerTests {
                         .param("startDate", "2026-02-01")
                         .param("endDate", "2027-02-28"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/employees"));
+                .andExpect(redirectedUrl("/employees/2"));
 
         verify(assignmentService).edit(2L, 10L, 1L, LocalDate.of(2026, 2, 1), LocalDate.of(2027, 2, 28));
+    }
+
+    /**
+     * The form is cancelled with a link back to the sheet of the collaborator.
+     */
+    @Test
+    void cancelsTheEditionBackToTheSheetOfTheCollaborator() throws Exception {
+        givenAnAssignment();
+
+        mockMvc.perform(get("/employees/2/assignments/10/edit"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("href=\"/employees/2\"")));
     }
 
     /**
