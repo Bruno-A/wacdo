@@ -76,6 +76,21 @@ class JobPositionControllerTests {
                 .andExpect(content().string(Matchers.not(Matchers.containsString(">Réinitialiser<"))));
     }
 
+    /**
+     * The card of a job position lights up on hover, like the cards of the other listings. It
+     * carries no "Voir la fiche" label: a function has no detail screen, and its only action is
+     * the edition.
+     */
+    @Test
+    void lightsTheCardUpOnHover() throws Exception {
+        givenJobPositions("Équipier polyvalent");
+
+        String html = render(get("/job-positions"));
+
+        assertThat(html).contains("hover:bg-wacdo-yellowLight");
+        assertThat(html).doesNotContain("Voir la fiche →");
+    }
+
     @Test
     void offersAResetLinkOnEachAppliedCriterion() throws Exception {
         givenJobPositions("Équipier polyvalent");

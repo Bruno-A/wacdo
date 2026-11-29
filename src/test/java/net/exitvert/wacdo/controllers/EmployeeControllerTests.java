@@ -547,16 +547,32 @@ class EmployeeControllerTests {
     }
 
     /**
-     * The acceptance criteria ask for a detail view reachable from the listing: the name of the
+     * The acceptance criteria ask for a detail view reachable from the listing: the card of the
      * collaborator opens his sheet.
      */
     @Test
-    void opensTheSheetOfTheCollaboratorFromTheListing() throws Exception {
+    void linksEveryCollaboratorToHisSheet() throws Exception {
         givenCollaborators("DURAND Camille");
 
         mockMvc.perform(get("/employees"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("href=\"/employees/1\"")));
+    }
+
+    /**
+     * The listings show the same affordance to open a detail: the card is the link, it lights up
+     * on hover and it carries the "Voir la fiche" label. The convention is traced, so that the
+     * two listings cannot drift apart.
+     */
+    @Test
+    void offersTheSameAffordanceAsTheListingOfTheRestaurants() throws Exception {
+        givenCollaborators("DURAND Camille");
+
+        String html = render(get("/employees"));
+
+        assertThat(html).contains("Voir la fiche →");
+        assertThat(html).contains("hover:bg-wacdo-yellowLight");
+        assertThat(html).contains("focus-visible:ring-4");
     }
 
     /**

@@ -63,21 +63,19 @@
         </div>
 
         <div class="flex flex-col gap-4">
-            <article th:each="employee : ${employees}"
-                     class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <!--
+                The card is the link to the sheet of the collaborator, like the card of the
+                listing of the restaurants: it lights up on hover, and it carries the label that
+                opens the detail. The name is plain text: a link inside a link is invalid.
+            -->
+            <a th:each="employee : ${employees}"
+               th:href="@{/employees/{id}(id=${employee.id})}"
+               class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-wacdo-yellowLight hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-wacdo-yellow transition-all">
                 <div class="flex items-center gap-4">
                     <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0"><span th:replace="~{fragments/icon :: collaboratorIcon}"></span></div>
                     <div>
                         <div class="flex items-center flex-wrap gap-2">
-                            <!--
-                                The name opens the sheet of the collaborator: his assignments and
-                                his history.
-                            -->
-                            <h3 class="font-bold text-lg">
-                                <a th:href="@{/employees/{id}(id=${employee.id})}"
-                                   class="hover:text-wacdo-red transition-colors"
-                                   th:text="${employee.lastName + ' ' + employee.firstName}">Nom Prénom</a>
-                            </h3>
+                            <h3 class="font-bold text-lg" th:text="${employee.lastName + ' ' + employee.firstName}">Nom Prénom</h3>
                             <span th:if="${employee.admin}"
                                   class="bg-red-100 text-wacdo-red text-[10px] font-bold px-2 py-0.5 rounded-full border border-wacdo-red">ADMIN</span>
                             <span th:if="${available}"
@@ -91,7 +89,8 @@
                         </p>
                     </div>
                 </div>
-            </article>
+                <span class="text-sm font-bold text-wacdo-red shrink-0">Voir la fiche →</span>
+            </a>
 
             <p th:if="${#lists.isEmpty(employees)}" class="text-sm text-wacdo-muted font-medium">
                 <span th:if="${available}">Aucun collaborateur disponible ne correspond aux filtres.</span>

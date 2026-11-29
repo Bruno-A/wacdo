@@ -44,8 +44,13 @@
         </div>
 
         <div class="flex flex-col gap-4">
+            <!--
+                The card lights up on hover, like the card of the listing of the restaurants. It
+                carries no link to a detail: a job position has no detail screen, and its only
+                action is the edition.
+            -->
             <article th:each="jobPosition : ${jobPositions}"
-                     class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                     class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-wacdo-yellowLight hover:-translate-y-0.5 transition-all">
                 <div class="flex items-center gap-4">
                     <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0">🎩</div>
                     <div>

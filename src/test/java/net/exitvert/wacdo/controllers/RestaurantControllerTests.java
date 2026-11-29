@@ -205,6 +205,22 @@ class RestaurantControllerTests {
     }
 
     /**
+     * The listings show the same affordance to open a detail: the card is the link, it lights up
+     * on hover and it carries the "Voir la fiche" label. The convention is traced, so that the
+     * two listings cannot drift apart.
+     */
+    @Test
+    void offersTheSameAffordanceAsTheListingOfTheCollaborators() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        String html = render(get("/restaurants"));
+
+        assertThat(html).contains("Voir la fiche →");
+        assertThat(html).contains("hover:bg-wacdo-yellowLight");
+        assertThat(html).contains("focus-visible:ring-4");
+    }
+
+    /**
      * The detail shows the whole identity of the restaurant: its coordinates and its technical
      * timestamps.
      */
