@@ -171,18 +171,33 @@ Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restauran
 from a restaurant), 8 (job position list with filters), 9 (job position creation and edition),
 10 (collaborator list with filters), 11 (collaborators available), 12 (collaborator creation),
 13 (collaborator detail and history), 14 (collaborator edition and new assignment),
-15 (edition of an assignment) and 17 (my assignments) are **done**. Every other story is todo.
+15 (edition of an assignment), 16 (cross-network assignment search) and 17 (my assignments) are
+**done**. Every other story is todo.
 `documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
-**Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
-there: `Assignment`, `Employee`, `Restaurant` and `JobPosition` exist, and the filter panel and
-the folded filters of the three listings are the pattern to copy.
+**Agreed next work: story 18** — the logical deletion of a restaurant, then story 19, the
+logical deletion of a collaborator. Both refuse the deletion when the row still holds an
+assignment in progress, and both keep the history visible in the assignments.
 
-Note that story 16 is the first screen that combines several entities, so it needs a join — and
-the join already exists: `repositories/AssignmentSpecifications.java` joins the assignment, the
-employee and the job position, and `services/AssignmentSummary.java` is the flat read model of
-that join. The story 16 has to reuse them, and to add the city and the restaurant to the
-criteria.
+Story 16 (cross-network assignment search) is done: `controllers/AssignmentSearchController.java`
+serves `/affectations`, the transversal view of the human resources of the chain. It lists
+every assignment — the ones that are coming, the ones that are running and the ones that are
+over — and filters them on five combinable criteria: the job position, the start date, the end
+date, the city and the restaurant. It is read-only: the collaborator and the restaurant of a
+row open their sheet, and nothing changes an assignment from there.
+
+It is the third point of view on an assignment, next to the team of a restaurant and to the
+sheet of a collaborator, and it has its own read model: `services/NetworkAssignmentSummary.java`
+carries **both** sides of the assignment — the collaborator and the restaurant with its city —
+because a transversal view has to tell who works where. The join it reads is the one of
+`repositories/AssignmentSpecifications.java`: `withAllAssociations()` fetches the three
+associations, and the three text criteria go through `FrenchText` like every other filter.
+
+Two rules of the screen are worth remembering: the **« Au plus tard le »** criterion keeps the
+assignments that *ended* on that day or before, so an assignment without an end date is left
+out — it has not ended yet; and the listings are sorted by the start date, the most recent one
+first, the **identifier breaking the ties**, so that a row never changes from one page to the
+next.
 
 Story 13 (collaborator detail) is done: `controllers/EmployeeController.java` serves
 `/employees/{id}`, the sheet of a collaborator, and the name of a collaborator in the listing
@@ -533,8 +548,8 @@ A filter panel is a `FilterPanel` (in the `views/` package, built by the control
 `fragments/filter-field.html` fragment, which renders a label, an input and its reset link.
 The fragment takes five parameters — the panel, the label, the name, the placeholder and the
 focus flag. The restaurant, collaborator and job position screens (stories 3, 10 and 8) reuse
-them, and so does the team in post of the restaurant detail (story 5) and the sheet of the
-collaborator (story 13); the assignment screen (story 16) has to do the same.
+them, and so does the team in post of the restaurant detail (story 5), the sheet of the
+collaborator (story 13) and the search of the assignments (story 16).
 
 A criterion that is a **date** uses `fragments/filter-date-field.html`, which is the same field
 with a date input. It takes four parameters — the panel, the label, the name and the focus flag

@@ -710,6 +710,41 @@ advance, and the collaborator leaves the restaurant on that day.
 > The identifier of the collaborator comes from the session, never from the request: the screen
 > cannot display the assignments of somebody else.
 
+#### The screen of the search of the assignments
+
+The screen **« Recherche des affectations »** (`/affectations`) is the transversal view of the
+human resources of the chain: it lists **every** assignment, whatever its state — the ones that
+have not started yet, the ones that are running and the ones that are over — and filters them
+on five combinable criteria: the **job position**, the **start date**, the **end date**, the
+**city** and the **restaurant**. It is **read-only**: an assignment is changed from the
+restaurant or from the collaborator it belongs to, not from the transversal view.
+
+It is the third point of view on an assignment, next to the team of a restaurant and to the
+sheet of a collaborator, and it has its own read model: `NetworkAssignmentSummary`. It carries
+**both sides** of the assignment — the collaborator and the restaurant with its city — because a
+transversal view has to tell who works where. The two other read models carry one side only:
+`AssignmentSummary` carries the collaborator of the team, `CollaboratorAssignmentSummary`
+carries the restaurant of a career.
+
+The criteria are the specifications of `repositories/AssignmentSpecifications.java`, and the
+three texts go through `FrenchText` like every other filter of the application: *bastille*
+finds *WacDO Paris - Bastille*, and *lille* finds the restaurants of Lille whatever the case
+and the accents. The two dates bound the period: **« Depuis le »** keeps the assignments that
+started on that day or later, and **« Au plus tard le »** keeps the assignments that ended on
+that day or before. An assignment without an end date has not ended yet, and the second
+criterion leaves it out.
+
+The listings are sorted by their start date, the most recent one first, and the **identifier
+breaks the ties**: without it, two assignments that started on the same day keep an order the
+database does not guarantee, and a row may then be read twice — or not at all — when the
+listing is paginated.
+
+The assignments of a collaborator or of a restaurant that has left the company stay visible:
+they are the history of the network, and the stories 18 and 19 keep them there.
+
+> The label « Au plus tard le » holds no apostrophe on purpose: the parameters of a fragment are
+> parsed as single quoted literals only, and an apostrophe would break the expression.
+
 #### Accessibility of the form fields
 
 An `<input>` nested inside another element **loses its `textbox` role in the accessibility
@@ -835,8 +870,8 @@ chain, by the menu and by the landing pages, but nobody holds it yet: the `emplo
 knows `is_admin`, so a manager is a future migration.
 
 The rules are read in order and the first one that matches a request decides. `/affectations` is
-declared before its screen exists, so that the story 16 lands on a rule that is already in
-place; `/my-assignments` is the screen of the story 17, and it answers `200`.
+the screen of the story 16 — the search of the assignments of the whole network — and it
+answers `200`; `/my-assignments` is the screen of the story 17, and it answers `200` too.
 
 The assignment of the story 7 is created from the restaurant, so its paths —
 `/restaurants/{id}/assignments/new` and `/restaurants/{id}/assignments` — are covered by the
@@ -1020,6 +1055,6 @@ These are deliberate, and each one is a backlog item:
 
 | Limitation | Consequence | Story |
 |---|---|---|
-| No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 16 |
-| Several screens do not exist yet | The search of the assignments and the soft deletions are not written | 16, 18, 19 |
+| No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | — |
+| The soft deletions are not written | The logical deletion of a restaurant and of a collaborator is not written | 18, 19 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

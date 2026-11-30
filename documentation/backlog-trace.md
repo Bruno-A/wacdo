@@ -22,7 +22,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 13 | Must Have | Détail d'un collaborateur et historique | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `services/EmployeeDetail.java`, `services/AssignmentService.java`, `services/CollaboratorAssignments.java`, `services/CollaboratorAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `templates/employees/detail.html`, `templates/employees/list.html` |
 | 14 | Must Have | Modifier un collaborateur et l'affecter | **Done** | `controllers/EmployeeController.java`, `controllers/EmployeeForm.java`, `services/EmployeeService.java`, `services/EmployeeDetail.java`, `services/HireDateAfterFirstAssignmentException.java`, `services/DuplicateEmployeeEmailException.java`, `services/MissingAdminPasswordException.java`, `services/AssignmentService.java`, `services/RestaurantService.java`, `controllers/EmployeeAssignmentController.java`, `controllers/EmployeeAssignmentForm.java`, `repositories/EmployeeSpecifications.java`, `repositories/AssignmentSpecifications.java`, `templates/employees/form.html`, `templates/employees/detail.html`, `templates/assignments/new.html` |
 | 15 | Must Have | Modifier une affectation en cours | **Done** | `controllers/EmployeeAssignmentController.java`, `controllers/AssignmentEditForm.java`, `services/AssignmentService.java`, `services/EndDateBeforeStartDateException.java`, `templates/assignments/edit.html`, `templates/employees/detail.html` |
-| 16 | Should Have | Recherche des affectations | Todo | — |
+| 16 | Should Have | Recherche des affectations | **Done** | `controllers/AssignmentSearchController.java`, `services/AssignmentService.java`, `services/NetworkAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `views/FilterPanel.java`, `views/FilterDates.java`, `views/NavBar.java`, `templates/assignments/search.html` |
 | 17 | Should Have | Mes affectations | **Done** | `controllers/MyAssignmentController.java`, `services/AssignmentService.java`, `services/CollaboratorAssignments.java`, `services/CollaboratorAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `configurations/CollaboratorPrincipal.java`, `templates/assignments/mine.html` |
 | 18 | Should Have | Supprimer logiquement un restaurant | Todo | — |
 | 19 | Should Have | Supprimer logiquement un collaborateur | Todo | — |
@@ -82,9 +82,8 @@ Acceptance criteria:
   `controllers/NavigationAdvice.java`). It is a form and not a link: Spring Security only
   accepts a `POST` there, and the CSRF token has to be sent along with it.
 
-Beyond the criteria: the *Affectations* link still leads to a placeholder, and only the
-Restaurants, Collaborateurs and Fonctions links point to a real page — the story 16 gives the
-assignments their screen.
+Beyond the criteria: the *Affectations* link leads to the search of the assignments of the
+network — the screen of the story 16 — and every section of the menu points to a real page.
 
 ### 3. Liste des restaurants filtrable — Done
 
@@ -580,16 +579,40 @@ collaborator**: the screen is reached from there, and it comes back there.
 > and from the day it is read on. See the section *The three states of an assignment* of
 > `documentation/architecture.md`.
 
-### 16. Recherche des affectations — Todo
+### 16. Recherche des affectations — Done
 
-Needs a dedicated page with the combinable filters: job position, start and end date period,
-city and restaurant.
+`controllers/AssignmentSearchController.java`, `services/AssignmentService.java`,
+`services/NetworkAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`,
+`views/FilterPanel.java`, `views/FilterDates.java`, `views/NavBar.java` and
+`templates/assignments/search.html`.
 
-This is the first screen that combines several entities, so it is also the first one that
-needs a **join**: the filters span the assignment, the restaurant, the job position and the
-employee. The service layer will either use a specification joining the four tables, or a
-projection returning a flat read model. Rendering the entities directly would drag the lazy
-associations into the template, which `spring.jpa.open-in-view=false` forbids.
+Acceptance criteria:
+
+- *Page dédiée listant toutes les affectations* — done. The screen `/affectations` lists every
+  assignment of the chain, whatever its state: the ones that have not started yet, the ones
+  that are running and the ones that are over. It is read-only — the collaborator and the
+  restaurant of a row open their sheet, and nothing changes an assignment from here.
+- *Filtres combinables par fonction, période (début/fin), ville et restaurant* — done. The five
+  criteria sit in one panel, they combine, and each of them can be dropped on its own with a
+  `✕` link, plus a global "Réinitialiser".
+
+Beyond the criteria: the listing is paginated (10 rows per page) and sorted by the start date,
+the most recent one first — the identifier breaks the ties, so that a row never changes from
+one page to the next. The three texts — the job position, the city and the restaurant — ignore
+the case and the accents, like every other filter of the application.
+
+The two dates bound the period: **« Depuis le »** keeps the assignments that started on that
+day or later, and **« Au plus tard le »** keeps the assignments that ended on that day or
+before. An assignment without an end date has not ended yet, and the second criterion leaves
+it out.
+
+The assignments of a collaborator or of a restaurant that has left the company stay visible:
+they are the history of the network, and the stories 18 and 19 keep them there.
+
+This is the third point of view on an assignment, next to the team of a restaurant and to the
+sheet of a collaborator, and it has its own read model: `NetworkAssignmentSummary` carries both
+sides of the assignment — the collaborator and the restaurant with its city — because a
+transversal view has to tell who works where.
 
 ### 17. Mes affectations — Done
 
@@ -658,10 +681,10 @@ Beyond the screens, these support almost every story and are already done:
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
 | `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
 | `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by stories 10 and 11, with the anti-join of the available ones |
-| `AssignmentRepository` + `AssignmentSpecifications` + `AssignmentService` | The persistence layer and the rules of the assignments, used by stories 5, 7, 11, 13, 15 and 17, and ready for story 16 |
-| `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and still to be copied for story 16 |
+| `AssignmentRepository` + `AssignmentSpecifications` + `AssignmentService` | The persistence layer and the rules of the assignments, used by stories 5, 7, 11, 13, 15, 16 and 17 |
+| `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and by the city and the restaurant criteria of story 16 |
 | `FrenchText` | The folding of the French accents, applied by the database and by the Java side, for every filter and every sort that ignores the case and the accents |
-| `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3 and 10, to copy for story 16 |
+| `FilterPanel` + `fragments/filter-field.html` | The reusable filter panel with per-field and global reset, used by stories 3, 10 and 16 |
 | The three-layer split (`controllers` → `services` → `repositories`) | Where the rules of stories 4, 6, 12, 14, 15, 18 and 19 must be written |
 | `RestaurantService` / `EmployeeService` and their read models | The pattern to copy for every other screen: a service returning a read model |
 | `JobPositionForm` + the write flow of story 9 | The pattern to copy for the forms of stories 4, 12 and 14: a form object, a domain exception, a field error |
