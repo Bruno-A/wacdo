@@ -92,4 +92,29 @@ public final class SortSpecification {
             return builder.conjunction();
         };
     }
+
+    /**
+     * A specification sorting the listing on the given column, the greatest one first, and on a
+     * second column for the ties.
+     *
+     * <p>The second column breaks the ties: without it, two rows sharing the same value of the
+     * first one keep an order the database does not guarantee, and a row may then be read twice
+     * — or not at all — when the listing is paginated.
+     *
+     * @param <T>       the type of the rows of the listing
+     * @param primary   the column the listing is sorted on, the greatest value first
+     * @param secondary the column breaking the ties, the smallest value first
+     * @return the specification sorting the listing on the given columns
+     */
+    public static <T> Specification<T> byColumnDescendingThenByColumn(
+            BiFunction<Root<T>, CriteriaBuilder, Expression<?>> primary,
+            BiFunction<Root<T>, CriteriaBuilder, Expression<?>> secondary) {
+        return (root, query, builder) -> {
+            if (!CriteriaQueries.isCountQuery(query)) {
+                query.orderBy(builder.desc(primary.apply(root, builder)),
+                        builder.asc(secondary.apply(root, builder)));
+            }
+            return builder.conjunction();
+        };
+    }
 }

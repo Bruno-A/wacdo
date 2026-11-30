@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -213,6 +215,131 @@ class AssignmentServiceTests {
 
         assertThat(team.getContent()).extracting(AssignmentSummary::employeeLastName)
                 .containsExactly("Éclair", "Falaise");
+    }
+
+    /**
+     * The view of the network holds every assignment of the chain, whatever its state, and it is
+     * paginated like every other listing.
+     */
+    @Test
+    void returnsEveryAssignmentOfTheNetwork() {
+        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, null,
+                null, 0);
+
+        assertThat(assignments.getTotalElements()).isEqualTo(24);
+        assertThat(assignments.getTotalPages()).isEqualTo(3);
+        assertThat(assignments.getContent()).hasSize(10);
+    }
+
+    /**
+     * The view of the network carries both sides of the assignment: the collaborator and the
+     * restaurant he works in.
+     */
+    @Test
+    void carriesTheCollaboratorAndTheRestaurantOfEveryAssignment() {
+        NetworkAssignmentSummary assignment = assignmentService
+                .findNetworkAssignments(null, null, null, "nantes", null, 0).getContent().getFirst();
+
+        assertThat(assignment.employeeLastName()).isEqualTo("LAITUE");
+        assertThat(assignment.employeeFirstName()).isEqualTo("Alice");
+        assertThat(assignment.restaurantName()).isEqualTo("WacDO Nantes - Graslin");
+        assertThat(assignment.restaurantCity()).isEqualTo("Nantes");
+        assertThat(assignment.jobPositionTitle()).isEqualTo("Équipier polyvalent");
+        assertThat(assignment.isPlanned()).isTrue();
+    }
+
+    /**
+     * The criteria of the network combine: the city and the job position narrow the listing
+     * down.
+     */
+    @Test
+    void combinesTheCriteriaOfTheNetwork() {
+        assertThat(assignmentService.findNetworkAssignments(null, null, null, "paris", null, 0).getTotalElements())
+                .isEqualTo(16);
+        assertThat(assignmentService.findNetworkAssignments("responsable", null, null, "paris", null, 0)
+                .getTotalElements()).isEqualTo(6);
+        assertThat(assignmentService.findNetworkAssignments("responsable", null, null, "nantes", null, 0)
+                .getContent()).isEmpty();
+    }
+
+    /**
+     * The criteria of the network ignore the case and the accents, like every other text filter
+     * of the application.
+     */
+    @Test
+    void filtersTheNetworkIgnoringTheCaseAndTheAccents() {
+        assertThat(assignmentService.findNetworkAssignments("equipier", null, null, "BORDEAUX", "lac", 0)
+                .getTotalElements()).isEqualTo(1);
+    }
+
+    /**
+     * The end date criterion leaves out the assignments that go on: they have not ended yet.
+     */
+    @Test
+    void leavesTheRunningAssignmentsOutOfTheEndDateCriterion() {
+        assertThat(assignmentService.findNetworkAssignments(null, null, LocalDate.of(2024, 12, 31), null, null, 0)
+                .getTotalElements()).isEqualTo(7);
+    }
+
+    /**
+     * The assignments of the network are sorted by their start date, the most recent one first.
+     */
+    @Test
+    void sortsTheAssignmentsOfTheNetworkByTheStartDate() {
+        List<NetworkAssignmentSummary> assignments = assignmentService
+                .findNetworkAssignments(null, null, null, null, null, 0).getContent();
+
+        assertThat(assignments).extracting(NetworkAssignmentSummary::startDate)
+                .isSortedAccordingTo(Comparator.<LocalDate>reverseOrder());
+    }
+
+    /**
+     * The listing is split across the pages, and no assignment changes from one page to the
+     * next: the identifier breaks the ties of the start date.
+     */
+    @Test
+    void splitsTheAssignmentsOfTheNetworkAcrossPages() {
+        List<NetworkAssignmentSummary> assignments = Stream
+                .of(0, 1, 2)
+                .map(page -> assignmentService.findNetworkAssignments(null, null, null, null, null, page))
+                .flatMap(page -> page.getContent().stream())
+                .toList();
+
+        assertThat(assignments).hasSize(24);
+        assertThat(assignments).extracting(NetworkAssignmentSummary::id).doesNotHaveDuplicates();
+    }
+
+    /**
+     * The assignments of a collaborator who has left the company stay visible: they are the
+     * history of the network.
+     */
+    @Test
+    void keepsTheAssignmentsOfTheSoftDeletedCollaborators() {
+        Employee alice = employeeOf("LAITUE");
+        alice.setDeletedAt(LocalDateTime.now());
+        employeeRepository.saveAndFlush(alice);
+
+        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, null,
+                null, 0);
+
+        assertThat(assignments.getTotalElements()).isEqualTo(24);
+        assertThat(assignments.getContent()).extracting(NetworkAssignmentSummary::employeeLastName).contains("LAITUE");
+    }
+
+    /**
+     * The assignments of a restaurant that has left the network stay visible too.
+     */
+    @Test
+    void keepsTheAssignmentsOfTheSoftDeletedRestaurants() {
+        Restaurant restaurant = restaurantRepository.findAll().stream()
+                .filter(candidate -> "WacDO Nantes - Graslin".equals(candidate.getName())).findFirst().orElseThrow();
+        restaurant.setDeletedAt(LocalDateTime.now());
+        restaurantRepository.saveAndFlush(restaurant);
+
+        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, "nantes",
+                null, 0);
+
+        assertThat(assignments.getTotalElements()).isEqualTo(1);
     }
 
     /**

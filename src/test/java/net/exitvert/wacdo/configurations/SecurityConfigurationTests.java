@@ -177,6 +177,40 @@ class SecurityConfigurationTests {
     }
 
     /**
+     * The screen of the assignments of the whole network belongs to the managers, and the
+     * administrators are managers: they reach it.
+     */
+    @Test
+    void letsAnAdministratorReachTheAssignmentsOfTheNetwork() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(get("/affectations").session(session))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * A collaborator does not reach the assignments of the network: they are the transversal
+     * view of the administration.
+     */
+    @Test
+    void forbidsACollaboratorToReachTheAssignmentsOfTheNetwork() throws Exception {
+        MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
+
+        mockMvc.perform(get("/affectations").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * The assignments of the network stay behind the authentication.
+     */
+    @Test
+    void sendsAnAnonymousVisitorToTheLoginPageFromTheAssignmentsOfTheNetwork() throws Exception {
+        mockMvc.perform(get("/affectations"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
      * The logout button of the banner closes the session.
      */
     @Test

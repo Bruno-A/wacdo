@@ -1,7 +1,5 @@
 package net.exitvert.wacdo.controllers;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -30,6 +28,7 @@ import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.HireDateAfterFirstAssignmentException;
 import net.exitvert.wacdo.services.MissingAdminPasswordException;
+import net.exitvert.wacdo.views.FilterDates;
 import net.exitvert.wacdo.views.FilterPanel;
 
 /**
@@ -109,7 +108,7 @@ public class EmployeeController {
         EmployeeDetail employee = employeeService.findById(id);
 
         CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(id, jobPosition,
-                parseDate(startDate), page);
+                FilterDates.parse(startDate), page);
 
         model.addAttribute("employee", employee);
         model.addAttribute("planned", assignments.planned());
@@ -316,26 +315,5 @@ public class EmployeeController {
         criteria.put("jobPosition", jobPosition);
         criteria.put("startDate", startDate);
         return new FilterPanel("/employees/" + employeeId, criteria);
-    }
-
-    /**
-     * The date the assignments started on.
-     *
-     * <p>A date that cannot be read is ignored, rather than refused: the criterion comes from a
-     * form, and a mistyped date must not break the page.
-     *
-     * @param startDate the date to read, ignored when blank
-     * @return the date, {@code null} when it is blank or cannot be read
-     */
-    private static LocalDate parseDate(String startDate) {
-        if (startDate == null || startDate.isBlank()) {
-            return null;
-        }
-
-        try {
-            return LocalDate.parse(startDate);
-        } catch (DateTimeParseException exception) {
-            return null;
-        }
     }
 }

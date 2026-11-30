@@ -203,6 +203,40 @@ public final class AssignmentSpecifications {
     }
 
     /**
+     * Restrict the query to the assignments whose restaurant is in the searched city.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides.
+     *
+     * @param city the searched text, ignored when blank
+     * @return the specification of the assignments whose restaurant is in the searched city
+     */
+    public static Specification<Assignment> cityContains(String city) {
+        return (root, query, builder) -> {
+            if (!StringUtils.hasText(city)) {
+                return builder.conjunction();
+            }
+            return FrenchText.contains(builder, root.get("restaurant").get("city"), city);
+        };
+    }
+
+    /**
+     * Restrict the query to the assignments whose restaurant matches the searched text.
+     *
+     * <p>The comparison ignores the case and the accents, on both sides.
+     *
+     * @param restaurant the searched text, ignored when blank
+     * @return the specification of the assignments whose restaurant matches the searched text
+     */
+    public static Specification<Assignment> restaurantNameContains(String restaurant) {
+        return (root, query, builder) -> {
+            if (!StringUtils.hasText(restaurant)) {
+                return builder.conjunction();
+            }
+            return FrenchText.contains(builder, root.get("restaurant").get("name"), restaurant);
+        };
+    }
+
+    /**
      * Restrict the query to the assignments that started on the given date or later.
      *
      * @param startDate the date the assignment started on, ignored when {@code null}
@@ -214,6 +248,26 @@ public final class AssignmentSpecifications {
                 return builder.conjunction();
             }
             return builder.greaterThanOrEqualTo(root.get("startDate"), startDate);
+        };
+    }
+
+    /**
+     * Restrict the query to the assignments that ended on the given date or before.
+     *
+     * <p>An assignment without an end date has not ended yet: it is left out, whatever the given
+     * date. The criterion answers "which assignments are over by that day", and an assignment
+     * that goes on is not over.
+     *
+     * @param endDate the date the assignment ended on, ignored when {@code null}
+     * @return the specification of the assignments that ended on the given date or before
+     */
+    public static Specification<Assignment> endedOnOrBefore(LocalDate endDate) {
+        return (root, query, builder) -> {
+            if (endDate == null) {
+                return builder.conjunction();
+            }
+            Path<LocalDate> end = root.get("endDate");
+            return builder.and(builder.isNotNull(end), builder.lessThanOrEqualTo(end, endDate));
         };
     }
 
@@ -261,6 +315,32 @@ public final class AssignmentSpecifications {
     }
 
     /**
+     * Fetch the collaborator, the job position and the restaurant of every assignment.
+     *
+     * <p>The read model of the assignments of the network carries the name of the collaborator,
+     * the title of the job position and the name of the restaurant: fetching them with the
+     * assignment avoids a query per row.
+     *
+     * <p>The three associations point at a single row: the assignments are not duplicated, and
+     * the pagination stays in the database.
+     *
+     * <p>The fetch is left out of the count query, which counts the assignments and not the
+     * rows of the associations.
+     *
+     * @return the specification fetching the collaborator, the job position and the restaurant
+     */
+    public static Specification<Assignment> withAllAssociations() {
+        return (root, query, builder) -> {
+            if (!CriteriaQueries.isCountQuery(query)) {
+                root.fetch("employee");
+                root.fetch("jobPosition");
+                root.fetch("restaurant");
+            }
+            return builder.conjunction();
+        };
+    }
+
+    /**
      * Sort the assignments by the name of their collaborator, ignoring the case and the accents.
      *
      * <p>The last name comes first, and the first name breaks the ties.
@@ -280,6 +360,22 @@ public final class AssignmentSpecifications {
      */
     public static Specification<Assignment> sortByStartDateDescending() {
         return SortSpecification.byColumnDescending((root, builder) -> root.get("startDate"));
+    }
+
+    /**
+     * Sort the assignments by their start date, the most recent one first, and by their
+     * identifier for the ties.
+     *
+     * <p>The identifier breaks the ties: two assignments that started on the same day keep an
+     * order the database does not guarantee, and a row may then be read twice — or not at all —
+     * when the listing is paginated.
+     *
+     * @return the specification sorting the assignments by their start date
+     */
+    public static Specification<Assignment> sortByStartDateDescendingThenId() {
+        return SortSpecification.byColumnDescendingThenByColumn(
+                (root, builder) -> root.get("startDate"),
+                (root, builder) -> root.get("id"));
     }
 
     /**

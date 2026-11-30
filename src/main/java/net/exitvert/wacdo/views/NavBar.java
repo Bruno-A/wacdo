@@ -30,9 +30,6 @@ public class NavBar {
      * <p>Each section names the roles that may reach it. The administration sections belong to
      * the administrators alone, and the assignments are also open to the managers.
      *
-     * <p>The "Affectations" section is not implemented yet: its path is a placeholder until
-     * story 16 gives it a screen.
-     *
      * <p>The "Mes affectations" section belongs to everybody connected: the administrator is a
      * manager, and the manager is a collaborator.
      */
@@ -40,7 +37,7 @@ public class NavBar {
             new Section("Restaurants", "/restaurants", Set.of(Role.ADMIN)),
             new Section("Collaborateurs", "/employees", Set.of(Role.ADMIN)),
             new Section("Fonctions", "/job-positions", Set.of(Role.ADMIN)),
-            new Section("Affectations", "#", Set.of(Role.ADMIN, Role.MANAGER)),
+            new Section("Affectations", "/affectations", Set.of(Role.ADMIN, Role.MANAGER)),
             new Section("Mes affectations", "/my-assignments", Set.of(Role.ADMIN, Role.MANAGER, Role.COLLAB)));
 
     private final String currentPath;

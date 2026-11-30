@@ -79,6 +79,17 @@ class NavBarTests {
     }
 
     /**
+     * The section of the assignments leads to the screen of the search of the network.
+     */
+    @Test
+    void offersTheScreenOfTheSearchToTheSectionOfTheAssignments() {
+        assertThat(navBar("/", Role.ADMIN).sections())
+                .filteredOn(section -> "Affectations".equals(section.label()))
+                .extracting(NavBar.Section::path)
+                .containsExactly("/affectations");
+    }
+
+    /**
      * A visitor who is not connected reaches no section either.
      */
     @Test
