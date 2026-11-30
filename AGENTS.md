@@ -193,7 +193,7 @@ because a transversal view has to tell who works where. The join it reads is the
 `repositories/AssignmentSpecifications.java`: `withAllAssociations()` fetches the three
 associations, and the three text criteria go through `FrenchText` like every other filter.
 
-Two rules of the screen are worth remembering: the **« Au plus tard le »** criterion keeps the
+Two rules of the screen are worth remembering: the **« Jusqu’au »** criterion keeps the
 assignments that *ended* on that day or before, so an assignment without an end date is left
 out — it has not ended yet; and the listings are sorted by the start date, the most recent one
 first, the **identifier breaking the ties**, so that a row never changes from one page to the
@@ -480,6 +480,12 @@ demo set reappear automatically.
   the one of the browser — Chrome ignores the language of the page — so a French browser shows
   `jj/mm/aaaa` and an English one shows `mm/dd/yyyy`. The value they send is always the ISO one,
   whatever is displayed.
+- The **apostrophe of the interface is the typographic one**, `’` (U+2019) — "l’équipe", "Jusqu’au" —
+  and not the ASCII `'`. Two reasons: it is the one French typography uses, and it is the only one
+  that survives a fragment call. The parameters of a fragment are tokenized by AttoParser, which
+  accepts literals between single quotes only: an ASCII apostrophe closes the literal and breaks
+  the whole page. The screens written before this rule — the login, the banner, the restaurant and
+  the collaborator ones — still carry the ASCII one; they are migrated screen by screen.
 
 ## Code style
 

@@ -16,11 +16,13 @@
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Restaurant', 'restaurant', 'Bastille', false)}"></div>
                 <div th:replace="~{fragments/filter-date-field :: filter-date-field(${panel}, 'Depuis le', 'startDate', false)}"></div>
                 <!--
-                    The label holds no apostrophe: the parameters of a fragment are parsed as
-                    single quoted literals only, and an apostrophe would break the expression.
-                    "Au plus tard le" is the French for "ended on that day or before".
+                    The label holds an apostrophe: the typographic one, U+2019. The parameters
+                    of a fragment are tokenized by AttoParser, which only accepts literals
+                    between single quotes, and an ASCII apostrophe would close the literal and
+                    break the expression. The typographic apostrophe is also the one French
+                    typography uses.
                 -->
-                <div th:replace="~{fragments/filter-date-field :: filter-date-field(${panel}, 'Au plus tard le', 'endDate', false)}"></div>
+                <div th:replace="~{fragments/filter-date-field :: filter-date-field(${panel}, 'Jusqu’au', 'endDate', false)}"></div>
                 <div class="flex gap-2 mt-2">
                     <button type="submit"
                             class="flex-1 bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">

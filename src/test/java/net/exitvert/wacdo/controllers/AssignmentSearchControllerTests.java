@@ -107,6 +107,23 @@ class AssignmentSearchControllerTests {
     }
 
     /**
+     * The label of the end date holds an apostrophe: the typographic one.
+     *
+     * <p>The parameters of a fragment are tokenized by AttoParser, which only accepts literals
+     * between single quotes: an ASCII apostrophe would close the literal and break the whole
+     * page.
+     */
+    @Test
+    void showsTheEndDateLabelWithATypographicApostrophe() throws Exception {
+        givenTheAssignmentsOfTheNetwork();
+
+        String html = mockMvc.perform(get("/affectations"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Jusqu’au").doesNotContain("Au plus tard le");
+    }
+
+    /**
      * The three states of an assignment are shown: the collaborator works there now, he comes
      * later, or that period is over.
      */

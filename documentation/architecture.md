@@ -730,9 +730,9 @@ The criteria are the specifications of `repositories/AssignmentSpecifications.ja
 three texts go through `FrenchText` like every other filter of the application: *bastille*
 finds *WacDO Paris - Bastille*, and *lille* finds the restaurants of Lille whatever the case
 and the accents. The two dates bound the period: **« Depuis le »** keeps the assignments that
-started on that day or later, and **« Au plus tard le »** keeps the assignments that ended on
-that day or before. An assignment without an end date has not ended yet, and the second
-criterion leaves it out.
+started on that day or later, and **« Jusqu’au »** keeps the assignments that ended on that
+day or before. An assignment without an end date has not ended yet, and the second criterion
+leaves it out.
 
 The listings are sorted by their start date, the most recent one first, and the **identifier
 breaks the ties**: without it, two assignments that started on the same day keep an order the
@@ -742,8 +742,10 @@ listing is paginated.
 The assignments of a collaborator or of a restaurant that has left the company stay visible:
 they are the history of the network, and the stories 18 and 19 keep them there.
 
-> The label « Au plus tard le » holds no apostrophe on purpose: the parameters of a fragment are
-> parsed as single quoted literals only, and an apostrophe would break the expression.
+> The label « Jusqu’au » holds the **typographic** apostrophe, `’` (U+2019), and not the ASCII
+> one. The parameters of a fragment are tokenized by AttoParser, which only accepts literals
+> between single quotes: an ASCII apostrophe closes the literal and breaks the whole page. The
+> typographic apostrophe is also the one French typography uses.
 
 #### Accessibility of the form fields
 

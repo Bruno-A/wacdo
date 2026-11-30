@@ -602,9 +602,8 @@ one page to the next. The three texts — the job position, the city and the res
 the case and the accents, like every other filter of the application.
 
 The two dates bound the period: **« Depuis le »** keeps the assignments that started on that
-day or later, and **« Au plus tard le »** keeps the assignments that ended on that day or
-before. An assignment without an end date has not ended yet, and the second criterion leaves
-it out.
+day or later, and **« Jusqu’au »** keeps the assignments that ended on that day or before. An
+assignment without an end date has not ended yet, and the second criterion leaves it out.
 
 The assignments of a collaborator or of a restaurant that has left the company stay visible:
 they are the history of the network, and the stories 18 and 19 keep them there.
