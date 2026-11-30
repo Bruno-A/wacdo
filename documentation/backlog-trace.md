@@ -20,7 +20,7 @@ Legend: **Done** · **Partial** (part of the acceptance criteria) · **Todo** ·
 | 11 | Should Have | Collaborateurs non affectés | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `repositories/EmployeeSpecifications.java`, `views/FilterPanel.java`, `templates/employees/list.html` |
 | 12 | Must Have | Créer un collaborateur | **Done** | `controllers/EmployeeController.java`, `controllers/EmployeeForm.java`, `services/EmployeeService.java`, `services/DuplicateEmployeeEmailException.java`, `repositories/EmployeeSpecifications.java`, `templates/employees/list.html`, `templates/employees/form.html` |
 | 13 | Must Have | Détail d'un collaborateur et historique | **Done** | `controllers/EmployeeController.java`, `services/EmployeeService.java`, `services/EmployeeDetail.java`, `services/AssignmentService.java`, `services/CollaboratorAssignments.java`, `services/CollaboratorAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `templates/employees/detail.html`, `templates/employees/list.html` |
-| 14 | Must Have | Modifier un collaborateur et l'affecter | Todo | — |
+| 14 | Must Have | Modifier un collaborateur et l'affecter | **Done** | `controllers/EmployeeController.java`, `controllers/EmployeeForm.java`, `services/EmployeeService.java`, `services/EmployeeDetail.java`, `services/HireDateAfterFirstAssignmentException.java`, `services/DuplicateEmployeeEmailException.java`, `services/MissingAdminPasswordException.java`, `services/AssignmentService.java`, `services/RestaurantService.java`, `controllers/EmployeeAssignmentController.java`, `controllers/EmployeeAssignmentForm.java`, `repositories/EmployeeSpecifications.java`, `repositories/AssignmentSpecifications.java`, `templates/employees/form.html`, `templates/employees/detail.html`, `templates/assignments/new.html` |
 | 15 | Must Have | Modifier une affectation en cours | **Done** | `controllers/EmployeeAssignmentController.java`, `controllers/AssignmentEditForm.java`, `services/AssignmentService.java`, `services/EndDateBeforeStartDateException.java`, `templates/assignments/edit.html`, `templates/employees/detail.html` |
 | 16 | Should Have | Recherche des affectations | Todo | — |
 | 17 | Should Have | Mes affectations | **Done** | `controllers/MyAssignmentController.java`, `services/AssignmentService.java`, `services/CollaboratorAssignments.java`, `services/CollaboratorAssignmentSummary.java`, `repositories/AssignmentSpecifications.java`, `configurations/CollaboratorPrincipal.java`, `templates/assignments/mine.html` |
@@ -485,9 +485,63 @@ which the administrator reads from the restaurant.
 > read model — `CollaboratorAssignments` and `CollaboratorAssignmentSummary`. See the section
 > *The three states of an assignment* of `documentation/architecture.md`.
 
-### 14. Modifier un collaborateur et l'affecter — Todo
+### 14. Modifier un collaborateur et l'affecter — Done
 
-Needs the form including the password and admin role, plus the creation of a new assignment.
+`controllers/EmployeeController.java`, `controllers/EmployeeForm.java`,
+`services/EmployeeService.java`, `services/EmployeeDetail.java`,
+`services/HireDateAfterFirstAssignmentException.java`,
+`services/DuplicateEmployeeEmailException.java`, `services/MissingAdminPasswordException.java`,
+`services/AssignmentService.java`, `services/RestaurantService.java`,
+`controllers/EmployeeAssignmentController.java`, `controllers/EmployeeAssignmentForm.java`,
+`repositories/EmployeeSpecifications.java`, `repositories/AssignmentSpecifications.java`,
+`templates/employees/form.html`, `templates/employees/detail.html` and
+`templates/assignments/new.html`.
+
+Acceptance criteria:
+
+- *Vérification des champs obligatoires (nom, prénom, email, date d'embauche) et gestion du mot
+  de passe / rôle admin* — done. The form is served by `GET /employees/{id}/edit`, and it holds
+  the values the collaborator carries, so that the administrator edits what is there and not
+  what he remembers of it. The four fields are mandatory (`@NotBlank`, `@NotNull`), the email is
+  checked with `@Email`, and it stays **unique among the active collaborators**: the comparison
+  ignores the case and the accents, and it leaves the collaborator himself aside, so he keeps
+  his own email. The **admin** is a checkbox, and the form binder knows the property as `admin`,
+  and not as `isAdmin`. The **password** is optional, and it is **hashed with BCrypt** when it
+  is given.
+- *Formulaire permettant de créer une nouvelle affectation (restaurant, poste, date de début)* —
+  done. The form is served by `GET /employees/{id}/assignments/new`, and it is the mirror of
+  the form of the story 7: the **restaurant** is chosen instead of the collaborator, and the
+  **collaborator is displayed** — he comes from the path of the screen, and nothing in the
+  request can assign somebody else. The rules are the ones of the story 7: the restaurant has
+  to be active, the job position has to exist, the start date is mandatory and cannot precede
+  the hire date, and the collaborator cannot be twice in the same team on the same day.
+
+Beyond the criteria: the two forms are **two screens and two writes**, not one. The profile is
+edited on one screen, and the assignment is created on another: a failure of one of them never
+leaves the other half-done. The browser comes back to the sheet of the collaborator in both
+cases.
+
+A **blank password keeps the current one** at the edition: the administrator edits the profile
+of a collaborator without touching his access, and he does not have to type the password again.
+A collaborator without a password still has none — the blank field means "unchanged", and not
+"removed". An administrator still needs a password: the refusal happens when he has neither a
+new one nor an old one.
+
+The **hire date is editable, with a guard**: it cannot be moved after the start of the first
+assignment of the collaborator. A collaborator cannot be in post before the day he joined the
+company, and the two dates would tell two different stories about the same career. The refusal
+names the date that blocks the edition. The guard compares the **first** assignment — the one
+that started the earliest — and it accepts the equality: a collaborator hired on the day his
+first assignment starts is a valid beginning.
+
+> The **session** does not follow the edition: the principal holds the role and the email of the
+> connected collaborator, and it lives until the next connection. An administrator who removes
+> his own rights, or who changes his own email, keeps them until he connects again.
+
+> The **mutation** is two gestures: the new assignment is created, and the previous one is
+> closed with the *Modifier* button of the sheet (story 15). The form of the new assignment does
+> not close anything: it carries the restaurant, the job position and the start date, and
+> nothing else.
 
 ### 15. Modifier une affectation en cours — Done
 

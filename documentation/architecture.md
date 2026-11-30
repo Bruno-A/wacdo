@@ -85,7 +85,7 @@ its layer:
 
 | Step | Layer | What it does |
 |---|---|---|
-| The form | `controllers` | `JobPositionForm`, `RestaurantForm`, `EmployeeForm`, `AssignmentForm` and `AssignmentEditForm` hold the fields the browser sends, with the validation annotations and their French messages |
+| The form | `controllers` | `JobPositionForm`, `RestaurantForm`, `EmployeeForm`, `AssignmentForm`, `EmployeeAssignmentForm` and `AssignmentEditForm` hold the fields the browser sends, with the validation annotations and their French messages |
 | The rule | `services` | The service decides whether the operation is allowed, and raises a domain exception when it is not |
 | The outcome | `controllers` | The controller catches the exception, puts the reason on the field and displays the form again |
 
@@ -94,9 +94,15 @@ A business failure is a **domain exception** (`DuplicateJobPositionTitleExceptio
 `MissingAdminPasswordException`, `JobPositionNotFoundException`, `RestaurantNotFoundException`,
 `EmployeeNotFoundException`, `MissingStartDateException`, `StartDateBeforeHireDateException`,
 `EndDateBeforeStartDateException`, `DuplicateAssignmentException`, `AssignmentNotFoundException`,
-`ClosedAssignmentException`),
+`ClosedAssignmentException`, `HireDateAfterFirstAssignmentException`),
 not an HTTP status: the service raises it, and the controller decides what the client receives —
 a field error, or a `404` page.
+
+A form that serves the creation and the edition reads the `editing` attribute of the model to
+write its title and its help text, and posts to the `action` attribute:
+`POST /employees` creates a collaborator and `POST /employees/{id}` edits it. The *Annuler*
+button takes its URL from the `cancel` attribute, because the creation goes back to the listing
+and the edition to the sheet of the collaborator.
 
 ---
 
@@ -665,6 +671,15 @@ restaurants do.
 The sheet is the **entry point of the edition of an assignment**: the *Modifier* button is
 offered on the assignments that are not over, and never on the history.
 
+It is also the entry point of the **edition of the collaborator** and of his **new assignment**:
+the *Modifier* button of the header opens `GET /employees/{id}/edit`, and the *+ Affecter à un
+poste* button opens `GET /employees/{id}/assignments/new`. The two are **two screens and two
+writes**: the profile of a collaborator and his new assignment are never saved by the same
+request, so a failure never leaves one of them half-done.
+
+> The session does not follow the edition: the principal of the connected collaborator holds his
+> role and his email, and it lives until the next connection.
+
 #### The screen of the own assignments
 
 The screen **« Mes affectations »** (`/my-assignments`) is the one a collaborator lands on
@@ -1006,6 +1021,5 @@ These are deliberate, and each one is a backlog item:
 | Limitation | Consequence | Story |
 |---|---|---|
 | No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | 16 |
-| Several screens do not exist yet | The edition of a collaborator, the search of the assignments and the soft deletions are not written | 14, 16, 18, 19 |
-| The edition screens do not exist yet | A collaborator cannot be edited | 14 |
+| Several screens do not exist yet | The search of the assignments and the soft deletions are not written | 16, 18, 19 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |

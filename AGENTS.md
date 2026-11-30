@@ -170,8 +170,8 @@ Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restauran
 5 (restaurant detail and team in post), 6 (restaurant edition), 7 (assignment of a collaborator
 from a restaurant), 8 (job position list with filters), 9 (job position creation and edition),
 10 (collaborator list with filters), 11 (collaborators available), 12 (collaborator creation),
-13 (collaborator detail and history), 15 (edition of an assignment) and 17 (my assignments) are
-**done**. Every other story is todo.
+13 (collaborator detail and history), 14 (collaborator edition and new assignment),
+15 (edition of an assignment) and 17 (my assignments) are **done**. Every other story is todo.
 `documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
 
 **Agreed next work: story 16** — the cross-network assignment search. The groundwork is already
@@ -196,6 +196,14 @@ The sheet of a collaborator and the screen of the own assignments (story 17) sha
 models: `services/CollaboratorAssignments.java` holds the three lists, and
 `services/CollaboratorAssignmentSummary.java` the assignment itself. A new screen that displays
 the assignments of a collaborator reuses them.
+
+Story 14 (collaborator edition and new assignment) is done too: `GET /employees/{id}/edit`
+edits the profile and `GET /employees/{id}/assignments/new` creates an assignment for the
+collaborator. They are **two screens and two writes**, never one request: a failure never
+leaves one of them half-done. `controllers/EmployeeForm.java` serves the creation and the
+edition of a collaborator — it reads the `editing` attribute of the model, and it posts to the
+`action` attribute. At the edition, a **blank password keeps the current one**, and the hire
+date cannot be moved after the start of the first assignment of the collaborator.
 
 Every text filter and every sort of the application ignores the case and the accents. The
 folding is in `repositories/FrenchText.java`; a new filter has to go through it rather than
