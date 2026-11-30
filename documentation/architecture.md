@@ -478,6 +478,11 @@ compared after the others by default.
 Both are handled by **folding** the text before comparing it: the accented characters are
 replaced by their unaccented counterpart, and the comparison is made in lower case.
 
+The **typographic apostrophe** is folded as well, and becomes the ASCII one. The interface
+writes `’` (U+2019) — "C’est tout ce que j’affecte" — and a user types either: "Presqu'Île"
+and "Presqu’Île" have to be the same name for the uniqueness rule of the restaurants, and the
+same search for the filters.
+
 - In the database, the folding is done by the `translate(string, string, string)` function, which
   **H2 and PostgreSQL both implement**, so the sort and the filter stay in the database and the
   same SQL runs in the two environments.

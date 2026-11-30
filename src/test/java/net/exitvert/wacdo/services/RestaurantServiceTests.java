@@ -180,6 +180,18 @@ class RestaurantServiceTests {
     }
 
     /**
+     * The name of a restaurant is unique whatever the apostrophe it holds: the one written with
+     * the ASCII apostrophe and the one written with the typographic one are the same name.
+     */
+    @Test
+    void refusesToCreateARestaurantWhoseNameIsAlreadyTakenWithAnotherApostrophe() {
+        assertThatThrownBy(() -> restaurantService.create("WacDO Lyon - Presqu’Île", "4 Place Bellecour", "69002",
+                "Lyon"))
+                .isInstanceOf(DuplicateRestaurantNameException.class)
+                .hasMessageContaining("porte déjà le nom");
+    }
+
+    /**
      * A restaurant that is soft deleted does not hold its name any more: the name of a closed
      * establishment can be given to a new one.
      */

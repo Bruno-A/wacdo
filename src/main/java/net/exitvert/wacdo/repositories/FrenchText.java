@@ -22,16 +22,29 @@ import jakarta.persistence.criteria.Predicate;
  */
 public final class FrenchText {
 
-    /** The accented characters of the French alphabet, upper case first. */
-    private static final String ACCENTED = "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸàáâãäåçèéêëìíîïñòóôõöùúûüýÿ";
+    /** The typographic apostrophe, the one the interface uses. */
+    private static final String APOSTROPHE = "’";
+
+    /**
+     * The accented characters of the French alphabet, upper case first, and the typographic
+     * apostrophe.
+     *
+     * <p>The apostrophe is not an accented character, but it is folded as well: the interface
+     * writes it with the typographic one, and a user types either. Folding them together makes
+     * the two the same character for every comparison of the application.
+     */
+    private static final String ACCENTED = "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸàáâãäåçèéêëìíîïñòóôõöùúûüýÿ" + APOSTROPHE;
 
     /**
      * The unaccented counterpart of each character of {@link #ACCENTED}, in the same order.
      *
      * <p>It is computed rather than written by hand, so that the two strings cannot drift apart:
      * the {@code translate} function pairs them by their position.
+     *
+     * <p>The typographic apostrophe is the one exception: it has no diacritic to strip, and its
+     * counterpart is the ASCII apostrophe.
      */
-    private static final String PLAIN = withoutAccents(ACCENTED);
+    private static final String PLAIN = withoutAccents(ACCENTED).replace(APOSTROPHE, "'");
 
     private FrenchText() {
     }

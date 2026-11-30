@@ -493,6 +493,9 @@ demo set reappear automatically.
   Two places keep the ASCII one on purpose: the **name of a restaurant**, which is data stored
   in the database (`WacDO Lyon - Presqu'Île`), and the **fixture of the URL encoding test**,
   which is about the ASCII apostrophe being a sub-delimiter of a query string.
+  The two apostrophes are **equivalent** anyway: `repositories/FrenchText.java` folds the
+  typographic one into the ASCII one, so the filters, the sorts and the uniqueness of the
+  names treat them as the same character.
 
 ## Code style
 

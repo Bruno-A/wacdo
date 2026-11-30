@@ -139,6 +139,20 @@ class RestaurantRepositoryTests {
     }
 
     /**
+     * The name of a restaurant is found whatever the apostrophe it holds: the interface writes
+     * the typographic one, and the demo set the ASCII one.
+     */
+    @Test
+    void findsTheRestaurantWhicheverApostropheItsNameHolds() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.hasFoldedName("wacdo lyon - presqu’île"));
+
+        assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10)))
+                .extracting(Restaurant::getName)
+                .containsExactly("WacDO Lyon - Presqu'Île");
+    }
+
+    /**
      * A restaurant keeps its own name while it is edited.
      */
     @Test
