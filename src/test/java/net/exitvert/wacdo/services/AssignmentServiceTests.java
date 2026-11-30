@@ -224,7 +224,7 @@ class AssignmentServiceTests {
     @Test
     void returnsEveryAssignmentOfTheNetwork() {
         Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, null,
-                null, 0);
+                null, null, 0);
 
         assertThat(assignments.getTotalElements()).isEqualTo(24);
         assertThat(assignments.getTotalPages()).isEqualTo(3);
@@ -238,7 +238,7 @@ class AssignmentServiceTests {
     @Test
     void carriesTheCollaboratorAndTheRestaurantOfEveryAssignment() {
         NetworkAssignmentSummary assignment = assignmentService
-                .findNetworkAssignments(null, null, null, "nantes", null, 0).getContent().getFirst();
+                .findNetworkAssignments(null, null, null, null, "nantes", null, 0).getContent().getFirst();
 
         assertThat(assignment.employeeLastName()).isEqualTo("LAITUE");
         assertThat(assignment.employeeFirstName()).isEqualTo("Alice");
@@ -254,11 +254,11 @@ class AssignmentServiceTests {
      */
     @Test
     void combinesTheCriteriaOfTheNetwork() {
-        assertThat(assignmentService.findNetworkAssignments(null, null, null, "paris", null, 0).getTotalElements())
-                .isEqualTo(16);
-        assertThat(assignmentService.findNetworkAssignments("responsable", null, null, "paris", null, 0)
+        assertThat(assignmentService.findNetworkAssignments(null, null, null, null, "paris", null, 0)
+                .getTotalElements()).isEqualTo(16);
+        assertThat(assignmentService.findNetworkAssignments(null, "responsable", null, null, "paris", null, 0)
                 .getTotalElements()).isEqualTo(6);
-        assertThat(assignmentService.findNetworkAssignments("responsable", null, null, "nantes", null, 0)
+        assertThat(assignmentService.findNetworkAssignments(null, "responsable", null, null, "nantes", null, 0)
                 .getContent()).isEmpty();
     }
 
@@ -268,8 +268,50 @@ class AssignmentServiceTests {
      */
     @Test
     void filtersTheNetworkIgnoringTheCaseAndTheAccents() {
-        assertThat(assignmentService.findNetworkAssignments("equipier", null, null, "BORDEAUX", "lac", 0)
+        assertThat(assignmentService.findNetworkAssignments(null, "equipier", null, null, "BORDEAUX", "lac", 0)
                 .getTotalElements()).isEqualTo(1);
+    }
+
+    /**
+     * The criterion of the collaborator narrows the listing down to the assignments of one
+     * person, across the whole chain.
+     *
+     * <p>Alice LAITUE holds six of them: two in Bordeaux - Lac, two in Lille - Vieux-Lille, one
+     * in Paris - Bastille and the one she is about to start in Nantes - Graslin.
+     */
+    @Test
+    void filtersTheNetworkOnTheCollaborator() {
+        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments("laitue", null,
+                null, null, null, null, 0);
+
+        assertThat(assignments.getTotalElements()).isEqualTo(6);
+        assertThat(assignments.getContent()).extracting(NetworkAssignmentSummary::employeeLastName)
+                .containsOnly("LAITUE");
+    }
+
+    /**
+     * The criterion of the collaborator looks at the last name and at the first name.
+     */
+    @Test
+    void filtersTheNetworkOnTheFirstNameOfTheCollaborator() {
+        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments("alice", null,
+                null, null, null, null, 0);
+
+        assertThat(assignments.getTotalElements()).isEqualTo(6);
+    }
+
+    /**
+     * The criteria of the network combine: the collaborator and the city narrow the listing
+     * down.
+     */
+    @Test
+    void combinesTheCollaboratorWithTheOtherCriteria() {
+        assertThat(assignmentService.findNetworkAssignments("laitue", null, null, null, "nantes", null, 0)
+                .getTotalElements()).isEqualTo(1);
+        assertThat(assignmentService.findNetworkAssignments("laitue", null, null, null, "paris", null, 0)
+                .getTotalElements()).isEqualTo(1);
+        assertThat(assignmentService.findNetworkAssignments("laitue", null, null, null, "tours", null, 0)
+                .getContent()).isEmpty();
     }
 
     /**
@@ -277,7 +319,7 @@ class AssignmentServiceTests {
      */
     @Test
     void leavesTheRunningAssignmentsOutOfTheEndDateCriterion() {
-        assertThat(assignmentService.findNetworkAssignments(null, null, LocalDate.of(2024, 12, 31), null, null, 0)
+        assertThat(assignmentService.findNetworkAssignments(null, null, null, LocalDate.of(2024, 12, 31), null, null, 0)
                 .getTotalElements()).isEqualTo(7);
     }
 
@@ -287,7 +329,7 @@ class AssignmentServiceTests {
     @Test
     void sortsTheAssignmentsOfTheNetworkByTheStartDate() {
         List<NetworkAssignmentSummary> assignments = assignmentService
-                .findNetworkAssignments(null, null, null, null, null, 0).getContent();
+                .findNetworkAssignments(null, null, null, null, null, null, 0).getContent();
 
         assertThat(assignments).extracting(NetworkAssignmentSummary::startDate)
                 .isSortedAccordingTo(Comparator.<LocalDate>reverseOrder());
@@ -301,7 +343,7 @@ class AssignmentServiceTests {
     void splitsTheAssignmentsOfTheNetworkAcrossPages() {
         List<NetworkAssignmentSummary> assignments = Stream
                 .of(0, 1, 2)
-                .map(page -> assignmentService.findNetworkAssignments(null, null, null, null, null, page))
+                .map(page -> assignmentService.findNetworkAssignments(null, null, null, null, null, null, page))
                 .flatMap(page -> page.getContent().stream())
                 .toList();
 
@@ -320,7 +362,7 @@ class AssignmentServiceTests {
         employeeRepository.saveAndFlush(alice);
 
         Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, null,
-                null, 0);
+                null, null, 0);
 
         assertThat(assignments.getTotalElements()).isEqualTo(24);
         assertThat(assignments.getContent()).extracting(NetworkAssignmentSummary::employeeLastName).contains("LAITUE");
@@ -336,8 +378,8 @@ class AssignmentServiceTests {
         restaurant.setDeletedAt(LocalDateTime.now());
         restaurantRepository.saveAndFlush(restaurant);
 
-        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, "nantes",
-                null, 0);
+        Page<NetworkAssignmentSummary> assignments = assignmentService.findNetworkAssignments(null, null, null, null,
+                "nantes", null, 0);
 
         assertThat(assignments.getTotalElements()).isEqualTo(1);
     }

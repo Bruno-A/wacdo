@@ -11,7 +11,8 @@
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
             <h2 class="font-bold text-lg mb-4">Filtrer les affectations</h2>
             <form th:action="@{/affectations}" method="get" class="space-y-4">
-                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Poste', 'jobPosition', 'Equipier', true)}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Collaborateur', 'employeeName', 'LAITUE', true)}"></div>
+                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Poste', 'jobPosition', 'Equipier', false)}"></div>
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Ville', 'city', 'Nantes', false)}"></div>
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Restaurant', 'restaurant', 'Bastille', false)}"></div>
                 <div th:replace="~{fragments/filter-date-field :: filter-date-field(${panel}, 'Depuis le', 'startDate', false)}"></div>

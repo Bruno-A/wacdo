@@ -726,9 +726,9 @@ advance, and the collaborator leaves the restaurant on that day.
 The screen **« Recherche des affectations »** (`/affectations`) is the transversal view of the
 human resources of the chain: it lists **every** assignment, whatever its state — the ones that
 have not started yet, the ones that are running and the ones that are over — and filters them
-on five combinable criteria: the **job position**, the **start date**, the **end date**, the
-**city** and the **restaurant**. It is **read-only**: an assignment is changed from the
-restaurant or from the collaborator it belongs to, not from the transversal view.
+on six combinable criteria: the **collaborator**, the **job position**, the **start date**, the
+**end date**, the **city** and the **restaurant**. It is **read-only**: an assignment is changed
+from the restaurant or from the collaborator it belongs to, not from the transversal view.
 
 It is the third point of view on an assignment, next to the team of a restaurant and to the
 sheet of a collaborator, and it has its own read model: `NetworkAssignmentSummary`. It carries
@@ -738,12 +738,18 @@ transversal view has to tell who works where. The two other read models carry on
 carries the restaurant of a career.
 
 The criteria are the specifications of `repositories/AssignmentSpecifications.java`, and the
-three texts go through `FrenchText` like every other filter of the application: *bastille*
+four texts go through `FrenchText` like every other filter of the application: *bastille*
 finds *WacDO Paris - Bastille*, and *lille* finds the restaurants of Lille whatever the case
 and the accents. The two dates bound the period: **« Depuis le »** keeps the assignments that
 started on that day or later, and **« Jusqu’au »** keeps the assignments that ended on that
 day or before. An assignment without an end date has not ended yet, and the second criterion
 leaves it out.
+
+The **collaborator** is the first criterion of the panel, and it takes the focus. The screen is
+the only one that reads the assignments of a person **across the whole chain**: the team of a
+restaurant filters on a collaborator but inside one establishment, and the sheet of a
+collaborator shows one person without a filter. It reuses the specification of the story 5,
+`employeeNameContains`, which looks at the last name and at the first name.
 
 The listings are sorted by their start date, the most recent one first, and the **identifier
 breaks the ties**: without it, two assignments that started on the same day keep an order the

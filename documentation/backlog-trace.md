@@ -601,6 +601,14 @@ the most recent one first — the identifier breaks the ties, so that a row neve
 one page to the next. The three texts — the job position, the city and the restaurant — ignore
 the case and the accents, like every other filter of the application.
 
+Beyond the criteria, the panel holds a **sixth criterion, the collaborator**. It is the one
+the story does not name, and it is the one the administrator uses the most: the screen is the
+**only** place where the assignments of a person can be read **across the whole chain** — the
+team of a restaurant filters on a collaborator but inside one establishment, and the sheet of
+a collaborator shows one person without a filter. The criterion reuses the specification of the
+story 5, `employeeNameContains`, which looks at the last name and at the first name, ignoring
+the case and the accents.
+
 The two dates bound the period: **« Depuis le »** keeps the assignments that started on that
 day or later, and **« Jusqu’au »** keeps the assignments that ended on that day or before. An
 assignment without an end date has not ended yet, and the second criterion leaves it out.

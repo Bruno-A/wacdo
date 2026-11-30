@@ -81,7 +81,7 @@ class AssignmentSearchControllerTests {
                 "Équipier polyvalent", 1L, "WacDO Paris - Bastille", "Paris", LocalDate.of(2022, 6, 20),
                 LocalDate.of(2024, 12, 31), AssignmentState.ENDED);
 
-        when(assignmentService.findNetworkAssignments(any(), any(), any(), any(), any(), anyInt()))
+        when(assignmentService.findNetworkAssignments(any(), any(), any(), any(), any(), any(), anyInt()))
                 .thenReturn(new PageImpl<>(List.of(current, planned, ended), PageRequest.of(0, 10), 24));
     }
 
@@ -171,6 +171,7 @@ class AssignmentSearchControllerTests {
         givenTheAssignmentsOfTheNetwork();
 
         mockMvc.perform(get("/affectations")
+                .param("employeeName", "laitue")
                 .param("jobPosition", "equipier")
                 .param("city", "nantes")
                 .param("restaurant", "graslin")
@@ -178,8 +179,22 @@ class AssignmentSearchControllerTests {
                 .param("endDate", "2026-12-31"))
                 .andExpect(status().isOk());
 
-        verify(assignmentService).findNetworkAssignments(eq("equipier"), eq(LocalDate.of(2025, 1, 1)),
-                eq(LocalDate.of(2026, 12, 31)), eq("nantes"), eq("graslin"), eq(0));
+        verify(assignmentService).findNetworkAssignments(eq("laitue"), eq("equipier"),
+                eq(LocalDate.of(2025, 1, 1)), eq(LocalDate.of(2026, 12, 31)), eq("nantes"), eq("graslin"), eq(0));
+    }
+
+    /**
+     * The criterion of the collaborator is the first one of the panel: it is the only screen
+     * that reads the assignments of a person across the whole chain.
+     */
+    @Test
+    void offersTheCollaboratorCriterionFirst() throws Exception {
+        givenTheAssignmentsOfTheNetwork();
+
+        String html = mockMvc.perform(get("/affectations").param("employeeName", "laitue"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Collaborateur").contains("Réinitialiser le filtre Collaborateur");
     }
 
     /**
@@ -193,7 +208,8 @@ class AssignmentSearchControllerTests {
         mockMvc.perform(get("/affectations").param("startDate", "31/12/2025"))
                 .andExpect(status().isOk());
 
-        verify(assignmentService).findNetworkAssignments(isNull(), isNull(), isNull(), isNull(), isNull(), eq(0));
+        verify(assignmentService).findNetworkAssignments(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(),
+                eq(0));
     }
 
     /**
@@ -207,6 +223,19 @@ class AssignmentSearchControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(html).contains("/affectations?city=nantes").contains("/affectations?restaurant=graslin");
+    }
+
+    /**
+     * The reset link of the collaborator drops it and keeps the other criteria.
+     */
+    @Test
+    void dropsTheCollaboratorCriterionAndKeepsTheOthers() throws Exception {
+        givenTheAssignmentsOfTheNetwork();
+
+        String html = mockMvc.perform(get("/affectations").param("employeeName", "laitue").param("city", "nantes"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("/affectations?city=nantes");
     }
 
     /**
@@ -255,7 +284,8 @@ class AssignmentSearchControllerTests {
         String html = mockMvc.perform(get("/affectations"))
                 .andReturn().getResponse().getContentAsString();
 
-        FormAssertions.assertFieldIsFocused(html, "jobPosition");
+        FormAssertions.assertFieldIsFocused(html, "employeeName");
+        FormAssertions.assertFieldIsNotFocused(html, "jobPosition");
         FormAssertions.assertFieldIsNotFocused(html, "city");
     }
 

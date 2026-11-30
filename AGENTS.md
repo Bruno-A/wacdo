@@ -182,9 +182,13 @@ assignment in progress, and both keep the history visible in the assignments.
 Story 16 (cross-network assignment search) is done: `controllers/AssignmentSearchController.java`
 serves `/affectations`, the transversal view of the human resources of the chain. It lists
 every assignment — the ones that are coming, the ones that are running and the ones that are
-over — and filters them on five combinable criteria: the job position, the start date, the end
-date, the city and the restaurant. It is read-only: the collaborator and the restaurant of a
-row open their sheet, and nothing changes an assignment from there.
+over — and filters them on six combinable criteria: the collaborator, the job position, the
+start date, the end date, the city and the restaurant. It is read-only: the collaborator and
+the restaurant of a row open their sheet, and nothing changes an assignment from there.
+
+The **collaborator** is the first criterion of the panel, and it takes the focus: the screen is
+the only place where the assignments of a person can be read **across the whole chain**. It
+reuses `AssignmentSpecifications.employeeNameContains` of the story 5 — no new specification.
 
 It is the third point of view on an assignment, next to the team of a restaurant and to the
 sheet of a collaborator, and it has its own read model: `services/NetworkAssignmentSummary.java`

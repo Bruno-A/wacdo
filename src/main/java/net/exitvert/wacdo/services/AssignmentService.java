@@ -192,11 +192,11 @@ public class AssignmentService {
      * the ones that are running and the ones that are over. The view is transversal: it reads
      * the human resources of every restaurant of the chain at once.
      *
-     * <p>The criteria combine: an empty criterion is ignored. The job position, the city and
-     * the restaurant are searched as texts, ignoring the case and the accents. The two dates
-     * bound the period: the assignment started on the given day or later, and it ended on the
-     * given day or before. An assignment without an end date has not ended yet, and the end
-     * date criterion leaves it out.
+     * <p>The criteria combine: an empty criterion is ignored. The collaborator, the job
+     * position, the city and the restaurant are searched as texts, ignoring the case and the
+     * accents. The two dates bound the period: the assignment started on the given day or
+     * later, and it ended on the given day or before. An assignment without an end date has
+     * not ended yet, and the end date criterion leaves it out.
      *
      * <p>The assignments of a collaborator or of a restaurant that has left the company stay
      * visible: they are the history of the network.
@@ -204,6 +204,7 @@ public class AssignmentService {
      * <p>The results are sorted by their start date, the most recent one first, and the
      * identifier breaks the ties, so that a row never changes from one page to the next.
      *
+     * @param employeeName searched in the name of the collaborator, ignored when blank
      * @param jobPosition searched in the title of the job positions, ignored when blank
      * @param startDate   the date the assignment started on, ignored when {@code null}
      * @param endDate     the date the assignment ended on, ignored when {@code null}
@@ -213,10 +214,11 @@ public class AssignmentService {
      *                    first page
      * @return the page of the assignments of the network
      */
-    public Page<NetworkAssignmentSummary> findNetworkAssignments(String jobPosition, LocalDate startDate,
-            LocalDate endDate, String city, String restaurant, int pageNumber) {
+    public Page<NetworkAssignmentSummary> findNetworkAssignments(String employeeName, String jobPosition,
+            LocalDate startDate, LocalDate endDate, String city, String restaurant, int pageNumber) {
 
-        Specification<Assignment> filters = AssignmentSpecifications.jobPositionContains(jobPosition)
+        Specification<Assignment> filters = AssignmentSpecifications.employeeNameContains(employeeName)
+                .and(AssignmentSpecifications.jobPositionContains(jobPosition))
                 .and(AssignmentSpecifications.startedOnOrAfter(startDate))
                 .and(AssignmentSpecifications.endedOnOrBefore(endDate))
                 .and(AssignmentSpecifications.cityContains(city))

@@ -41,6 +41,7 @@ public class AssignmentSearchController {
     /**
      * Displays the assignments of the whole network, filtered and paginated.
      *
+     * @param employeeName searched in the name of the collaborator, ignored when blank
      * @param jobPosition searched in the title of the job positions, ignored when blank
      * @param startDate   the date the assignment started on, ignored when blank
      * @param endDate     the date the assignment ended on, ignored when blank
@@ -52,19 +53,20 @@ public class AssignmentSearchController {
      * @return the name of the template of the listing
      */
     @GetMapping("/affectations")
-    public String search(@RequestParam(required = false) String jobPosition,
+    public String search(@RequestParam(required = false) String employeeName,
+            @RequestParam(required = false) String jobPosition,
             @RequestParam(required = false) String startDate, @RequestParam(required = false) String endDate,
             @RequestParam(required = false) String city, @RequestParam(required = false) String restaurant,
             @RequestParam(defaultValue = "0") int page, Model model) {
 
-        Page<NetworkAssignmentSummary> results = assignmentService.findNetworkAssignments(jobPosition,
-                FilterDates.parse(startDate), FilterDates.parse(endDate), city, restaurant, page);
+        Page<NetworkAssignmentSummary> results = assignmentService.findNetworkAssignments(employeeName,
+                jobPosition, FilterDates.parse(startDate), FilterDates.parse(endDate), city, restaurant, page);
 
         model.addAttribute("assignments", results.getContent());
         model.addAttribute("page", results.getNumber());
         model.addAttribute("totalPages", results.getTotalPages());
         model.addAttribute("totalElements", results.getTotalElements());
-        model.addAttribute("panel", filterPanel(jobPosition, startDate, endDate, city, restaurant));
+        model.addAttribute("panel", filterPanel(employeeName, jobPosition, startDate, endDate, city, restaurant));
 
         return "assignments/search";
     }
@@ -72,6 +74,7 @@ public class AssignmentSearchController {
     /**
      * Builds the filter panel from the criteria currently applied to the listing.
      *
+     * @param employeeName the criterion applied to the name of the collaborator
      * @param jobPosition the criterion applied to the job positions
      * @param startDate   the criterion applied to the start date
      * @param endDate     the criterion applied to the end date
@@ -79,9 +82,10 @@ public class AssignmentSearchController {
      * @param restaurant  the criterion applied to the name of the restaurant
      * @return the panel the listing renders
      */
-    private FilterPanel filterPanel(String jobPosition, String startDate, String endDate, String city,
-            String restaurant) {
+    private FilterPanel filterPanel(String employeeName, String jobPosition, String startDate, String endDate,
+            String city, String restaurant) {
         Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("employeeName", employeeName);
         criteria.put("jobPosition", jobPosition);
         criteria.put("city", city);
         criteria.put("restaurant", restaurant);
