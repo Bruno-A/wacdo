@@ -12,7 +12,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import net.exitvert.wacdo.models.Assignment;
 import net.exitvert.wacdo.models.Employee;
+import net.exitvert.wacdo.repositories.AssignmentRepository;
+import net.exitvert.wacdo.repositories.AssignmentSpecifications;
 import net.exitvert.wacdo.repositories.EmployeeRepository;
 import net.exitvert.wacdo.repositories.EmployeeSpecifications;
 
@@ -20,8 +23,9 @@ import net.exitvert.wacdo.repositories.EmployeeSpecifications;
  * Business logic of the collaborators.
  *
  * <p>This layer owns the rules of the domain: which collaborators are visible, how the search
- * criteria combine, and how the results are paginated. The controllers only translate an HTTP
- * request into a call to this service, and the repositories only talk to the database.
+ * criteria combine, how the results are paginated, and what a valid collaborator is. The
+ * controllers only translate an HTTP request into a call to this service, and the repositories
+ * only talk to the database.
  */
 @Service
 @Transactional(readOnly = true)
@@ -32,6 +36,8 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 
+    private final AssignmentRepository assignmentRepository;
+
     private final PasswordEncoder passwordEncoder;
 
     private final Clock clock;
@@ -39,12 +45,16 @@ public class EmployeeService {
     /**
      * Builds the service holding the rules of the collaborators.
      *
-     * @param employeeRepository the repository of the collaborators
-     * @param passwordEncoder    the encoder hashing the passwords
-     * @param clock              the clock the current day is read from
+     * @param employeeRepository   the repository of the collaborators
+     * @param assignmentRepository the repository of the assignments, read to know the career of a
+     *                             collaborator
+     * @param passwordEncoder      the encoder hashing the passwords
+     * @param clock                the clock the current day is read from
      */
-    public EmployeeService(EmployeeRepository employeeRepository, PasswordEncoder passwordEncoder, Clock clock) {
+    public EmployeeService(EmployeeRepository employeeRepository, AssignmentRepository assignmentRepository,
+            PasswordEncoder passwordEncoder, Clock clock) {
         this.employeeRepository = employeeRepository;
+        this.assignmentRepository = assignmentRepository;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
     }
@@ -153,7 +163,7 @@ public class EmployeeService {
     public EmployeeSummary create(String lastName, String firstName, String email, LocalDate hireDate,
             boolean admin, String password) {
         String trimmedPassword = trim(password);
-        checkAdminHasAPassword(admin, trimmedPassword);
+        checkAdminHasAPassword(admin, trimmedPassword, null);
 
         String trimmedEmail = trim(email);
         checkEmailIsFree(trimmedEmail, null);
@@ -170,19 +180,125 @@ public class EmployeeService {
     }
 
     /**
+     * Updates a collaborator.
+     *
+     * <p>The fields are trimmed, the last name is stored in upper case, and the email has to be
+     * free: no other active collaborator may carry the same email, neither with another case nor
+     * with another accent. The collaborator keeps his own email: he is left out of the comparison.
+     *
+     * <p>The password is optional, and a blank password **keeps the current one**: the
+     * administrator edits the profile of a collaborator without touching his access. When a
+     * password is given, it is hashed before being stored, and never kept in clear.
+     *
+     * <p>An administrator is an exception: he reaches the administration screens, and only an
+     * authenticated user reaches them, so an administrator has to have a password — the one he
+     * already has, or a new one.
+     *
+     * <p>The hire date cannot be moved after the start of his first assignment: a collaborator
+     * cannot be in post before the day he joined the company.
+     *
+     * @param id        identifier of the collaborator to update
+     * @param lastName  the last name of the collaborator
+     * @param firstName the first name of the collaborator
+     * @param email     the email of the collaborator
+     * @param hireDate  the date the collaborator was hired
+     * @param admin     whether the collaborator reaches the administration screens
+     * @param password  the new password of the collaborator, empty when it is not changed
+     * @return the updated collaborator
+     * @throws EmployeeNotFoundException            when no active collaborator carries that
+     *                                             identifier
+     * @throws DuplicateEmployeeEmailException      when the email is already taken
+     * @throws MissingAdminPasswordException        when an administrator has no password at all
+     * @throws HireDateAfterFirstAssignmentException when the hire date follows his first
+     *                                                assignment
+     */
+    @Transactional
+    public EmployeeSummary update(Long id, String lastName, String firstName, String email, LocalDate hireDate,
+            boolean admin, String password) {
+
+        Employee employee = employeeRepository.findById(id)
+                .filter(candidate -> !candidate.isDeleted())
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
+
+        String trimmedPassword = trim(password);
+        checkAdminHasAPassword(admin, trimmedPassword, employee.getPassword());
+
+        String trimmedEmail = trim(email);
+        checkEmailIsFree(trimmedEmail, id);
+
+        checkHireDate(hireDate, employee);
+
+        employee.setLastName(upperCase(trim(lastName)));
+        employee.setFirstName(trim(firstName));
+        employee.setEmail(trimmedEmail);
+        employee.setHireDate(hireDate);
+        employee.setAdmin(admin);
+
+        if (!trimmedPassword.isEmpty()) {
+            employee.setPassword(hash(trimmedPassword));
+        }
+
+        return EmployeeSummary.from(employeeRepository.save(employee));
+    }
+
+    /**
      * Checks that an administrator has a password.
      *
      * <p>The administrator reaches the administration screens, and only an authenticated user
      * reaches them: an administrator without a password would have no account to connect with,
      * and the rights could never be used.
      *
-     * @param admin    whether the collaborator reaches the administration screens
-     * @param password the password of the collaborator, already trimmed
+     * <p>At the edition, the password the collaborator already has counts: a blank field means
+     * that the password is not changed, and not that it is removed.
+     *
+     * @param admin          whether the collaborator reaches the administration screens
+     * @param password       the password the administrator typed, already trimmed
+     * @param currentPassword the password the collaborator already has, {@code null} when he has
+     *                        none
      */
-    private void checkAdminHasAPassword(boolean admin, String password) {
-        if (admin && password.isEmpty()) {
+    private void checkAdminHasAPassword(boolean admin, String password, String currentPassword) {
+        if (admin && password.isEmpty() && (currentPassword == null || currentPassword.isEmpty())) {
             throw new MissingAdminPasswordException();
         }
+    }
+
+    /**
+     * Checks that the hire date does not follow the first assignment of the collaborator.
+     *
+     * <p>A collaborator cannot be in post before the day he joined the company: the hire date
+     * and his assignments would tell two different stories about the same career.
+     *
+     * @param hireDate the day the collaborator joined the company
+     * @param employee the collaborator being edited
+     * @throws HireDateAfterFirstAssignmentException when the hire date follows his first
+     *                                                assignment
+     */
+    private void checkHireDate(LocalDate hireDate, Employee employee) {
+        LocalDate firstAssignmentDate = firstAssignmentDate(employee.getId());
+
+        if (firstAssignmentDate != null && hireDate.isAfter(firstAssignmentDate)) {
+            throw new HireDateAfterFirstAssignmentException(hireDate,
+                    employee.getLastName() + " " + employee.getFirstName(), firstAssignmentDate);
+        }
+    }
+
+    /**
+     * The day the first assignment of the collaborator starts.
+     *
+     * <p>It is the assignment that started the earliest: the career of a collaborator starts
+     * there. A collaborator without any assignment has no such day.
+     *
+     * @param employeeId identifier of the collaborator
+     * @return the start date of his first assignment, {@code null} when he holds none
+     */
+    private LocalDate firstAssignmentDate(Long employeeId) {
+        Specification<Assignment> first = AssignmentSpecifications.forEmployee(employeeId)
+                .and(AssignmentSpecifications.sortByStartDateAscending());
+
+        return assignmentRepository.findAll(first, PageRequest.of(0, 1)).getContent().stream()
+                .findFirst()
+                .map(Assignment::getStartDate)
+                .orElse(null);
     }
 
     /**

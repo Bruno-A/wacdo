@@ -263,6 +263,162 @@ class EmployeeServiceTests {
                 .filter(employee -> lastName.equals(employee.getLastName())).findFirst().orElseThrow();
     }
 
+    /**
+     * The edition of a collaborator stores the last name in upper case, like the creation does.
+     */
+    @Test
+    void updatesACollaborator() {
+        Employee patate = employeeOf("PATATE");
+
+        EmployeeSummary updated = employeeService.update(patate.getId(), "Patate", "Pierre",
+                "pierre.patate@wacdo.fr", LocalDate.of(2026, 1, 10), false, null);
+
+        assertThat(updated.lastName()).isEqualTo("PATATE");
+        assertThat(updated.firstName()).isEqualTo("Pierre");
+        assertThat(updated.email()).isEqualTo("pierre.patate@wacdo.fr");
+        assertThat(updated.hireDate()).isEqualTo(LocalDate.of(2026, 1, 10));
+
+        Employee saved = employeeRepository.findById(patate.getId()).orElseThrow();
+        assertThat(saved.getLastName()).isEqualTo("PATATE");
+    }
+
+    /**
+     * The collaborator keeps his own email: the comparison of the emails leaves him aside.
+     */
+    @Test
+    void keepsTheEmailOfTheCollaborator() {
+        Employee patate = employeeOf("PATATE");
+
+        EmployeeSummary updated = employeeService.update(patate.getId(), "PATATE", "Pierre",
+                "pierre.patate@wacdo.fr", LocalDate.of(2026, 1, 10), false, null);
+
+        assertThat(updated.email()).isEqualTo("pierre.patate@wacdo.fr");
+    }
+
+    /**
+     * The email of another collaborator is refused: it is unique among the active ones.
+     */
+    @Test
+    void refusesToUpdateACollaboratorWhoseEmailIsAlreadyTaken() {
+        Employee patate = employeeOf("PATATE");
+
+        assertThatThrownBy(() -> employeeService.update(patate.getId(), "PATATE", "Pierre",
+                "ronald.mcroy@wacdo.fr", LocalDate.of(2026, 1, 10), false, null))
+                .isInstanceOf(DuplicateEmployeeEmailException.class)
+                .hasMessageContaining("porte déjà l'email");
+    }
+
+    /**
+     * A blank password keeps the current one: the administrator edits the profile of a
+     * collaborator without touching his access.
+     */
+    @Test
+    void keepsThePasswordWhenTheFieldIsEmpty() {
+        Employee alice = employeeOf("LAITUE");
+        String hash = alice.getPassword();
+
+        employeeService.update(alice.getId(), "LAITUE", "Alice", "alice.laitue@wacdo.fr",
+                LocalDate.of(2019, 5, 13), false, "");
+
+        Employee saved = employeeRepository.findById(alice.getId()).orElseThrow();
+        assertThat(saved.getPassword()).isEqualTo(hash);
+    }
+
+    /**
+     * A password that is typed replaces the current one, and it is stored hashed.
+     */
+    @Test
+    void changesThePasswordWhenItIsTyped() {
+        Employee alice = employeeOf("LAITUE");
+
+        employeeService.update(alice.getId(), "LAITUE", "Alice", "alice.laitue@wacdo.fr",
+                LocalDate.of(2019, 5, 13), false, "nouveau-mot-de-passe");
+
+        Employee saved = employeeRepository.findById(alice.getId()).orElseThrow();
+        assertThat(saved.getPassword()).isNotEqualTo("nouveau-mot-de-passe");
+        assertThat(new BCryptPasswordEncoder().matches("nouveau-mot-de-passe", saved.getPassword())).isTrue();
+    }
+
+    /**
+     * An administrator needs a password: he reaches the administration screens, and only an
+     * authenticated user reaches them.
+     */
+    @Test
+    void refusesToGiveTheRightsToACollaboratorWithoutAPassword() {
+        Employee patate = employeeOf("PATATE");
+
+        assertThatThrownBy(() -> employeeService.update(patate.getId(), "PATATE", "Pierre",
+                "pierre.patate@wacdo.fr", LocalDate.of(2026, 1, 10), true, ""))
+                .isInstanceOf(MissingAdminPasswordException.class);
+    }
+
+    /**
+     * An administrator who already has a password keeps it: he does not type it again to edit
+     * his own profile.
+     */
+    @Test
+    void acceptsAnAdministratorWithoutANewPassword() {
+        Employee mcroy = employeeOf("MCROY");
+
+        EmployeeSummary updated = employeeService.update(mcroy.getId(), "MCROY", "Ronald",
+                "ronald.mcroy@wacdo.fr", LocalDate.of(2019, 3, 12), true, "");
+
+        assertThat(updated.admin()).isTrue();
+        assertThat(employeeRepository.findById(mcroy.getId()).orElseThrow().getPassword()).isNotNull();
+    }
+
+    /**
+     * The hire date cannot be moved after the start of the first assignment: a collaborator
+     * cannot be in post before the day he joined the company.
+     */
+    @Test
+    void refusesAHireDateAfterTheFirstAssignment() {
+        Employee alice = employeeOf("LAITUE");
+
+        assertThatThrownBy(() -> employeeService.update(alice.getId(), "LAITUE", "Alice",
+                "alice.laitue@wacdo.fr", LocalDate.of(2019, 5, 14), false, null))
+                .isInstanceOf(HireDateAfterFirstAssignmentException.class)
+                .hasMessageContaining("LAITUE Alice")
+                .hasMessageContaining("13/05/2019");
+    }
+
+    /**
+     * The hire date of the day his first assignment starts is a valid beginning.
+     */
+    @Test
+    void acceptsAHireDateOnTheFirstAssignment() {
+        Employee alice = employeeOf("LAITUE");
+
+        EmployeeSummary updated = employeeService.update(alice.getId(), "LAITUE", "Alice",
+                "alice.laitue@wacdo.fr", LocalDate.of(2019, 5, 13), false, null);
+
+        assertThat(updated.hireDate()).isEqualTo(LocalDate.of(2019, 5, 13));
+    }
+
+    /**
+     * A collaborator who does not exist has no sheet to edit.
+     */
+    @Test
+    void refusesToUpdateAnUnknownCollaborator() {
+        assertThatThrownBy(() -> employeeService.update(999L, "PATATE", "Pierre",
+                "pierre.patate@wacdo.fr", LocalDate.of(2026, 1, 10), false, null))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
+    /**
+     * A collaborator who has left the company has no sheet to edit either.
+     */
+    @Test
+    void refusesToUpdateASoftDeletedCollaborator() {
+        Employee deleted = employeeRepository.findAll().getFirst();
+        deleted.setDeletedAt(LocalDateTime.now());
+        employeeRepository.saveAndFlush(deleted);
+
+        assertThatThrownBy(() -> employeeService.update(deleted.getId(), "TESTA", "Zola",
+                deleted.getEmail(), LocalDate.of(2026, 1, 10), false, null))
+                .isInstanceOf(EmployeeNotFoundException.class);
+    }
+
     private static List<String> namesOf(Page<EmployeeSummary> page) {
         return page.getContent().stream()
                 .map(summary -> summary.lastName() + " " + summary.firstName())

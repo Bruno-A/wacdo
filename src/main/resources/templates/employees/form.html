@@ -8,8 +8,20 @@
 <main class="max-w-3xl mx-auto w-full px-4 lg:px-8 py-8 flex-1">
 
     <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
-        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Nouveau collaborateur</h2>
-        <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark"
+            th:text="${editing} ? 'Modifier le collaborateur' : 'Nouveau collaborateur'">Nouveau collaborateur</h2>
+        <!--
+            The text of the screen depends on the operation: the creation and the edition share
+            the form, and the password means something else in each of them. The texts are
+            written here, and not in the expression of a ternary: the apostrophes of the French
+            text would break it.
+        -->
+        <p th:if="${editing}" class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
+            Le nom, le prénom, l'email et la date d'embauche sont obligatoires, et l'email doit
+            être unique. La date d'embauche ne peut pas être postérieure au début de la première
+            affectation du collaborateur.
+        </p>
+        <p th:unless="${editing}" class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
             Le nom, le prénom, l'email et la date d'embauche sont obligatoires, et l'email doit
             être unique. Le mot de passe est facultatif : sans mot de passe, le collaborateur
             n'a pas accès à l'application.
@@ -66,6 +78,10 @@
                    class="text-sm text-wacdo-danger font-semibold mt-1">
                     La date d'embauche du collaborateur est obligatoire.
                 </p>
+                <p class="text-xs text-wacdo-muted mt-1">
+                    La date d'embauche ne peut pas être postérieure au début de la première
+                    affectation du collaborateur.
+                </p>
             </div>
 
             <!--
@@ -82,7 +98,10 @@
                 <label for="password" class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Mot de passe</label>
                 <input type="password" id="password" th:field="*{password}" placeholder="Mot de passe du collaborateur"
                        class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
-                <p class="text-xs text-wacdo-muted font-medium mt-1">
+                <p th:if="${editing}" class="text-xs text-wacdo-muted font-medium mt-1">
+                    Laissez le champ vide pour conserver le mot de passe actuel.
+                </p>
+                <p th:unless="${editing}" class="text-xs text-wacdo-muted font-medium mt-1">
                     Laissez le champ vide si le collaborateur n'a pas accès à l'application.
                 </p>
                 <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"
@@ -96,7 +115,7 @@
                         class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
                     Enregistrer
                 </button>
-                <a th:href="@{/employees}"
+                <a th:href="${cancel}"
                    class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-5 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
                     Annuler
                 </a>

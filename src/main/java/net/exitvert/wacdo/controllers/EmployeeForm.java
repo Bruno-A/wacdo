@@ -63,4 +63,28 @@ public class EmployeeForm {
     public EmployeeForm() {
         this.hireDate = LocalDate.now();
     }
+
+    /**
+     * Builds the form for the edition of a collaborator.
+     *
+     * <p>The form holds the values the collaborator carries, so that the administrator edits
+     * what is there and not what he remembers of it. The hire date is the one of the
+     * collaborator, and not the current day.
+     *
+     * <p>The password stays empty: it is stored hashed, it is never displayed, and an empty
+     * field means that the password is not changed.
+     *
+     * @param lastName  the last name of the collaborator
+     * @param firstName the first name of the collaborator
+     * @param email     the email of the collaborator
+     * @param hireDate  the date the collaborator was hired
+     * @param admin     whether the collaborator reaches the administration screens
+     */
+    public EmployeeForm(String lastName, String firstName, String email, LocalDate hireDate, boolean admin) {
+        this.lastName = lastName;
+        this.firstName = firstName;
+        this.email = email;
+        this.hireDate = hireDate;
+        this.admin = admin;
+    }
 }

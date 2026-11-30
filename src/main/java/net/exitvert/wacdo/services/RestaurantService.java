@@ -1,5 +1,7 @@
 package net.exitvert.wacdo.services;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -59,6 +61,23 @@ public class RestaurantService {
         PageRequest pageRequest = PageRequest.of(Math.max(pageNumber, 0), PAGE_SIZE);
 
         return restaurantRepository.findAll(filters, pageRequest).map(RestaurantSummary::from);
+    }
+
+    /**
+     * Returns every active restaurant, sorted by name.
+     *
+     * <p>They are not paginated: the screen that needs them fills a list of choices, and it
+     * needs them all. The restaurants that have left the network are left aside.
+     *
+     * @return the active restaurants, sorted by name
+     */
+    public List<RestaurantSummary> findAll() {
+        Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
+                .and(RestaurantSpecifications.sortByName());
+
+        return restaurantRepository.findAll(filters).stream()
+                .map(RestaurantSummary::from)
+                .toList();
     }
 
     /**

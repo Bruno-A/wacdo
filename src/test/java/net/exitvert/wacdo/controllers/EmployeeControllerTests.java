@@ -46,6 +46,7 @@ import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
+import net.exitvert.wacdo.services.HireDateAfterFirstAssignmentException;
 import net.exitvert.wacdo.services.MissingAdminPasswordException;
 
 @WebMvcTest(EmployeeController.class)
@@ -573,6 +574,123 @@ class EmployeeControllerTests {
         assertThat(html).contains("Voir la fiche →");
         assertThat(html).contains("hover:bg-wacdo-yellowLight");
         assertThat(html).contains("focus-visible:ring-4");
+    }
+
+    /**
+     * The form of the edition holds the values the collaborator carries, so that the
+     * administrator edits what is there and not what he remembers of it.
+     */
+    @Test
+    void rendersTheEditionFormWithTheValuesOfTheCollaborator() throws Exception {
+        givenACollaboratorSheet();
+
+        mockMvc.perform(get("/employees/2/edit"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("employees/form"))
+                .andExpect(content().string(Matchers.containsString("Modifier le collaborateur")))
+                .andExpect(content().string(Matchers.containsString("LAITUE")))
+                .andExpect(content().string(Matchers.containsString("alice.laitue@wacdo.fr")))
+                .andExpect(content().string(Matchers.containsString("2019-05-13")))
+                .andExpect(content().string(Matchers.containsString("action=\"/employees/2\"")))
+                .andExpect(content().string(Matchers.containsString("href=\"/employees/2\"")));
+    }
+
+    /**
+     * The password is never displayed: an empty field keeps the current one.
+     */
+    @Test
+    void keepsThePasswordOutOfTheEditionForm() throws Exception {
+        givenACollaboratorSheet();
+
+        String html = render(get("/employees/2/edit"));
+
+        assertThat(html).contains("Laissez le champ vide pour conserver le mot de passe actuel.");
+        assertThat(html).doesNotContain("$2a$");
+    }
+
+    @Test
+    void editsACollaborator() throws Exception {
+        when(employeeService.update(eq(2L), anyString(), anyString(), anyString(), any(), anyBoolean(), any()))
+                .thenReturn(new EmployeeSummary(2L, "LAITUE", "Alice", "alice.laitue@wacdo.fr",
+                        LocalDate.of(2019, 5, 13), false));
+
+        mockMvc.perform(post("/employees/2").with(csrf())
+                        .param("lastName", "LAITUE")
+                        .param("firstName", "Alice")
+                        .param("email", "alice.laitue@wacdo.fr")
+                        .param("hireDate", "2019-05-13"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/employees/2"));
+
+        verify(employeeService).update(2L, "LAITUE", "Alice", "alice.laitue@wacdo.fr",
+                LocalDate.of(2019, 5, 13), false, null);
+    }
+
+    /**
+     * The email of another collaborator is refused: the reason is displayed under the field.
+     */
+    @Test
+    void refusesToEditACollaboratorWhoseEmailIsAlreadyTaken() throws Exception {
+        when(employeeService.update(any(), any(), any(), any(), any(), anyBoolean(), any()))
+                .thenThrow(new DuplicateEmployeeEmailException("ronald.mcroy@wacdo.fr"));
+
+        String html = render(post("/employees/2").with(csrf())
+                        .param("lastName", "LAITUE")
+                        .param("firstName", "Alice")
+                        .param("email", "ronald.mcroy@wacdo.fr")
+                        .param("hireDate", "2019-05-13"));
+
+        assertThat(html).contains("porte déjà l'email");
+    }
+
+    /**
+     * An administrator needs a password: the reason is displayed under the field.
+     */
+    @Test
+    void refusesToGiveTheRightsWithoutAPassword() throws Exception {
+        when(employeeService.update(any(), any(), any(), any(), any(), anyBoolean(), any()))
+                .thenThrow(new MissingAdminPasswordException());
+
+        String html = render(post("/employees/2").with(csrf())
+                        .param("lastName", "LAITUE")
+                        .param("firstName", "Alice")
+                        .param("email", "alice.laitue@wacdo.fr")
+                        .param("hireDate", "2019-05-13")
+                        .param("admin", "true"));
+
+        assertThat(html).contains("Un administrateur doit avoir un mot de passe");
+    }
+
+    /**
+     * The hire date cannot follow the first assignment of the collaborator: the reason is
+     * displayed under the field.
+     */
+    @Test
+    void refusesAHireDateAfterTheFirstAssignment() throws Exception {
+        when(employeeService.update(any(), any(), any(), any(), any(), anyBoolean(), any()))
+                .thenThrow(new HireDateAfterFirstAssignmentException(LocalDate.of(2019, 5, 14), "LAITUE Alice",
+                        LocalDate.of(2019, 5, 13)));
+
+        String html = render(post("/employees/2").with(csrf())
+                        .param("lastName", "LAITUE")
+                        .param("firstName", "Alice")
+                        .param("email", "alice.laitue@wacdo.fr")
+                        .param("hireDate", "2019-05-14"));
+
+        assertThat(html).contains("ne peut pas être postérieure au début de sa première affectation");
+    }
+
+    /**
+     * A collaborator that does not exist has no screen to edit: the client is told that the page
+     * it asked for does not exist.
+     */
+    @Test
+    void answersNotFoundWhenTheCollaboratorToEditDoesNotExist() throws Exception {
+        when(employeeService.findById(99L)).thenThrow(new EmployeeNotFoundException(99L));
+
+        mockMvc.perform(get("/employees/99/edit"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"));
     }
 
     /**

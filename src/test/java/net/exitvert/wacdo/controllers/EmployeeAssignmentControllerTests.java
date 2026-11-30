@@ -24,15 +24,27 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.util.HtmlUtils;
 
 import net.exitvert.wacdo.configurations.TimeConfiguration;
 import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.services.AssignmentService;
+import net.exitvert.wacdo.services.AssignmentSummary;
+import net.exitvert.wacdo.services.DuplicateAssignmentException;
 import net.exitvert.wacdo.services.EditableAssignment;
+import net.exitvert.wacdo.services.EmployeeDetail;
+import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.EndDateBeforeStartDateException;
+import net.exitvert.wacdo.services.JobPositionNotFoundException;
 import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.JobPositionSummary;
+import net.exitvert.wacdo.services.MissingStartDateException;
+import net.exitvert.wacdo.services.RestaurantNotFoundException;
+import net.exitvert.wacdo.services.RestaurantService;
+import net.exitvert.wacdo.services.RestaurantSummary;
+import net.exitvert.wacdo.services.StartDateBeforeHireDateException;
 
 @WebMvcTest(EmployeeAssignmentController.class)
 @AutoConfigureMockMvc
@@ -48,6 +60,16 @@ class EmployeeAssignmentControllerTests {
 
     @MockitoBean
     private JobPositionService jobPositionService;
+
+    /**
+     * The form of a new assignment offers the restaurants the collaborator can join, and it
+     * displays the collaborator himself.
+     */
+    @MockitoBean
+    private RestaurantService restaurantService;
+
+    @MockitoBean
+    private EmployeeService employeeService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not log
@@ -66,6 +88,152 @@ class EmployeeAssignmentControllerTests {
 
         when(assignmentService.findEditable(2L, 10L)).thenReturn(assignment);
         when(jobPositionService.findAll()).thenReturn(List.of(new JobPositionSummary(1L, "Équipier polyvalent")));
+    }
+
+    /**
+     * The form of a new assignment: the collaborator of the path, the restaurants he can join and
+     * the job positions.
+     */
+    private void givenANewAssignmentForm() {
+        when(employeeService.findById(2L)).thenReturn(new EmployeeDetail(2L, "DURAND", "Camille",
+                "camille.durand@wacdo.fr", LocalDate.of(2021, 3, 15), false, null, null));
+        when(restaurantService.findAll()).thenReturn(List.of(
+                new RestaurantSummary(4L, "WacDO Bordeaux - Lac", "5 Quai des Chartrons", "33000", "Bordeaux"),
+                new RestaurantSummary(1L, "WacDO Paris - Bastille", "12 Rue de la Roquette", "75011", "Paris")));
+        when(jobPositionService.findAll()).thenReturn(List.of(new JobPositionSummary(1L, "Équipier polyvalent")));
+    }
+
+    /**
+     * The collaborator is the one of the path: he is displayed on the form, and he cannot be
+     * changed by the request.
+     */
+    @Test
+    void rendersTheFormOfANewAssignment() throws Exception {
+        givenANewAssignmentForm();
+
+        mockMvc.perform(get("/employees/2/assignments/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("assignments/new"))
+                .andExpect(content().string(Matchers.containsString("DURAND Camille")))
+                .andExpect(content().string(Matchers.containsString("WacDO Bordeaux - Lac")))
+                .andExpect(content().string(Matchers.containsString("Équipier polyvalent")))
+                .andExpect(content().string(Matchers.containsString("Date de début")));
+    }
+
+    /**
+     * The assignment joins the collaborator of the path to the chosen restaurant, and the browser
+     * is sent back to his sheet.
+     */
+    @Test
+    void createsAnAssignmentForTheCollaborator() throws Exception {
+        givenANewAssignmentForm();
+
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenReturn(new AssignmentSummary(30L, 2L, "DURAND", "Camille", "Équipier polyvalent",
+                        LocalDate.of(2026, 2, 1), null, AssignmentState.ONGOING));
+
+        mockMvc.perform(post("/employees/2/assignments").with(csrf())
+                        .param("restaurantId", "4")
+                        .param("jobPositionId", "1")
+                        .param("startDate", "2026-02-01"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/employees/2"));
+
+        verify(assignmentService).create(4L, 2L, 1L, LocalDate.of(2026, 2, 1));
+    }
+
+    /**
+     * A restaurant that does not exist has no team to complete: the reason is displayed under
+     * the field.
+     */
+    @Test
+    void refusesAnUnknownRestaurant() throws Exception {
+        givenANewAssignmentForm();
+
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenThrow(new RestaurantNotFoundException(99L));
+
+        String html = render(post("/employees/2/assignments").with(csrf())
+                        .param("restaurantId", "99")
+                        .param("jobPositionId", "1")
+                        .param("startDate", "2026-02-01"));
+
+        assertThat(html).contains("Aucun restaurant ne porte l'identifiant 99");
+    }
+
+    /**
+     * A job position that does not exist cannot be taken: the reason is displayed under the
+     * field.
+     */
+    @Test
+    void refusesAnUnknownJobPosition() throws Exception {
+        givenANewAssignmentForm();
+
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenThrow(new JobPositionNotFoundException(99L));
+
+        String html = render(post("/employees/2/assignments").with(csrf())
+                        .param("restaurantId", "4")
+                        .param("jobPositionId", "99")
+                        .param("startDate", "2026-02-01"));
+
+        assertThat(html).contains("Aucune fonction ne porte l'identifiant 99");
+    }
+
+    /**
+     * An assignment starts on a day: the reason is displayed under the field.
+     */
+    @Test
+    void refusesAMissingStartDate() throws Exception {
+        givenANewAssignmentForm();
+
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenThrow(new MissingStartDateException());
+
+        String html = render(post("/employees/2/assignments").with(csrf())
+                        .param("restaurantId", "4")
+                        .param("jobPositionId", "1"));
+
+        assertThat(html).contains("La date de début est obligatoire");
+    }
+
+    /**
+     * A collaborator cannot be in post before the day he joined the company: the reason is
+     * displayed under the field.
+     */
+    @Test
+    void refusesAStartDateBeforeTheHireDate() throws Exception {
+        givenANewAssignmentForm();
+
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenThrow(new StartDateBeforeHireDateException(LocalDate.of(2020, 1, 1), "DURAND Camille",
+                        LocalDate.of(2021, 3, 15)));
+
+        String html = render(post("/employees/2/assignments").with(csrf())
+                        .param("restaurantId", "4")
+                        .param("jobPositionId", "1")
+                        .param("startDate", "2020-01-01"));
+
+        assertThat(html).contains("ne peut pas précéder la date d'embauche");
+    }
+
+    /**
+     * A collaborator cannot be twice in the same team on the same day: the reason is displayed
+     * under the field.
+     */
+    @Test
+    void refusesASecondAssignmentInTheSameRestaurant() throws Exception {
+        givenANewAssignmentForm();
+
+        when(assignmentService.create(any(), any(), any(), any()))
+                .thenThrow(new DuplicateAssignmentException("DURAND Camille", "WacDO Bordeaux - Lac"));
+
+        String html = render(post("/employees/2/assignments").with(csrf())
+                        .param("restaurantId", "4")
+                        .param("jobPositionId", "1")
+                        .param("startDate", "2026-02-01"));
+
+        assertThat(html).contains("DURAND Camille");
     }
 
     @Test
@@ -146,5 +314,20 @@ class EmployeeAssignmentControllerTests {
         FormAssertions.assertFieldIsFocused(html, "jobPositionId");
         FormAssertions.assertFieldIsNotFocused(html, "startDate");
         FormAssertions.assertFieldIsNotFocused(html, "endDate");
+    }
+
+    /**
+     * The rendered page, with the HTML entities resolved.
+     *
+     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
+     * so the assertions read what the browser reads.
+     *
+     * @param request the request to render
+     * @return the rendered page
+     * @throws Exception when the request fails
+     */
+    private String render(MockHttpServletRequestBuilder request) throws Exception {
+        return HtmlUtils.htmlUnescape(mockMvc.perform(request)
+                .andReturn().getResponse().getContentAsString());
     }
 }

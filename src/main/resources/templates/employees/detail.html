@@ -53,6 +53,10 @@
                     </div>
                     <p class="text-sm text-wacdo-muted font-medium mt-0.5">Fiche du collaborateur</p>
                 </div>
+                <a th:href="@{/employees/{id}/edit(id=${employee.id})}"
+                   class="ml-auto bg-wacdo-yellow hover:bg-yellow-400 border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button text-sm font-bold px-3 py-2 rounded-xl transition-all">
+                    Modifier
+                </a>
             </div>
 
             <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -143,6 +147,10 @@
                     <p class="text-sm text-wacdo-muted font-medium mt-0.5"
                        th:text="${#lists.size(current)} + ' affectation(s) en cours'">0</p>
                 </div>
+                <a th:href="@{/employees/{id}/assignments/new(id=${employee.id})}"
+                   class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
+                    + Affecter à un poste
+                </a>
             </div>
 
             <table class="w-full mt-4 text-sm">

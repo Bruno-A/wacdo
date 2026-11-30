@@ -28,6 +28,7 @@ import net.exitvert.wacdo.services.EmployeeDetail;
 import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
+import net.exitvert.wacdo.services.HireDateAfterFirstAssignmentException;
 import net.exitvert.wacdo.services.MissingAdminPasswordException;
 import net.exitvert.wacdo.views.FilterPanel;
 
@@ -186,6 +187,74 @@ public class EmployeeController {
     }
 
     /**
+     * Displays the form editing a collaborator.
+     *
+     * <p>The form holds the values the collaborator carries, so that the administrator edits
+     * what is there and not what he remembers of it. The password is never displayed: it is
+     * stored hashed, and an empty field keeps the current one.
+     *
+     * @param id    the identifier of the collaborator to edit
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    @GetMapping("/employees/{id}/edit")
+    public String editionForm(@PathVariable Long id, Model model) {
+        EmployeeDetail employee = employeeService.findById(id);
+
+        return editionForm(id, new EmployeeForm(employee.lastName(), employee.firstName(), employee.email(),
+                employee.hireDate(), employee.admin()), model);
+    }
+
+    /**
+     * Updates the collaborator described by the form.
+     *
+     * <p>The last name, the first name, the email and the hire date have to be filled in, the
+     * email has to be free — the collaborator may keep his own one —, an administrator has to
+     * have a password, and the hire date cannot follow the first assignment of the collaborator.
+     * When one of these rules refuses the edition, the form is displayed again with the reason
+     * of the refusal, and the values the user typed are kept.
+     *
+     * <p>The browser is sent back to the sheet of the collaborator, whose assignments and
+     * history are not touched by the edition.
+     *
+     * @param id                the identifier of the collaborator to update
+     * @param form              the form the browser sent
+     * @param bindingResult     the errors the validation found in the form
+     * @param model             the model of the view
+     * @param redirectAttributes the attributes carried to the sheet after the edition
+     * @return the name of the template of the form, or the redirect to the sheet
+     */
+    @PostMapping("/employees/{id}")
+    public String update(@PathVariable Long id, @Valid @ModelAttribute("form") EmployeeForm form,
+            BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            return editionForm(id, form, model);
+        }
+
+        EmployeeSummary updated;
+
+        try {
+            updated = employeeService.update(id, form.getLastName(), form.getFirstName(), form.getEmail(),
+                    form.getHireDate(), form.isAdmin(), form.getPassword());
+        } catch (DuplicateEmployeeEmailException exception) {
+            bindingResult.rejectValue("email", "duplicate", exception.getMessage());
+            return editionForm(id, form, model);
+        } catch (MissingAdminPasswordException exception) {
+            bindingResult.rejectValue("password", "required", exception.getMessage());
+            return editionForm(id, form, model);
+        } catch (HireDateAfterFirstAssignmentException exception) {
+            bindingResult.rejectValue("hireDate", "afterFirstAssignment", exception.getMessage());
+            return editionForm(id, form, model);
+        }
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Le collaborateur « " + updated.lastName() + " " + updated.firstName() + " » a été modifié.");
+
+        return "redirect:/employees/" + id;
+    }
+
+    /**
      * The creation form, holding the values the user typed.
      *
      * @param form  the form of the collaborator being created
@@ -194,7 +263,25 @@ public class EmployeeController {
      */
     private String creationForm(EmployeeForm form, Model model) {
         model.addAttribute("form", form);
+        model.addAttribute("editing", false);
         model.addAttribute("action", "/employees");
+        model.addAttribute("cancel", "/employees");
+        return "employees/form";
+    }
+
+    /**
+     * The edition form, holding the values the user typed.
+     *
+     * @param id    the identifier of the collaborator being edited
+     * @param form  the form of the collaborator being edited
+     * @param model the model of the view
+     * @return the name of the template of the form
+     */
+    private String editionForm(Long id, EmployeeForm form, Model model) {
+        model.addAttribute("form", form);
+        model.addAttribute("editing", true);
+        model.addAttribute("action", "/employees/" + id);
+        model.addAttribute("cancel", "/employees/" + id);
         return "employees/form";
     }
 

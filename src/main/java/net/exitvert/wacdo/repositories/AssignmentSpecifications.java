@@ -283,6 +283,18 @@ public final class AssignmentSpecifications {
     }
 
     /**
+     * Sort the assignments by their start date, the oldest one first.
+     *
+     * <p>It lets the first assignment of a collaborator be read with a single row: the career of
+     * a collaborator starts with the assignment that started the earliest.
+     *
+     * @return the specification sorting the assignments by their start date
+     */
+    public static Specification<Assignment> sortByStartDateAscending() {
+        return SortSpecification.byColumn((root, builder) -> root.get("startDate"));
+    }
+
+    /**
      * Sort the assignments by their end date, the most recent one first.
      *
      * @return the specification sorting the assignments by their end date

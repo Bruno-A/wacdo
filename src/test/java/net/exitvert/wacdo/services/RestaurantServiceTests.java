@@ -283,6 +283,24 @@ class RestaurantServiceTests {
     }
 
     /**
+     * The list of choices of the screens that need every restaurant: they are not paginated, and
+     * the restaurants that have left the network are left aside.
+     */
+    @Test
+    void returnsEveryActiveRestaurant() {
+        Restaurant deleted = restaurantRepository.findAll().getFirst();
+        deleted.setDeletedAt(LocalDateTime.now());
+        restaurantRepository.saveAndFlush(deleted);
+
+        List<RestaurantSummary> restaurants = restaurantService.findAll();
+
+        assertThat(restaurants).hasSize(23);
+        assertThat(restaurants).extracting(RestaurantSummary::name)
+                .doesNotContain(deleted.getName());
+        assertThat(restaurants).extracting(RestaurantSummary::name).isSorted();
+    }
+
+    /**
      * The detail screen shows the whole identity of a restaurant, its coordinates and its
      * technical timestamps.
      */
