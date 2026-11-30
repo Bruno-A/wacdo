@@ -16,6 +16,6 @@ public class DuplicateEmployeeEmailException extends RuntimeException {
      * @param email the email that is already taken
      */
     public DuplicateEmployeeEmailException(String email) {
-        super("Un collaborateur porte déjà l'email « " + email + " ».");
+        super("Un collaborateur porte déjà l’email « " + email + " ».");
     }
 }

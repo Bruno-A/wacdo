@@ -32,7 +32,7 @@ public class StartDateBeforeHireDateException extends RuntimeException {
      * @param hireDate     the day the collaborator joined the company
      */
     public StartDateBeforeHireDateException(LocalDate startDate, String employeeName, LocalDate hireDate) {
-        super("La date de début ne peut pas précéder la date d'embauche de " + employeeName + " : "
+        super("La date de début ne peut pas précéder la date d’embauche de " + employeeName + " : "
                 + DATE_FORMAT.format(hireDate) + ".");
         this.startDate = startDate;
         this.employeeName = employeeName;

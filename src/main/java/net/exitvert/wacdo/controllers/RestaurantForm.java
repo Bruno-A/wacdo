@@ -20,8 +20,8 @@ public class RestaurantForm {
     @Size(max = 255, message = "Le nom du restaurant ne peut pas dépasser 255 caractères.")
     private String name;
 
-    @NotBlank(message = "L'adresse du restaurant est obligatoire.")
-    @Size(max = 255, message = "L'adresse du restaurant ne peut pas dépasser 255 caractères.")
+    @NotBlank(message = "L’adresse du restaurant est obligatoire.")
+    @Size(max = 255, message = "L’adresse du restaurant ne peut pas dépasser 255 caractères.")
     private String address;
 
     @NotBlank(message = "Le code postal du restaurant est obligatoire.")

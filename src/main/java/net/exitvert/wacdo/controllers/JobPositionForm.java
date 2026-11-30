@@ -16,8 +16,8 @@ import lombok.Setter;
 @Setter
 public class JobPositionForm {
 
-    @NotBlank(message = "L'intitulé de la fonction est obligatoire.")
-    @Size(max = 255, message = "L'intitulé de la fonction ne peut pas dépasser 255 caractères.")
+    @NotBlank(message = "L’intitulé de la fonction est obligatoire.")
+    @Size(max = 255, message = "L’intitulé de la fonction ne peut pas dépasser 255 caractères.")
     private String title;
 
     /**

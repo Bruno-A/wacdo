@@ -13,11 +13,11 @@
     </a>
 
     <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
-        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Modifier l'affectation</h2>
+        <h2 class="brand-font text-2xl font-bold text-wacdo-dark">Modifier l’affectation</h2>
         <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
             La fonction et la date de début sont obligatoires. La date de fin est facultative : une
             affectation sans date de fin se poursuit. Elle ne peut pas précéder la date de début,
-            et elle peut être dans le futur — c'est ainsi qu'une rotation se prépare.
+            et elle peut être dans le futur — c’est ainsi qu’une rotation se prépare.
         </p>
 
         <!--
@@ -72,7 +72,7 @@
                        class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
                 <p class="text-xs text-wacdo-muted mt-1">
                     Le dernier jour du collaborateur dans le restaurant. Laissez la vide si
-                    l'affectation se poursuit.
+                    l’affectation se poursuit.
                 </p>
                 <p th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"
                    class="text-sm text-wacdo-danger font-semibold mt-1">

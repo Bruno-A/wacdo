@@ -33,12 +33,12 @@ public class EmployeeForm {
     @Size(max = 255, message = "Le prénom du collaborateur ne peut pas dépasser 255 caractères.")
     private String firstName;
 
-    @NotBlank(message = "L'email du collaborateur est obligatoire.")
-    @Email(message = "L'email du collaborateur n'est pas valide.")
-    @Size(max = 255, message = "L'email du collaborateur ne peut pas dépasser 255 caractères.")
+    @NotBlank(message = "L’email du collaborateur est obligatoire.")
+    @Email(message = "L’email du collaborateur n’est pas valide.")
+    @Size(max = 255, message = "L’email du collaborateur ne peut pas dépasser 255 caractères.")
     private String email;
 
-    @NotNull(message = "La date d'embauche du collaborateur est obligatoire.")
+    @NotNull(message = "La date d’embauche du collaborateur est obligatoire.")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate hireDate;
 

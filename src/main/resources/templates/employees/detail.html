@@ -36,7 +36,7 @@
 
         <div th:if="${successMessage}"
              class="bg-green-100 border-2 border-wacdo-success text-wacdo-success font-bold rounded-xl px-4 py-3">
-            <p th:text="${successMessage}">L'affectation a été modifiée.</p>
+            <p th:text="${successMessage}">L’affectation a été modifiée.</p>
         </div>
 
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">
@@ -65,7 +65,7 @@
                     <dd class="font-bold text-lg mt-1" th:text="${employee.email}">email</dd>
                 </div>
                 <div class="bg-wacdo-bg rounded-xl border-2 border-wacdo-dark p-4">
-                    <dt class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Date d'embauche</dt>
+                    <dt class="text-xs font-bold uppercase tracking-wider text-wacdo-muted">Date d’embauche</dt>
                     <dd class="font-bold text-lg mt-1">
                         <span th:replace="~{fragments/date :: date(${employee.hireDate})}">jj/mm/aaaa</span>
                     </dd>

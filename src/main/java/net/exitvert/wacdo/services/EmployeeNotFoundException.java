@@ -14,7 +14,7 @@ public class EmployeeNotFoundException extends RuntimeException {
      * @param id the identifier of the collaborator that could not be found
      */
     public EmployeeNotFoundException(Long id) {
-        super("Aucun collaborateur ne porte l'identifiant " + id);
+        super("Aucun collaborateur ne porte l’identifiant " + id);
         this.id = id;
     }
 

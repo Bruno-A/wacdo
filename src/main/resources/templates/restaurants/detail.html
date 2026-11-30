@@ -9,7 +9,7 @@
 
     <aside class="w-full lg:w-80 shrink-0">
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
-            <h2 class="font-bold text-lg mb-4">Filtrer l'équipe</h2>
+            <h2 class="font-bold text-lg mb-4">Filtrer l’équipe</h2>
             <form th:action="@{/restaurants/{id}(id=${restaurant.id})}" method="get" class="space-y-4">
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Collaborateur', 'employeeName', 'LAITUE', true)}"></div>
                 <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Poste', 'jobPosition', 'Equipier', false)}"></div>
@@ -37,7 +37,7 @@
 
         <div th:if="${successMessage}"
              class="bg-green-100 border-2 border-wacdo-success text-wacdo-success font-bold rounded-xl px-4 py-3">
-            <p th:text="${successMessage}">L'affectation a été créée.</p>
+            <p th:text="${successMessage}">L’affectation a été créée.</p>
         </div>
 
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-6">

@@ -19,8 +19,8 @@ public class ClosedAssignmentException extends RuntimeException {
      * @param restaurantName the name of the restaurant
      */
     public ClosedAssignmentException(String employeeName, String restaurantName) {
-        super("L'affectation de « " + employeeName + " » dans le restaurant « " + restaurantName
-                + " » est terminée : elle n'est plus modifiable.");
+        super("L’affectation de « " + employeeName + " » dans le restaurant « " + restaurantName
+                + " » est terminée : elle n’est plus modifiable.");
         this.employeeName = employeeName;
         this.restaurantName = restaurantName;
     }

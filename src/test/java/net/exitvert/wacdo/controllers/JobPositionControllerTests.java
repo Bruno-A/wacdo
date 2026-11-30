@@ -270,7 +270,7 @@ class JobPositionControllerTests {
     void refusesToCreateAJobPositionWithoutATitle() throws Exception {
         String html = render(post("/job-positions").with(csrf()).param("title", "  "));
 
-        assertThat(html).contains("L'intitulé de la fonction est obligatoire.");
+        assertThat(html).contains("L’intitulé de la fonction est obligatoire.");
 
         verify(jobPositionService, never()).create(anyString());
     }
@@ -282,7 +282,7 @@ class JobPositionControllerTests {
 
         String html = render(post("/job-positions").with(csrf()).param("title", "Cuisinier"));
 
-        assertThat(html).contains("Une fonction porte déjà l'intitulé");
+        assertThat(html).contains("Une fonction porte déjà l’intitulé");
     }
 
     @Test
@@ -322,7 +322,7 @@ class JobPositionControllerTests {
     void refusesToUpdateAJobPositionWithoutATitle() throws Exception {
         String html = render(post("/job-positions/7").with(csrf()).param("title", ""));
 
-        assertThat(html).contains("L'intitulé de la fonction est obligatoire.");
+        assertThat(html).contains("L’intitulé de la fonction est obligatoire.");
 
         verify(jobPositionService, never()).update(eq(7L), anyString());
     }
@@ -334,7 +334,7 @@ class JobPositionControllerTests {
 
         String html = render(post("/job-positions/7").with(csrf()).param("title", "Manager de Restaurant"));
 
-        assertThat(html).contains("Une fonction porte déjà l'intitulé");
+        assertThat(html).contains("Une fonction porte déjà l’intitulé");
     }
 
     /**

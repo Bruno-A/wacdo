@@ -33,7 +33,7 @@ public class HireDateAfterFirstAssignmentException extends RuntimeException {
      */
     public HireDateAfterFirstAssignmentException(LocalDate hireDate, String employeeName,
             LocalDate firstAssignmentDate) {
-        super("La date d'embauche de " + employeeName + " ne peut pas être postérieure au début de sa première "
+        super("La date d’embauche de " + employeeName + " ne peut pas être postérieure au début de sa première "
                 + "affectation : " + DATE_FORMAT.format(firstAssignmentDate) + ".");
         this.hireDate = hireDate;
         this.employeeName = employeeName;

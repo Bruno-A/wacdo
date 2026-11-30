@@ -392,7 +392,7 @@ class EmployeeControllerTests {
                 .param("email", "camille.martin@wacdo.fr")
                 .param("hireDate", "2026-11-23"));
 
-        assertThat(html).contains("Un collaborateur porte déjà l'email");
+        assertThat(html).contains("Un collaborateur porte déjà l’email");
     }
 
     /**
@@ -640,7 +640,7 @@ class EmployeeControllerTests {
                         .param("email", "ronald.mcroy@wacdo.fr")
                         .param("hireDate", "2019-05-13"));
 
-        assertThat(html).contains("porte déjà l'email");
+        assertThat(html).contains("porte déjà l’email");
     }
 
     /**

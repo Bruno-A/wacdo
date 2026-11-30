@@ -15,6 +15,6 @@ public class AssignmentNotFoundException extends RuntimeException {
      * @param assignmentId identifier of the assignment that was asked for
      */
     public AssignmentNotFoundException(Long assignmentId) {
-        super("L'affectation « " + assignmentId + " » n'existe pas.");
+        super("L’affectation « " + assignmentId + " » n’existe pas.");
     }
 }

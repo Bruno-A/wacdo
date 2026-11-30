@@ -220,7 +220,7 @@ class AssignmentControllerTests {
                 .param("jobPositionId", "1")
                 .param("startDate", "2026-02-01"));
 
-        assertThat(html).contains("Aucun collaborateur ne porte l'identifiant 999");
+        assertThat(html).contains("Aucun collaborateur ne porte l’identifiant 999");
     }
 
     /**
@@ -236,7 +236,7 @@ class AssignmentControllerTests {
                 .param("jobPositionId", "999")
                 .param("startDate", "2026-02-01"));
 
-        assertThat(html).contains("Aucune fonction ne porte l'identifiant 999");
+        assertThat(html).contains("Aucune fonction ne porte l’identifiant 999");
     }
 
     /**
@@ -255,7 +255,7 @@ class AssignmentControllerTests {
                 .param("startDate", "2020-01-01"));
 
         assertThat(html).contains(
-                "La date de début ne peut pas précéder la date d'embauche de DURAND Camille : 15/03/2021.");
+                "La date de début ne peut pas précéder la date d’embauche de DURAND Camille : 15/03/2021.");
     }
 
     /**

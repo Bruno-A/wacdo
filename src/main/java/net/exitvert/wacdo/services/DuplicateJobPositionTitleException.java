@@ -13,6 +13,6 @@ public class DuplicateJobPositionTitleException extends RuntimeException {
      * @param title the title that is already taken
      */
     public DuplicateJobPositionTitleException(String title) {
-        super("Une fonction porte déjà l'intitulé « " + title + " ».");
+        super("Une fonction porte déjà l’intitulé « " + title + " ».");
     }
 }

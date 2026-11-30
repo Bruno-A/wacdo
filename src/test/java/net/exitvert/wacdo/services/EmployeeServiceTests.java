@@ -305,7 +305,7 @@ class EmployeeServiceTests {
         assertThatThrownBy(() -> employeeService.update(patate.getId(), "PATATE", "Pierre",
                 "ronald.mcroy@wacdo.fr", LocalDate.of(2026, 1, 10), false, null))
                 .isInstanceOf(DuplicateEmployeeEmailException.class)
-                .hasMessageContaining("porte déjà l'email");
+                .hasMessageContaining("porte déjà l’email");
     }
 
     /**
@@ -499,7 +499,7 @@ class EmployeeServiceTests {
         assertThatThrownBy(() -> employeeService.create("McRoy", "Ronald", "RONALD.MCROY@WACDO.FR",
                 LocalDate.of(2026, 11, 23), false, null))
                 .isInstanceOf(DuplicateEmployeeEmailException.class)
-                .hasMessageContaining("porte déjà l'email");
+                .hasMessageContaining("porte déjà l’email");
     }
 
     /**

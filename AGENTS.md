@@ -484,8 +484,11 @@ demo set reappear automatically.
   and not the ASCII `'`. Two reasons: it is the one French typography uses, and it is the only one
   that survives a fragment call. The parameters of a fragment are tokenized by AttoParser, which
   accepts literals between single quotes only: an ASCII apostrophe closes the literal and breaks
-  the whole page. The screens written before this rule — the login, the banner, the restaurant and
-  the collaborator ones — still carry the ASCII one; they are migrated screen by screen.
+  the whole page. The rule holds for the templates and for the messages the screens display —
+  the validation messages of the forms and the exceptions of the services.
+  Two places keep the ASCII one on purpose: the **name of a restaurant**, which is data stored
+  in the database (`WacDO Lyon - Presqu'Île`), and the **fixture of the URL encoding test**,
+  which is about the ASCII apostrophe being a sub-delimiter of a query string.
 
 ## Code style
 

@@ -564,6 +564,17 @@ banner and the footer. Adding a page means reusing the fragment, not copying the
 
 **All interface text is French**, reusing the wording of the mockup and the backlog.
 
+The **apostrophe is the typographic one**, `’` (U+2019) — "C’est tout ce que j’affecte",
+"L’adresse du restaurant est obligatoire" — and not the ASCII `'`. Two reasons: it is the one
+French typography uses, and it is the only one that survives a fragment call. The parameters of
+a fragment are tokenized by AttoParser, which accepts literals between single quotes only: an
+ASCII apostrophe closes the literal and breaks the whole page. The rule holds for the templates
+and for the messages the screens display — the validation messages of the forms and the
+exceptions of the services.
+
+> The mockup is a frozen reference: it keeps its ASCII apostrophes, and the application differs
+> from it on that single character. The divergence is deliberate, and it is the only one.
+
 #### The icon and the logo
 
 `static/favicon.svg` is the badge of the application in the tab of the browser: the red of the

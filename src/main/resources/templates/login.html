@@ -36,14 +36,14 @@
 
         <!--
             Le label et le champ sont des frères : un champ enveloppé dans un élément perd
-            son rôle "textbox" dans l'arbre d'accessibilité, et les lecteurs d'écran
-            cessent de l'annoncer comme un champ de saisie.
+            son rôle "textbox" dans l’arbre d’accessibilité, et les lecteurs d’écran
+            cessent de l’annoncer comme un champ de saisie.
 
-            Le champ email prend le focus à l'ouverture, pour que l'utilisateur puisse
-            écrire sans cliquer dessus. L'attribut autofocus suffit : l'application n'a
+            Le champ email prend le focus à l’ouverture, pour que l’utilisateur puisse
+            écrire sans cliquer dessus. L’attribut autofocus suffit : l’application n’a
             pas de JavaScript.
 
-            Le formulaire porte l'action /login : Thymeleaf y ajoute le jeton CSRF, que
+            Le formulaire porte l’action /login : Thymeleaf y ajoute le jeton CSRF, que
             Spring Security exige sur les requêtes POST.
         -->
         <form th:action="@{/login}" method="post" class="space-y-4">

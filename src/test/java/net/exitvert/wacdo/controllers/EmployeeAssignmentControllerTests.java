@@ -158,7 +158,7 @@ class EmployeeAssignmentControllerTests {
                         .param("jobPositionId", "1")
                         .param("startDate", "2026-02-01"));
 
-        assertThat(html).contains("Aucun restaurant ne porte l'identifiant 99");
+        assertThat(html).contains("Aucun restaurant ne porte l’identifiant 99");
     }
 
     /**
@@ -177,7 +177,7 @@ class EmployeeAssignmentControllerTests {
                         .param("jobPositionId", "99")
                         .param("startDate", "2026-02-01"));
 
-        assertThat(html).contains("Aucune fonction ne porte l'identifiant 99");
+        assertThat(html).contains("Aucune fonction ne porte l’identifiant 99");
     }
 
     /**
@@ -214,7 +214,7 @@ class EmployeeAssignmentControllerTests {
                         .param("jobPositionId", "1")
                         .param("startDate", "2020-01-01"));
 
-        assertThat(html).contains("ne peut pas précéder la date d'embauche");
+        assertThat(html).contains("ne peut pas précéder la date d’embauche");
     }
 
     /**
@@ -243,7 +243,7 @@ class EmployeeAssignmentControllerTests {
         mockMvc.perform(get("/employees/2/assignments/10/edit"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("assignments/edit"))
-                .andExpect(content().string(Matchers.containsString("Modifier l'affectation")))
+                .andExpect(content().string(Matchers.containsString("Modifier l’affectation")))
                 .andExpect(content().string(Matchers.containsString("DURAND Camille")))
                 .andExpect(content().string(Matchers.containsString("WacDO Paris - Bastille")))
                 .andExpect(content().string(Matchers.containsString("Équipier polyvalent")))

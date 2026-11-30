@@ -210,7 +210,7 @@ public class EmployeeAssignmentController {
             return editForm(employeeId, assignmentService.findEditable(employeeId, assignmentId), form, model);
         }
 
-        redirectAttributes.addFlashAttribute("successMessage", "L'affectation a été modifiée.");
+        redirectAttributes.addFlashAttribute("successMessage", "L’affectation a été modifiée.");
 
         return "redirect:/employees/" + employeeId;
     }

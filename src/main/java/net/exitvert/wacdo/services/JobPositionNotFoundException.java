@@ -14,7 +14,7 @@ public class JobPositionNotFoundException extends RuntimeException {
      * @param id the identifier of the job position that could not be found
      */
     public JobPositionNotFoundException(Long id) {
-        super("Aucune fonction ne porte l'identifiant " + id);
+        super("Aucune fonction ne porte l’identifiant " + id);
         this.id = id;
     }
 

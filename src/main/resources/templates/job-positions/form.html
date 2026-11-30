@@ -11,7 +11,7 @@
         <h2 class="brand-font text-2xl font-bold text-wacdo-dark"
             th:text="${editing} ? 'Modifier la fonction' : 'Nouvelle fonction'">Nouvelle fonction</h2>
         <p class="text-sm text-wacdo-muted font-medium mt-0.5 mb-6">
-            L'intitulé de la fonction est obligatoire et doit être unique.
+            L’intitulé de la fonction est obligatoire et doit être unique.
         </p>
 
         <!--
@@ -30,7 +30,7 @@
                        class="w-full cartoon-border rounded-xl pl-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg">
                 <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}"
                    class="text-sm text-wacdo-danger font-semibold mt-1">
-                    L'intitulé de la fonction est obligatoire.
+                    L’intitulé de la fonction est obligatoire.
                 </p>
             </div>
 
