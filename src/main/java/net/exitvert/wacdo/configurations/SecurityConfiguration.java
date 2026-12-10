@@ -72,6 +72,10 @@ public class SecurityConfiguration {
                         // The information endpoint describes the running application: it is
                         // reserved to the administrators.
                         .requestMatchers("/actuator/info").hasRole(Role.ADMIN.name())
+                        // The loggers endpoint changes the level of the loggers at runtime. It is
+                        // reserved to the administrators too: the access of the endpoint is
+                        // unrestricted by default, so the rule of this chain is what closes it.
+                        .requestMatchers("/actuator/loggers", "/actuator/loggers/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**").hasRole(Role.ADMIN.name())
                         // The assignments of the whole network belong to the managers, and the
                         // assignments of the collaborator himself to everybody: the hierarchy of

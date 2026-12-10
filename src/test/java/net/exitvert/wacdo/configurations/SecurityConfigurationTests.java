@@ -300,6 +300,40 @@ class SecurityConfigurationTests {
     }
 
     /**
+     * The loggers endpoint changes the level of the loggers at runtime: it is reserved to the
+     * administrators, like the information endpoint.
+     */
+    @Test
+    void letsAnAdministratorReachTheLoggersEndpoint() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(get("/actuator/loggers").session(session))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * A collaborator does not reach the loggers endpoint: changing the levels of the loggers is
+     * an administration task, and the access of the endpoint is unrestricted by default.
+     */
+    @Test
+    void forbidsACollaboratorToReachTheLoggersEndpoint() throws Exception {
+        MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
+
+        mockMvc.perform(get("/actuator/loggers").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * The loggers endpoint stays behind the authentication.
+     */
+    @Test
+    void sendsAnAnonymousVisitorToTheLoginPageFromTheLoggersEndpoint() throws Exception {
+        mockMvc.perform(get("/actuator/loggers"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
      * Authenticates a collaborator and returns the session holding the authentication.
      *
      * @param email    the email of the collaborator
