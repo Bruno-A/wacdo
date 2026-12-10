@@ -74,6 +74,20 @@ public class JobPositionService {
     }
 
     /**
+     * Returns the title of every job position, sorted by title.
+     *
+     * <p>The filter panel of the assignments offers them as a list of choices: the administrator
+     * picks the function the listing is filtered on, and the criterion is the title itself.
+     *
+     * @return the titles of the job positions, sorted by title
+     */
+    public List<String> findAllTitles() {
+        return findAll().stream()
+                .map(JobPositionSummary::title)
+                .toList();
+    }
+
+    /**
      * Returns the job position of the given identifier.
      *
      * @param id identifier of the job position

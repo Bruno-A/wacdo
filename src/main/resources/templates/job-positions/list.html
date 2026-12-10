@@ -54,7 +54,7 @@
                 <div class="flex items-center gap-4">
                     <div class="bg-amber-100 rounded-full w-14 h-14 border-2 border-wacdo-dark flex items-center justify-center text-2xl shrink-0">🎩</div>
                     <div>
-                        <h3 class="font-bold text-lg" th:text="${jobPosition.title}">Intitulé du poste</h3>
+                        <h3 class="font-bold text-lg" th:text="${jobPosition.title}">Intitulé de la fonction</h3>
                     </div>
                 </div>
                 <a th:href="@{/job-positions/{id}/edit(id=${jobPosition.id})}"

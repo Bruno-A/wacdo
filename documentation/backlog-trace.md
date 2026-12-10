@@ -162,9 +162,10 @@ Acceptance criteria:
   the story 11: see the section *The three states of an assignment* of
   `documentation/architecture.md`.
 - *Liste filtrable par poste, nom de collaborateur et date de début* — done. The panel of the
-  team filters by job position, by collaborator name — the last name and the first name — and by
+  team filters by function, by collaborator name — the last name and the first name — and by
   start date. The criteria combine, each one can be dropped on its own, and the team is
-  paginated.
+  paginated. The criterion of the function is a **choice among the functions**: the panel offers
+  them in a list, and the criterion carries the title of the chosen one.
 
 Beyond the criteria: the detail has its own read model, `RestaurantDetail`, which carries the
 coordinates and the timestamps, while the listing keeps its own `RestaurantSummary`: the two
@@ -462,9 +463,9 @@ Acceptance criteria:
   are the assignments that are not over, the third one is the past of the collaborator, and it is
   the only one that is paginated.
 - *Filtres par poste et par date de début d'affectation fonctionnels* — done. The panel holds two
-  criteria, and they filter the three sections at once: **Poste**, searched in the title of the
-  job position, and **Depuis le**, the assignments that started on that day or after. The two
-  criteria combine, and an empty criterion is ignored.
+  criteria, and they filter the three sections at once: **Fonction**, the function the
+  administrator picks in the list of the panel, and **Depuis le**, the assignments that started on
+  that day or after. The two criteria combine, and an empty criterion is ignored.
 
 Beyond the criteria: the sheet is the **entry point of the edition of an assignment** (story 15),
 and it carries a **Modifier** button on every assignment that is not over — the ones that are
@@ -594,12 +595,14 @@ Acceptance criteria:
   restaurant of a row open their sheet, and nothing changes an assignment from here.
 - *Filtres combinables par fonction, période (début/fin), ville et restaurant* — done. The five
   criteria sit in one panel, they combine, and each of them can be dropped on its own with a
-  `✕` link, plus a global "Réinitialiser".
+  `✕` link, plus a global "Réinitialiser". The criterion of the function is the exception: it
+  is a choice among the functions, and the first option of the list drops it.
 
 Beyond the criteria: the listing is paginated (10 rows per page) and sorted by the start date,
 the most recent one first — the identifier breaks the ties, so that a row never changes from
-one page to the next. The three texts — the job position, the city and the restaurant — ignore
-the case and the accents, like every other filter of the application.
+one page to the next. The two texts — the city and the restaurant — ignore the case and the
+accents, like every other filter of the application, and the function is compared with the exact
+title of the chosen one.
 
 Beyond the criteria, the panel holds a **sixth criterion, the collaborator**. It is the one
 the story does not name, and it is the one the administrator uses the most: the screen is the

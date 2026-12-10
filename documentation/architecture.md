@@ -623,6 +623,13 @@ A criterion that is a date uses the `fragments/filter-date-field.html` fragment,
 same field with a date input. It keeps the same structure — the label, the input and the reset
 link are siblings — and the same accessibility rules.
 
+A criterion that is a **choice among a list** uses the `fragments/filter-select-field.html`
+fragment, which is the same field with a select. The **function** is one of them: the team of
+the restaurant, the sheet of the collaborator and the search of the assignments offer the
+functions in a list, and the criterion carries the title of the chosen one. A select carries no
+`✕`: the native arrow of the browser takes the place the link would occupy on the right of the
+field, and the first option of the list — *— Toutes les fonctions —* — drops the criterion.
+
 A criterion that is a **switch** is not a field of the panel: the availability of the
 collaborators is a group of two links — *Tous les collaborateurs* and *Collaborateurs
 disponibles* — in the header of the listing. They are built by the `FilterPanel` as well, with
@@ -656,7 +663,9 @@ same.
 A detail screen shows a row and what it holds: the restaurant detail displays the coordinates of
 the restaurant and **the team in post**, the collaborators whose assignment has not ended yet —
 the ones that are running, and the ones that have not started yet. The team is filtered like any
-other listing — by job position, by collaborator name and by start date — and it is paginated.
+other listing — by function, by collaborator name and by start date — and it is paginated. The
+criterion of the function is a **choice among the functions**: the panel offers them in a list,
+and the criterion carries the title of the chosen one.
 
 The team comes from `AssignmentService`, which owns the rules of the assignments and returns a
 flat read model, `AssignmentSummary`: the collaborator and the job position are fetched with the
@@ -676,7 +685,7 @@ the form are two screens of the same flow, not one screen.
 The **sheet of a collaborator** (`/employees/{id}`) shows his identity — email, hire date, rights
 and technical timestamps — and his assignments, in three sections: **Affectations à venir**,
 **Affectations en cours** and **Historique**. The three sections are the three states of an
-assignment, and the criterion of the panel — the job position and the start date — filters them
+assignment, and the criterion of the panel — the function and the start date — filters them
 all at once. The history is paginated, the two others are not.
 
 The collaborator comes from the **path of the screen**, and nothing in the request can ask for
@@ -688,8 +697,8 @@ The sheet is the **entry point of the edition of an assignment**: the *Modifier*
 offered on the assignments that are not over, and never on the history.
 
 It is also the entry point of the **edition of the collaborator** and of his **new assignment**:
-the *Modifier* button of the header opens `GET /employees/{id}/edit`, and the *+ Affecter à un
-poste* button opens `GET /employees/{id}/assignments/new`. The two are **two screens and two
+the *Modifier* button of the header opens `GET /employees/{id}/edit`, and the *+ Affecter un
+collaborateur* button opens `GET /employees/{id}/assignments/new`. The two are **two screens and two
 writes**: the profile of a collaborator and his new assignment are never saved by the same
 request, so a failure never leaves one of them half-done.
 
@@ -731,7 +740,7 @@ advance, and the collaborator leaves the restaurant on that day.
 The screen **« Recherche des affectations »** (`/affectations`) is the transversal view of the
 human resources of the chain: it lists **every** assignment, whatever its state — the ones that
 have not started yet, the ones that are running and the ones that are over — and filters them
-on six combinable criteria: the **collaborator**, the **job position**, the **start date**, the
+on six combinable criteria: the **collaborator**, the **function**, the **start date**, the
 **end date**, the **city** and the **restaurant**. It is **read-only**: an assignment is changed
 from the restaurant or from the collaborator it belongs to, not from the transversal view.
 
@@ -743,12 +752,18 @@ transversal view has to tell who works where. The two other read models carry on
 carries the restaurant of a career.
 
 The criteria are the specifications of `repositories/AssignmentSpecifications.java`, and the
-four texts go through `FrenchText` like every other filter of the application: *bastille*
+three texts go through `FrenchText` like every other filter of the application: *bastille*
 finds *WacDO Paris - Bastille*, and *lille* finds the restaurants of Lille whatever the case
 and the accents. The two dates bound the period: **« Depuis le »** keeps the assignments that
 started on that day or later, and **« Jusqu’au »** keeps the assignments that ended on that
 day or before. An assignment without an end date has not ended yet, and the second criterion
 leaves it out.
+
+The **function** is the fourth criterion, and the only one that is not a search: the panel offers
+the functions in a list, and the criterion carries the title of the chosen one. The comparison is
+the exact one, `jobPositionIs`, and not a `contains`: *Cuisinier* must not match *Cuisinier
+chef*. It goes through `FrenchText` as well, so it ignores the case and the accents like every
+other comparison of the application.
 
 The **collaborator** is the first criterion of the panel, and it takes the focus. The screen is
 the only one that reads the assignments of a person **across the whole chain**: the team of a
@@ -785,9 +800,9 @@ The **first field of a form takes the focus when the page opens**, so that the u
 without clicking the field first. The `autofocus` attribute of HTML is enough for that, and the
 application has no JavaScript.
 
-The filter panel passes the flag to the `filter-field` fragment, so that only the first field of
-a panel is focused. The shared form of the creation and of the edition carries the attribute
-directly.
+The filter panel passes the flag to the `filter-field` and the `filter-select-field` fragments, so
+that only the first field of a panel is focused. The shared form of the creation and of the
+edition carries the attribute directly.
 
 #### The dates
 

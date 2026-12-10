@@ -39,6 +39,7 @@ import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
+import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.RestaurantDetail;
 import net.exitvert.wacdo.services.RestaurantNotFoundException;
 import net.exitvert.wacdo.services.RestaurantService;
@@ -60,6 +61,12 @@ class RestaurantControllerTests {
      */
     @MockitoBean
     private AssignmentService assignmentService;
+
+    /**
+     * The functions are read from the database to fill the list of choices of the panel.
+     */
+    @MockitoBean
+    private JobPositionService jobPositionService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -471,30 +478,67 @@ class RestaurantControllerTests {
         givenARestaurant();
 
         String html = mockMvc.perform(get("/restaurants/1").param("employeeName", "Laitue")
-                .param("jobPosition", "Equipier"))
+                .param("jobPosition", "Équipier polyvalent"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(html).contains("Réinitialiser le filtre Collaborateur");
-        assertThat(html).contains("Réinitialiser le filtre Poste");
         assertThat(html).doesNotContain("Réinitialiser le filtre Depuis le");
+    }
+
+    /**
+     * The criterion of the function is a choice among the functions: the panel offers them in a
+     * list, and the one that is applied is the one that is selected.
+     */
+    @Test
+    void offersTheFunctionsOfTheTeamInAList() throws Exception {
+        givenARestaurant();
+        when(jobPositionService.findAllTitles())
+                .thenReturn(List.of("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart"));
+
+        String html = render(get("/restaurants/1").param("jobPosition", "Manager de Restaurant"));
+
+        assertThat(html).containsPattern("<select id=\"jobPosition\"");
+        assertThat(html).containsPattern("<option value=\"Équipier polyvalent\"");
+        assertThat(html).containsPattern("<option value=\"Manager de Restaurant\"[^>]*selected=\"selected\"");
+        assertThat(html).doesNotContainPattern("<option value=\"Équipier polyvalent\"[^>]*selected");
+    }
+
+    /**
+     * The first option of the list drops the criterion: the team holds every function again.
+     */
+    @Test
+    void offersTheChoiceThatDropsTheCriterionOfTheFunction() throws Exception {
+        givenARestaurant();
+        when(jobPositionService.findAllTitles()).thenReturn(List.of("Équipier polyvalent"));
+
+        String html = render(get("/restaurants/1"));
+
+        assertThat(html).containsPattern("<option value=\"\">— Toutes les fonctions —</option>");
     }
 
     /**
      * Dropping one criterion of the team keeps the other ones.
      */
+    /**
+     * Dropping one criterion of the team keeps the other ones.
+     *
+     * <p>The criterion of the function is a choice among the functions: it is dropped by the first
+     * option of the list, and not by a link of its own. The global reset drops every criterion.
+     */
     @Test
     void theResetLinkOfTheTeamDropsOnlyThatCriterion() throws Exception {
         givenARestaurant();
 
-        mockMvc.perform(get("/restaurants/1").param("employeeName", "Laitue").param("jobPosition", "Equipier"))
+        mockMvc.perform(get("/restaurants/1").param("employeeName", "Laitue")
+                        .param("jobPosition", "Équipier polyvalent"))
                 .andExpect(status().isOk())
                 // dropping "employeeName" keeps the job position
                 .andExpect(content().string(
-                        Matchers.containsString("href=\"/restaurants/1?jobPosition=Equipier\"")))
-                // dropping "jobPosition" keeps the name of the collaborator
+                        Matchers.containsString("href=\"/restaurants/1?jobPosition=%C3%89quipier%20polyvalent\"")))
+                // the global reset drops every criterion
                 .andExpect(content().string(
-                        Matchers.containsString("href=\"/restaurants/1?employeeName=Laitue\"")));
+                        Matchers.containsString("href=\"/restaurants/1\"")));
     }
 
     /**

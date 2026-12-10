@@ -95,12 +95,13 @@ public class AssignmentService {
      * the ones that are over, which are the history of the collaborator. The history is
      * paginated, the other two are not.
      *
-     * <p>The criteria combine: an empty criterion is ignored. The job position is searched in the
-     * title of the position, ignoring the case and the accents, and the start date is the day the
+     * <p>The criteria combine: an empty criterion is ignored. The job position is the one the
+     * administrator picked in the panel, and it is compared to the title of the position,
+     * ignoring the case and the accents, and the start date is the day the
      * assignment started on or after — the same filter as the one of the team of a restaurant.
      *
      * @param employeeId  identifier of the collaborator
-     * @param jobPosition searched in the title of the job positions, ignored when blank
+     * @param jobPosition title of the chosen job position, ignored when blank
      * @param startDate   the date the assignment started on, ignored when {@code null}
      * @param pageNumber  zero-based index of the requested page of the history, negative values
      *                    are read as the first page
@@ -112,7 +113,7 @@ public class AssignmentService {
         LocalDate today = today();
 
         Specification<Assignment> criteria = AssignmentSpecifications.forEmployee(employeeId)
-                .and(AssignmentSpecifications.jobPositionContains(jobPosition))
+                .and(AssignmentSpecifications.jobPositionIs(jobPosition))
                 .and(AssignmentSpecifications.startedOnOrAfter(startDate));
 
         Specification<Assignment> current = criteria
@@ -159,7 +160,7 @@ public class AssignmentService {
      *
      * @param restaurantId  identifier of the restaurant
      * @param employeeName  searched in the name of the collaborator, ignored when blank
-     * @param jobPosition   searched in the title of the job position, ignored when blank
+     * @param jobPosition   title of the chosen job position, ignored when blank
      * @param startDate     the date the assignment started on, ignored when {@code null}
      * @param pageNumber    zero-based index of the requested page, negative values are read as the
      *                      first page
@@ -174,7 +175,7 @@ public class AssignmentService {
                 .and(AssignmentSpecifications.notEnded(today))
                 .and(AssignmentSpecifications.employeeNotDeleted())
                 .and(AssignmentSpecifications.employeeNameContains(employeeName))
-                .and(AssignmentSpecifications.jobPositionContains(jobPosition))
+                .and(AssignmentSpecifications.jobPositionIs(jobPosition))
                 .and(AssignmentSpecifications.startedOnOrAfter(startDate))
                 .and(AssignmentSpecifications.sortByEmployeeName())
                 .and(AssignmentSpecifications.withTeam());
@@ -192,11 +193,12 @@ public class AssignmentService {
      * the ones that are running and the ones that are over. The view is transversal: it reads
      * the human resources of every restaurant of the chain at once.
      *
-     * <p>The criteria combine: an empty criterion is ignored. The collaborator, the job
-     * position, the city and the restaurant are searched as texts, ignoring the case and the
-     * accents. The two dates bound the period: the assignment started on the given day or
-     * later, and it ended on the given day or before. An assignment without an end date has
-     * not ended yet, and the end date criterion leaves it out.
+     * <p>The criteria combine: an empty criterion is ignored. The collaborator, the city and the
+     * restaurant are searched as texts, ignoring the case and the accents. The job position is
+     * the one the administrator picked in the panel, and it is compared to the title of the
+     * position, ignoring the case and the accents as well. The two dates bound the period: the
+     * assignment started on the given day or later, and it ended on the given day or before. An
+     * assignment without an end date has not ended yet, and the end date criterion leaves it out.
      *
      * <p>The assignments of a collaborator or of a restaurant that has left the company stay
      * visible: they are the history of the network.
@@ -205,7 +207,7 @@ public class AssignmentService {
      * identifier breaks the ties, so that a row never changes from one page to the next.
      *
      * @param employeeName searched in the name of the collaborator, ignored when blank
-     * @param jobPosition searched in the title of the job positions, ignored when blank
+     * @param jobPosition title of the chosen job position, ignored when blank
      * @param startDate   the date the assignment started on, ignored when {@code null}
      * @param endDate     the date the assignment ended on, ignored when {@code null}
      * @param city        searched in the city of the restaurant, ignored when blank
@@ -218,7 +220,7 @@ public class AssignmentService {
             LocalDate startDate, LocalDate endDate, String city, String restaurant, int pageNumber) {
 
         Specification<Assignment> filters = AssignmentSpecifications.employeeNameContains(employeeName)
-                .and(AssignmentSpecifications.jobPositionContains(jobPosition))
+                .and(AssignmentSpecifications.jobPositionIs(jobPosition))
                 .and(AssignmentSpecifications.startedOnOrAfter(startDate))
                 .and(AssignmentSpecifications.endedOnOrBefore(endDate))
                 .and(AssignmentSpecifications.cityContains(city))

@@ -82,6 +82,22 @@ public final class FrenchText {
     }
 
     /**
+     * The predicate matching the rows whose column is the searched text.
+     *
+     * <p>Both sides are folded, so that the comparison ignores the case and the accents. It is
+     * the exact comparison, and not the one of {@link #contains}: the criterion is a choice among
+     * a list, and "Cuisinier" must not match "Cuisinier chef".
+     *
+     * @param builder  the criteria builder of the query
+     * @param column   the column to compare
+     * @param searched the searched text, which must not be blank
+     * @return the predicate matching the rows whose column is the searched text
+     */
+    public static Predicate equalsFolded(CriteriaBuilder builder, Path<String> column, String searched) {
+        return builder.equal(folded(builder, column), fold(searched));
+    }
+
+    /**
      * The accented characters and their unaccented counterpart, as SQL literals.
      *
      * @return the accented characters

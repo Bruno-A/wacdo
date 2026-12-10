@@ -22,6 +22,7 @@ import jakarta.validation.Valid;
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
 import net.exitvert.wacdo.services.DuplicateRestaurantNameException;
+import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.RestaurantDetail;
 import net.exitvert.wacdo.services.RestaurantNotFoundException;
 import net.exitvert.wacdo.services.RestaurantService;
@@ -43,15 +44,20 @@ public class RestaurantController {
 
     private final AssignmentService assignmentService;
 
+    private final JobPositionService jobPositionService;
+
     /**
      * Builds the controller of the restaurant screens.
      *
-     * @param restaurantService the service holding the rules of the restaurants
-     * @param assignmentService the service holding the rules of the assignments
+     * @param restaurantService  the service holding the rules of the restaurants
+     * @param assignmentService  the service holding the rules of the assignments
+     * @param jobPositionService the service holding the rules of the job positions
      */
-    public RestaurantController(RestaurantService restaurantService, AssignmentService assignmentService) {
+    public RestaurantController(RestaurantService restaurantService, AssignmentService assignmentService,
+            JobPositionService jobPositionService) {
         this.restaurantService = restaurantService;
         this.assignmentService = assignmentService;
+        this.jobPositionService = jobPositionService;
     }
 
     /**
@@ -107,6 +113,7 @@ public class RestaurantController {
         model.addAttribute("totalPages", team.getTotalPages());
         model.addAttribute("totalElements", team.getTotalElements());
         model.addAttribute("panel", teamFilterPanel(id, employeeName, jobPosition, startDate));
+        model.addAttribute("jobPositionTitles", jobPositionService.findAllTitles());
         return "restaurants/detail";
     }
 

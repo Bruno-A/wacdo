@@ -50,6 +50,17 @@ class JobPositionServiceTests {
                 .containsExactly("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart");
     }
 
+    /**
+     * The filter panel of the assignments offers the titles of the functions: the criterion it
+     * carries is the title itself.
+     */
+    @Test
+    void returnsTheTitlesOfTheJobPositionsForTheFilterPanel() {
+        List<String> titles = jobPositionService.findAllTitles();
+
+        assertThat(titles).containsExactly("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart");
+    }
+
     @Test
     void splitsTheJobPositionsAcrossPages() {
         Page<JobPositionSummary> first = jobPositionService.search(null, 0);

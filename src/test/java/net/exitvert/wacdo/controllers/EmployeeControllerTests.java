@@ -47,6 +47,7 @@ import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.HireDateAfterFirstAssignmentException;
+import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.MissingAdminPasswordException;
 
 @WebMvcTest(EmployeeController.class)
@@ -66,6 +67,12 @@ class EmployeeControllerTests {
      */
     @MockitoBean
     private AssignmentService assignmentService;
+
+    /**
+     * The functions are read from the database to fill the list of choices of the panel.
+     */
+    @MockitoBean
+    private JobPositionService jobPositionService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not
@@ -487,10 +494,12 @@ class EmployeeControllerTests {
     void asksTheServiceForTheAssignmentsWithTheCriteria() throws Exception {
         givenACollaboratorSheet();
 
-        mockMvc.perform(get("/employees/2").param("jobPosition", "equipier").param("startDate", "2024-01-01"))
+        mockMvc.perform(get("/employees/2").param("jobPosition", "Équipier polyvalent")
+                        .param("startDate", "2024-01-01"))
                 .andExpect(status().isOk());
 
-        verify(assignmentService).findCollaboratorAssignments(2L, "equipier", LocalDate.of(2024, 1, 1), 0);
+        verify(assignmentService).findCollaboratorAssignments(2L, "Équipier polyvalent",
+                LocalDate.of(2024, 1, 1), 0);
     }
 
     /**

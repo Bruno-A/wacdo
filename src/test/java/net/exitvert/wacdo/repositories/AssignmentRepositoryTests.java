@@ -79,7 +79,7 @@ class AssignmentRepositoryTests {
         Specification<Assignment> byCollaborator = AssignmentSpecifications.forRestaurant(2L)
                 .and(AssignmentSpecifications.employeeNameContains("laitue"));
         Specification<Assignment> byJobPosition = AssignmentSpecifications.forRestaurant(2L)
-                .and(AssignmentSpecifications.jobPositionContains("equipier"));
+                .and(AssignmentSpecifications.jobPositionIs("equipier polyvalent"));
 
         assertThat(assignmentRepository.findAll(byCollaborator, PageRequest.of(0, 10))).hasSize(2);
         assertThat(assignmentRepository.findAll(byJobPosition, PageRequest.of(0, 10))).hasSize(1);

@@ -131,17 +131,30 @@ class AssignmentServiceTests {
     }
 
     /**
-     * A French user types "equipier" without the accent and still expects to find the
+     * A French user types "Equipier polyvalent" without the accent and still expects to find the
      * "Équipier polyvalent" positions.
      */
     @Test
     void filtersOnTheJobPositionIgnoringTheAccents() {
         Long restaurant = restaurantId("WacDO Bordeaux - Lac");
 
-        Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurant, null, "equipier", null, 0);
+        Page<AssignmentSummary> team = assignmentService.findActiveTeam(restaurant, null, "Equipier polyvalent",
+                null, 0);
 
         assertThat(team.getContent()).extracting(AssignmentSummary::jobPositionTitle)
                 .containsExactly("Équipier polyvalent");
+    }
+
+    /**
+     * The criterion of the function is a choice among the functions, and not a search: a part of
+     * a title matches nothing.
+     */
+    @Test
+    void doesNotMatchAPartOfTheTitleOfAJobPosition() {
+        Long restaurant = restaurantId("WacDO Bordeaux - Lac");
+
+        assertThat(assignmentService.findActiveTeam(restaurant, null, "equipier", null, 0).getContent())
+                .isEmpty();
     }
 
     /**
@@ -170,9 +183,10 @@ class AssignmentServiceTests {
     void combinesTheFilterCriteria() {
         Long restaurant = restaurantId("WacDO Bordeaux - Lac");
 
-        assertThat(assignmentService.findActiveTeam(restaurant, "Laitue", "manager", null, 0).getContent()).isEmpty();
-        assertThat(assignmentService.findActiveTeam(restaurant, "Laitue", "equipier", null, 0).getContent())
-                .hasSize(1);
+        assertThat(assignmentService.findActiveTeam(restaurant, "Laitue", "Manager de Restaurant", null, 0)
+                .getContent()).isEmpty();
+        assertThat(assignmentService.findActiveTeam(restaurant, "Laitue", "Équipier polyvalent", null, 0)
+                .getContent()).hasSize(1);
     }
 
     /**
@@ -256,9 +270,9 @@ class AssignmentServiceTests {
     void combinesTheCriteriaOfTheNetwork() {
         assertThat(assignmentService.findNetworkAssignments(null, null, null, null, "paris", null, 0)
                 .getTotalElements()).isEqualTo(16);
-        assertThat(assignmentService.findNetworkAssignments(null, "responsable", null, null, "paris", null, 0)
+        assertThat(assignmentService.findNetworkAssignments(null, "Responsable de Quart", null, null, "paris", null, 0)
                 .getTotalElements()).isEqualTo(6);
-        assertThat(assignmentService.findNetworkAssignments(null, "responsable", null, null, "nantes", null, 0)
+        assertThat(assignmentService.findNetworkAssignments(null, "Responsable de Quart", null, null, "nantes", null, 0)
                 .getContent()).isEmpty();
     }
 
@@ -268,7 +282,7 @@ class AssignmentServiceTests {
      */
     @Test
     void filtersTheNetworkIgnoringTheCaseAndTheAccents() {
-        assertThat(assignmentService.findNetworkAssignments(null, "equipier", null, null, "BORDEAUX", "lac", 0)
+        assertThat(assignmentService.findNetworkAssignments(null, "Equipier polyvalent", null, null, "BORDEAUX", "lac", 0)
                 .getTotalElements()).isEqualTo(1);
     }
 
@@ -561,15 +575,15 @@ class AssignmentServiceTests {
     }
 
     /**
-     * The criterion of the job position filters the three series at once: it is searched in the
-     * title of the position, ignoring the case and the accents.
+     * The criterion of the job position filters the three series at once: it is the title of the
+     * chosen position, compared while ignoring the case and the accents.
      */
     @Test
     void filtersTheAssignmentsOfTheSheetOnTheJobPosition() {
         Employee alice = employeeOf("LAITUE");
 
         CollaboratorAssignments assignments = assignmentService.findCollaboratorAssignments(alice.getId(),
-                "responsable", null, 0);
+                "Responsable de Quart", null, 0);
 
         assertThat(assignments.history()).extracting(CollaboratorAssignmentSummary::restaurantName)
                 .containsExactly("WacDO Bordeaux - Lac");

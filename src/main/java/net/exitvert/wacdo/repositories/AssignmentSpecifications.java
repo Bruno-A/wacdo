@@ -186,19 +186,22 @@ public final class AssignmentSpecifications {
     }
 
     /**
-     * Restrict the query to the assignments whose job position matches the searched text.
+     * Restrict the query to the assignments whose job position is the given one.
      *
-     * <p>The comparison ignores the case and the accents, on both sides.
+     * <p>The criterion is a choice among a list: the administrator picks a function in the
+     * panel, and the team holds the assignments of that function. The comparison is the exact
+     * one, and not a search: "Cuisinier" must not match "Cuisinier chef". It ignores the case
+     * and the accents, on both sides.
      *
-     * @param jobPosition the searched text, ignored when blank
-     * @return the specification of the assignments whose job position matches the searched text
+     * @param jobPosition the title of the job position, ignored when blank
+     * @return the specification of the assignments whose job position is the given one
      */
-    public static Specification<Assignment> jobPositionContains(String jobPosition) {
+    public static Specification<Assignment> jobPositionIs(String jobPosition) {
         return (root, query, builder) -> {
             if (!StringUtils.hasText(jobPosition)) {
                 return builder.conjunction();
             }
-            return FrenchText.contains(builder, root.get("jobPosition").get("title"), jobPosition);
+            return FrenchText.equalsFolded(builder, root.get("jobPosition").get("title"), jobPosition);
         };
     }
 

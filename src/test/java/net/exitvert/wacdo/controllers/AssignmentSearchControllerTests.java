@@ -34,6 +34,7 @@ import net.exitvert.wacdo.models.AssignmentState;
 import net.exitvert.wacdo.models.Role;
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
+import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.NetworkAssignmentSummary;
 
 @WebMvcTest(AssignmentSearchController.class)
@@ -48,6 +49,12 @@ class AssignmentSearchControllerTests {
 
     @MockitoBean
     private AssignmentService assignmentService;
+
+    /**
+     * The functions are read from the database to fill the list of choices of the panel.
+     */
+    @MockitoBean
+    private JobPositionService jobPositionService;
 
     /**
      * The collaborators are read from the database to authenticate them. The test does not log
@@ -172,14 +179,14 @@ class AssignmentSearchControllerTests {
 
         mockMvc.perform(get("/affectations")
                 .param("employeeName", "laitue")
-                .param("jobPosition", "equipier")
+                .param("jobPosition", "Équipier polyvalent")
                 .param("city", "nantes")
                 .param("restaurant", "graslin")
                 .param("startDate", "2025-01-01")
                 .param("endDate", "2026-12-31"))
                 .andExpect(status().isOk());
 
-        verify(assignmentService).findNetworkAssignments(eq("laitue"), eq("equipier"),
+        verify(assignmentService).findNetworkAssignments(eq("laitue"), eq("Équipier polyvalent"),
                 eq(LocalDate.of(2025, 1, 1)), eq(LocalDate.of(2026, 12, 31)), eq("nantes"), eq("graslin"), eq(0));
     }
 

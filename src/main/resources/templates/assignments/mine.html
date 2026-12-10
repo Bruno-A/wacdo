@@ -33,7 +33,7 @@
             <thead>
                 <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                     <th class="pb-2 font-bold">Restaurant</th>
-                    <th class="pb-2 font-bold">Poste</th>
+                    <th class="pb-2 font-bold">Fonction</th>
                     <th class="pb-2 font-bold">Période</th>
                 </tr>
             </thead>
@@ -45,7 +45,7 @@
                             <span th:text="${assignment.restaurantName}">Restaurant</span>
                         </span>
                     </td>
-                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Fonction</td>
                     <td class="py-3 text-wacdo-muted font-medium">
                         <!--
                             The period is displayed the same way everywhere: the dates when they
@@ -85,7 +85,7 @@
             <thead>
                 <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                     <th class="pb-2 font-bold">Restaurant</th>
-                    <th class="pb-2 font-bold">Poste</th>
+                    <th class="pb-2 font-bold">Fonction</th>
                     <th class="pb-2 font-bold">Période</th>
                 </tr>
             </thead>
@@ -97,7 +97,7 @@
                             <span th:text="${assignment.restaurantName}">Restaurant</span>
                         </span>
                     </td>
-                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Fonction</td>
                     <td class="py-3 text-wacdo-muted font-medium">
                         <!--
                             The assignment goes on: the period is open. It may also end in the
@@ -136,7 +136,7 @@
             <thead>
                 <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                     <th class="pb-2 font-bold">Restaurant</th>
-                    <th class="pb-2 font-bold">Poste</th>
+                    <th class="pb-2 font-bold">Fonction</th>
                     <th class="pb-2 font-bold">Période</th>
                 </tr>
             </thead>
@@ -148,7 +148,7 @@
                             <span th:text="${assignment.restaurantName}">Restaurant</span>
                         </span>
                     </td>
-                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                    <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Fonction</td>
                     <td class="py-3 text-wacdo-muted font-medium">
                         du <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
                         au <span th:replace="~{fragments/date :: date(${assignment.endDate})}">jj/mm/aaaa</span>

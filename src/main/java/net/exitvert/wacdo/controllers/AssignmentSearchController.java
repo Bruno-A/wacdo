@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import net.exitvert.wacdo.services.AssignmentService;
+import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.NetworkAssignmentSummary;
 import net.exitvert.wacdo.views.FilterDates;
 import net.exitvert.wacdo.views.FilterPanel;
@@ -29,20 +30,24 @@ public class AssignmentSearchController {
 
     private final AssignmentService assignmentService;
 
+    private final JobPositionService jobPositionService;
+
     /**
      * Builds the controller of the screen of the assignments of the network.
      *
-     * @param assignmentService the service holding the rules of the assignments
+     * @param assignmentService  the service holding the rules of the assignments
+     * @param jobPositionService the service holding the rules of the job positions
      */
-    public AssignmentSearchController(AssignmentService assignmentService) {
+    public AssignmentSearchController(AssignmentService assignmentService, JobPositionService jobPositionService) {
         this.assignmentService = assignmentService;
+        this.jobPositionService = jobPositionService;
     }
 
     /**
      * Displays the assignments of the whole network, filtered and paginated.
      *
      * @param employeeName searched in the name of the collaborator, ignored when blank
-     * @param jobPosition searched in the title of the job positions, ignored when blank
+     * @param jobPosition title of the chosen job position, ignored when blank
      * @param startDate   the date the assignment started on, ignored when blank
      * @param endDate     the date the assignment ended on, ignored when blank
      * @param city        searched in the city of the restaurant, ignored when blank
@@ -67,6 +72,7 @@ public class AssignmentSearchController {
         model.addAttribute("totalPages", results.getTotalPages());
         model.addAttribute("totalElements", results.getTotalElements());
         model.addAttribute("panel", filterPanel(employeeName, jobPosition, startDate, endDate, city, restaurant));
+        model.addAttribute("jobPositionTitles", jobPositionService.findAllTitles());
 
         return "assignments/search";
     }

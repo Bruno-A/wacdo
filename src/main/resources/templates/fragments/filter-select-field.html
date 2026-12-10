@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  A filter field of a filter panel, whose criterion is a choice among a list.
+
+  It is the same field as the one of "fragments/filter-field.html", with a select
+  instead of a text input: the criterion is a function, and the administrator picks one
+  of them instead of typing the title.
+
+  The first option is the one that drops the criterion: it carries no value, and the
+  panel reads a blank criterion as "no filter". The reset link of the text fields is
+  not repeated here: the native arrow of the select takes the place the link would
+  occupy on the right of the field.
+
+  The label and the select are siblings inside a single container. Do NOT wrap the
+  select in an extra element: a field nested in a wrapper loses its role in the
+  accessibility tree, and screen readers stop announcing it as a field.
+
+  Parameters:
+    panel       - the FilterPanel holding the applied criteria
+    label       - the label displayed above the field
+    name        - the name of the criterion, used as the input name and the parameter name
+    options     - the values the criterion can take
+    emptyOption - the label of the option that drops the criterion
+    autofocus   - whether the field takes the focus when the page opens, so that the user
+                  can choose without clicking the field first
+-->
+<th:block th:fragment="filter-select-field(panel, label, name, options, emptyOption, autofocus)">
+    <div class="relative">
+        <label th:for="${name}" th:text="${label}"
+               class="block text-xs font-bold text-wacdo-muted uppercase mb-1">Libellé</label>
+        <select th:id="${name}" th:name="${name}" th:autofocus="${autofocus}"
+                class="w-full cartoon-border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-wacdo-yellow bg-wacdo-bg font-medium">
+            <option value="" th:text="${emptyOption}">— Toutes les fonctions —</option>
+            <option th:each="option : ${options}" th:value="${option}" th:text="${option}"
+                    th:selected="${option == panel.value(name)}">Équipier polyvalent</option>
+        </select>
+    </div>
+</th:block>
+
+</body>
+</html>

@@ -571,10 +571,21 @@ A criterion that is a **date** uses `fragments/filter-date-field.html`, which is
 with a date input. It takes four parameters — the panel, the label, the name and the focus flag
 — and keeps the same structure and the same accessibility rules.
 
+A criterion that is a **choice among a list** uses `fragments/filter-select-field.html`, which is
+the same field with a select. It takes six parameters — the panel, the label, the name, the
+options, the label of the option that drops the criterion and the focus flag. The criterion of
+the **function** is one of them: the team in post of the restaurant detail (story 5), the sheet of
+the collaborator (story 13) and the search of the assignments (story 16) offer the functions in a
+list, and the criterion carries the title of the chosen one.
+
 **The reset actions are plain links — the application has no JavaScript.** Each field shows a
 `✕` only when its criterion is applied; clicking it drops that single criterion and keeps the
 others. The panel also offers a global "Réinitialiser" link. `FilterPanel` builds those URLs,
 because a template cannot express "every criterion except this one" as a query string.
+
+A select carries **no `✕`**: the native arrow of the browser takes the place the link would
+occupy on the right of the field, and the first option of the list — "— Toutes les fonctions —" —
+drops the criterion.
 
 ### Never nest an input inside another element
 

@@ -11,7 +11,7 @@
         <div class="bg-white rounded-2xl cartoon-border cartoon-shadow p-5">
             <h2 class="font-bold text-lg mb-4">Filtrer les affectations</h2>
             <form th:action="@{/employees/{id}(id=${employee.id})}" method="get" class="space-y-4">
-                <div th:replace="~{fragments/filter-field :: filter-field(${panel}, 'Poste', 'jobPosition', 'Equipier', true)}"></div>
+                <div th:replace="~{fragments/filter-select-field :: filter-select-field(${panel}, 'Fonction', 'jobPosition', ${jobPositionTitles}, '— Toutes les fonctions —', true)}"></div>
                 <div th:replace="~{fragments/filter-date-field :: filter-date-field(${panel}, 'Depuis le', 'startDate', false)}"></div>
                 <div class="flex gap-2 mt-2">
                     <button type="submit"
@@ -101,7 +101,7 @@
                 <thead>
                     <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                         <th class="pb-2 font-bold">Restaurant</th>
-                        <th class="pb-2 font-bold">Poste</th>
+                        <th class="pb-2 font-bold">Fonction</th>
                         <th class="pb-2 font-bold">Période</th>
                         <th class="pb-2 font-bold"><span class="sr-only">Actions</span></th>
                     </tr>
@@ -116,7 +116,7 @@
                             <span class="block text-xs text-wacdo-muted font-medium mt-0.5"
                                   th:text="${assignment.restaurantCity}">Ville</span>
                         </td>
-                        <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                        <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Fonction</td>
                         <td class="py-3 text-wacdo-muted font-medium">à partir du
                             <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
                         </td>
@@ -149,7 +149,7 @@
                 </div>
                 <a th:href="@{/employees/{id}/assignments/new(id=${employee.id})}"
                    class="bg-wacdo-red hover:bg-wacdo-redDark text-white font-bold px-4 py-2.5 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-sm">
-                    + Affecter à un poste
+                    + Affecter un collaborateur
                 </a>
             </div>
 
@@ -157,7 +157,7 @@
                 <thead>
                     <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                         <th class="pb-2 font-bold">Restaurant</th>
-                        <th class="pb-2 font-bold">Poste</th>
+                        <th class="pb-2 font-bold">Fonction</th>
                         <th class="pb-2 font-bold">Période</th>
                         <th class="pb-2 font-bold"><span class="sr-only">Actions</span></th>
                     </tr>
@@ -172,7 +172,7 @@
                             <span class="block text-xs text-wacdo-muted font-medium mt-0.5"
                                   th:text="${assignment.restaurantCity}">Ville</span>
                         </td>
-                        <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                        <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Fonction</td>
                         <td class="py-3 text-wacdo-muted font-medium">
                             <!--
                                 The assignment goes on: the period is open. It may also end in the
@@ -219,7 +219,7 @@
                 <thead>
                     <tr class="text-left text-xs uppercase tracking-wider text-wacdo-muted">
                         <th class="pb-2 font-bold">Restaurant</th>
-                        <th class="pb-2 font-bold">Poste</th>
+                        <th class="pb-2 font-bold">Fonction</th>
                         <th class="pb-2 font-bold">Période</th>
                     </tr>
                 </thead>
@@ -233,7 +233,7 @@
                             <span class="block text-xs text-wacdo-muted font-medium mt-0.5"
                                   th:text="${assignment.restaurantCity}">Ville</span>
                         </td>
-                        <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Poste</td>
+                        <td class="py-3 text-wacdo-muted font-medium" th:text="${assignment.jobPositionTitle}">Fonction</td>
                         <td class="py-3 text-wacdo-muted font-medium">du
                             <span th:replace="~{fragments/date :: date(${assignment.startDate})}">jj/mm/aaaa</span>
                             au <span th:replace="~{fragments/date :: date(${assignment.endDate})}">jj/mm/aaaa</span>

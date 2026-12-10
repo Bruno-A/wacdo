@@ -27,6 +27,7 @@ import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeSummary;
 import net.exitvert.wacdo.services.HireDateAfterFirstAssignmentException;
+import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.MissingAdminPasswordException;
 import net.exitvert.wacdo.views.FilterDates;
 import net.exitvert.wacdo.views.FilterPanel;
@@ -45,15 +46,20 @@ public class EmployeeController {
 
     private final AssignmentService assignmentService;
 
+    private final JobPositionService jobPositionService;
+
     /**
      * Builds the controller of the collaborator screens.
      *
-     * @param employeeService   the service holding the rules of the collaborators
-     * @param assignmentService the service holding the rules of the assignments
+     * @param employeeService    the service holding the rules of the collaborators
+     * @param assignmentService  the service holding the rules of the assignments
+     * @param jobPositionService the service holding the rules of the job positions
      */
-    public EmployeeController(EmployeeService employeeService, AssignmentService assignmentService) {
+    public EmployeeController(EmployeeService employeeService, AssignmentService assignmentService,
+            JobPositionService jobPositionService) {
         this.employeeService = employeeService;
         this.assignmentService = assignmentService;
+        this.jobPositionService = jobPositionService;
     }
 
     /**
@@ -93,7 +99,7 @@ public class EmployeeController {
      * criteria filter the three lists at once.
      *
      * @param id          the identifier of the collaborator
-     * @param jobPosition searched in the title of the job positions, ignored when blank
+     * @param jobPosition title of the chosen job position, ignored when blank
      * @param startDate   the date the assignment started on, ignored when blank
      * @param page        zero-based index of the requested page of the history, negative values
      *                    are read as the first page
@@ -118,6 +124,7 @@ public class EmployeeController {
         model.addAttribute("totalPages", assignments.history().getTotalPages());
         model.addAttribute("totalHistory", assignments.history().getTotalElements());
         model.addAttribute("panel", assignmentsFilterPanel(id, jobPosition, startDate));
+        model.addAttribute("jobPositionTitles", jobPositionService.findAllTitles());
         return "employees/detail";
     }
 
