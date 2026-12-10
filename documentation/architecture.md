@@ -999,6 +999,53 @@ with the environment variables `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `DB_USER
 `DB_PASSWORD` set. A reverse proxy (nginx) would then terminate TLS in front of the
 application.
 
+### The logs
+
+The application writes its logs **on the console and in a file**, in every profile. The console
+keeps the development comfortable — `docker compose logs -f app` follows the container — and the
+file keeps a history the console cannot.
+
+The file is written by the rolling appender that Spring Boot 4 provides: a `RollingFileAppender`
+driven by a `SizeAndTimeBasedRollingPolicy`. **No `logback-spring.xml` is needed** — the whole
+policy is driven by properties.
+
+| Property | Effect |
+|---|---|
+| `logging.file.name` | The file itself. It wins over `logging.file.path`, which is only used when the name is absent. A relative path is resolved against the working directory of the JVM. |
+| `logging.logback.rollingpolicy.max-file-size` | The size above which a single day is split into several files (`10MB`). |
+| `logging.logback.rollingpolicy.max-history` | The number of daily files kept (`7` in dev, `14` in prod). |
+| `logging.logback.rollingpolicy.total-size-cap` | The disk space the archives may take (`100MB` in dev, `500MB` in prod). |
+
+The pattern of the archives is the default one of Boot, `${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz`:
+**one compressed file per day**, named after the day it covers.
+
+| Profile | File | Retention |
+|---|---|---|
+| `dev` | `logs/wacdo.log` — in the working directory of the Gradle task | 7 days, 100 MB |
+| `prod` | `${WACDO_LOG_FILE:logs/wacdo.log}` | 14 days, 500 MB |
+
+The path of the production profile comes from the environment. The Compose file sets
+`WACDO_LOG_FILE=/app/logs/wacdo.log` and mounts a named volume `wacdo-logs` on `/app/logs`, so the
+logs survive a `docker compose down` and a rebuild of the image.
+
+```bash
+tail -f logs/wacdo.log                    # the current file, in development
+zcat logs/wacdo.log.2026-12-10.0.gz      # an archived day
+docker compose exec app ls -l /app/logs   # the files of the container
+```
+
+Two details are worth remembering, because neither is obvious:
+
+- **The parent directories are created by Logback** (`FileUtil.createMissingParentDirectories`):
+  the `logs/` directory appears on its own at the first start.
+- **The archives are `.gz`**, so the `*.log` rule of the `.gitignore` does not cover them: the
+  `logs/` directory is ignored as a whole.
+
+The tests write **no log file**. `src/test/resources/logback-test.xml` takes precedence over any
+other Logback configuration — `LogbackLoggingSystem` looks for `logback-test.xml` before
+`logback-spring.xml` — and it keeps the console appender only. The log file of the development
+profile therefore holds the application runs, not the test runs.
+
 ### Before the deployment
 
 - [x] Implement the authentication (stories 1 and 2) — the application is protected.

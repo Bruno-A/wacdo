@@ -34,9 +34,14 @@ services:
       DB_USERNAME: wacdo
       DB_PASSWORD: wacdo
       SERVER_PORT: 8080
+      # The logs are written to a file inside the container, on a volume of their own.
+      WACDO_LOG_FILE: /app/logs/wacdo.log
     ports:
       - "8080:8080"
+    volumes:
+      - wacdo-logs:/app/logs
     restart: unless-stopped
 
 volumes:
   wacdo-db:
+  wacdo-logs:

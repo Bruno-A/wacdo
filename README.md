@@ -40,6 +40,7 @@ visible dans l'historique des affectations.
 | Interface | Thymeleaf + Tailwind (CDN) | Pages HTML rendues côté serveur, sans JavaScript métier |
 | Sécurité | BCrypt (`spring-security-crypto`) | Hachage des mots de passe, en attente du module d'authentification |
 | Supervision | Spring Boot Actuator | `/actuator/health` (public, pour le conteneur et le reverse proxy) et `/actuator/info` (administrateurs) |
+| Logs | Logback (via Spring Boot) | Sortie console et fichier tourné chaque jour, conservé 7 jours en dev et 14 jours en prod |
 | Build | Gradle 9.8.2 | Wrapper fourni, build reproductible |
 
 Le détail des choix et leur justification se trouvent dans
@@ -86,6 +87,24 @@ Disponible sur <http://localhost:8081/h2-console> en développement uniquement.
 
 - URL JDBC : `jdbc:h2:mem:testdb`
 - Utilisateur : `sa` — mot de passe vide
+
+### Logs
+
+Les logs sont écrits **sur la console et dans un fichier**, dans tous les profils. Le fichier
+tourne **chaque jour** : une archive compressée par jour, conservée 7 jours en développement.
+
+```bash
+tail -f logs/wacdo.log                # le fichier courant
+zcat logs/wacdo.log.2026-12-10.0.gz  # une journée archivée
+```
+
+Le répertoire `logs/` est créé au premier démarrage, à la racine du projet. En production, le
+chemin vient de la variable d'environnement `WACDO_LOG_FILE` : le conteneur Docker écrit dans
+`/app/logs`, sur un volume nommé.
+
+```bash
+docker compose exec app ls -l /app/logs
+```
 
 ---
 

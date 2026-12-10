@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+The tests write no log file: the console is enough, and the log file of the development
+profile stays free of the test runs.
+
+This file takes precedence over logback-spring.xml: LogbackLoggingSystem looks for
+logback-test.xml before any other configuration file.
+-->
+
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

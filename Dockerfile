@@ -22,7 +22,8 @@ RUN groupadd --system wacdo && useradd --system --gid wacdo --home-dir /app wacd
 WORKDIR /app
 
 COPY --from=build /workspace/build/libs/wacdo-*.jar app.jar
-RUN chown -R wacdo:wacdo /app
+# The logs are written to /app/logs, which the Compose file mounts as a volume.
+RUN mkdir -p /app/logs && chown -R wacdo:wacdo /app
 USER wacdo
 
 # The port is overridable with the SERVER_PORT environment variable.
