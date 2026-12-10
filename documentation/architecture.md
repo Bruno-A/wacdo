@@ -1046,6 +1046,77 @@ other Logback configuration — `LogbackLoggingSystem` looks for `logback-test.x
 `logback-spring.xml` — and it keeps the console appender only. The log file of the development
 profile therefore holds the application runs, not the test runs.
 
+### The levels of the logs
+
+The level of a logger is set with the property `logging.level.<logger>`, where the logger is
+named after the package it belongs to. The levels are `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`,
+`FATAL` and `OFF`, and the most specific logger wins.
+
+| Property | Effect |
+|---|---|
+| `logging.level.root` | The level of everything. |
+| `logging.level.net.exitvert.wacdo` | The level of the application. |
+| `logging.level.org.hibernate.SQL` | The SQL that is executed. |
+| `logging.level.org.hibernate.orm.jdbc.bind` | The parameters the SQL binds. |
+| `logging.group.<name>` | A group of loggers that share the same level. |
+
+| Profile | Levels |
+|---|---|
+| `dev` | `org.hibernate.SQL` at `DEBUG`, `org.hibernate.orm.jdbc.bind` at `TRACE` and `org.springframework.security` at `DEBUG`. The root stays at `INFO`: the rest of the framework is too verbose to be read. |
+| `prod` | The default, `INFO`, everywhere. |
+
+**The name of a logger is case sensitive**, and it is kept as it is written in a properties file
+or in a command line argument. An environment variable is lowercased on the way and loses the
+case: `LOGGING_LEVEL_ORG_HIBERNATE_SQL=DEBUG` sets the level of `org.hibernate.sql`, which is
+not the logger Hibernate uses. **The levels are written in a properties file or passed as an
+argument**, never as an environment variable.
+
+```bash
+./gradlew bootRun --args='--logging.level.org.hibernate.SQL=DEBUG'
+java -jar build/libs/wacdo-0.0.1-SNAPSHOT.jar --logging.level.root=DEBUG
+```
+
+The level of a logger reaches the console and the file. An appender has its own threshold on
+top of it — `logging.threshold.console` and `logging.threshold.file`, both at `TRACE` by
+default — and a threshold excludes an appender, it never enables one.
+
+### Changing a level without a restart
+
+The actuator publishes a `loggers` endpoint, which reads the level of the loggers and changes
+it at runtime. It is reserved to the administrators, like the information endpoint: the access
+of the endpoint is `unrestricted` by default in Spring Boot, and it is the rule of the security
+chain that closes it.
+
+```bash
+# the session, and the CSRF token of the login screen
+TOKEN=$(curl -s -c cookies.txt http://localhost:8081/login \
+        | grep -oP 'name="_csrf"[^>]*value="\K[^"]+')
+curl -s -b cookies.txt -c cookies.txt -X POST \
+     -d "email=ronald.mcroy@wacdo.fr&password=wacdo&_csrf=$TOKEN" \
+     http://localhost:8081/login
+
+# the connection renews the token: a new one is needed
+TOKEN=$(curl -s -b cookies.txt http://localhost:8081/ \
+        | grep -oP 'name="_csrf"[^>]*value="\K[^"]+')
+
+# the level of a logger
+curl -s -b cookies.txt http://localhost:8081/actuator/loggers/org.hibernate.SQL
+
+# the change
+curl -s -b cookies.txt -X POST -H "Content-Type: application/json" \
+     -H "X-CSRF-TOKEN: $TOKEN" -d '{"configuredLevel":"DEBUG"}' \
+     http://localhost:8081/actuator/loggers/org.hibernate.SQL
+```
+
+Three details are worth remembering:
+
+- The change is **volatile**: it is lost at the next restart. A level that has to be kept goes
+  into the properties of the profile.
+- The logger has to **exist** to be read: a logger that does not exist yet is answered with a
+  `404`. The change, on the other hand, creates it.
+- The **CSRF token is renewed by the connection**: the token of the login screen is not valid
+  any more once the user is connected.
+
 ### Before the deployment
 
 - [x] Implement the authentication (stories 1 and 2) — the application is protected.

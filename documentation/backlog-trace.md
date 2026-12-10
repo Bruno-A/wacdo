@@ -702,4 +702,5 @@ Beyond the screens, these support almost every story and are already done:
 | Pagination on the restaurant and collaborator lists | The pattern to copy for every other list |
 | `LikePattern` | The escaping of the wildcards a searched value may contain, for every filter of every screen |
 | French interface and Tailwind layout fragment | The look to reuse on every new screen |
+| The rolling log file and the `loggers` endpoint of the actuator | The diagnosis of a running application: the history in a file, and the levels changed without a restart |
 | Docker Compose reference | The deployment path, already tested |

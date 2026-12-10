@@ -106,6 +106,29 @@ chemin vient de la variable d'environnement `WACDO_LOG_FILE` : le conteneur Dock
 docker compose exec app ls -l /app/logs
 ```
 
+#### Niveaux de log
+
+Le niveau d'un logger se règle avec `logging.level.<logger>`, le nom du logger étant celui du
+paquet. Le profil `dev` montre le SQL, ses paramètres et la chaîne de sécurité ; le profil
+`prod` reste à `INFO`.
+
+```bash
+./gradlew bootRun --args='--logging.level.org.hibernate.SQL=DEBUG'
+```
+
+Pour changer un niveau **sans redémarrer**, l'endpoint `loggers` de l'actuator est réservé aux
+administrateurs :
+
+```bash
+curl -s -b cookies.txt http://localhost:8081/actuator/loggers/org.hibernate.SQL
+curl -s -b cookies.txt -X POST -H "Content-Type: application/json" \
+     -H "X-CSRF-TOKEN: $TOKEN" -d '{"configuredLevel":"DEBUG"}' \
+     http://localhost:8081/actuator/loggers/org.hibernate.SQL
+```
+
+Le mécanisme complet, et le piège de la casse des noms de logger, sont décrits dans
+[`documentation/architecture.md`](documentation/architecture.md).
+
 ---
 
 ## Tests
