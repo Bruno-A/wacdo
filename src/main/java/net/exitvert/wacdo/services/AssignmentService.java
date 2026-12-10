@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -39,6 +41,9 @@ public class AssignmentService {
 
     /** Number of assignments displayed on a single page of a list. */
     private static final int PAGE_SIZE = 10;
+
+    /** The log of the business events: the assignments that are created and the ones refused. */
+    private static final Logger LOGGER = LoggerFactory.getLogger(AssignmentService.class);
 
     private final AssignmentRepository assignmentRepository;
 
@@ -287,7 +292,12 @@ public class AssignmentService {
         assignment.setJobPosition(jobPosition);
         assignment.setStartDate(startDate);
 
-        return AssignmentSummary.from(assignmentRepository.save(assignment), today());
+        AssignmentSummary created = AssignmentSummary.from(assignmentRepository.save(assignment), today());
+
+        LOGGER.info("Assignment created: {} joins {} as {} from {}", fullName(employee), restaurant.getName(),
+                jobPosition.getTitle(), startDate);
+
+        return created;
     }
 
     /**
@@ -415,8 +425,10 @@ public class AssignmentService {
         }
 
         if (assignmentRepository.exists(overlapping)) {
-            throw new DuplicateAssignmentException(employee.getLastName() + " " + employee.getFirstName(),
-                    restaurant.getName());
+            LOGGER.warn("Assignment refused: {} already holds an assignment in {} on that period",
+                    fullName(employee), restaurant.getName());
+
+            throw new DuplicateAssignmentException(fullName(employee), restaurant.getName());
         }
     }
 
@@ -456,6 +468,17 @@ public class AssignmentService {
         if (endDate != null && endDate.isBefore(startDate)) {
             throw new EndDateBeforeStartDateException(startDate, endDate);
         }
+    }
+
+    /**
+     * The name of a collaborator, as the logs and the exceptions show it: the last name and the
+     * first name.
+     *
+     * @param employee the collaborator
+     * @return the name of the collaborator
+     */
+    private String fullName(Employee employee) {
+        return employee.getLastName() + " " + employee.getFirstName();
     }
 
     /**

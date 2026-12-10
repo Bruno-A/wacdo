@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -33,6 +35,9 @@ public class EmployeeService {
 
     /** Number of collaborators displayed on a single page of the list. */
     private static final int PAGE_SIZE = 10;
+
+    /** The log of the business events: the collaborators that are created. */
+    private static final Logger LOGGER = LoggerFactory.getLogger(EmployeeService.class);
 
     private final EmployeeRepository employeeRepository;
 
@@ -176,7 +181,12 @@ public class EmployeeService {
         employee.setAdmin(admin);
         employee.setPassword(hash(trimmedPassword));
 
-        return EmployeeSummary.from(employeeRepository.save(employee));
+        EmployeeSummary created = EmployeeSummary.from(employeeRepository.save(employee));
+
+        LOGGER.info("Collaborator created: {} {} ({})", employee.getLastName(), employee.getFirstName(),
+                employee.getEmail());
+
+        return created;
     }
 
     /**

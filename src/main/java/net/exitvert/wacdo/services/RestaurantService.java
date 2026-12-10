@@ -2,6 +2,8 @@ package net.exitvert.wacdo.services;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,6 +27,9 @@ public class RestaurantService {
 
     /** Number of restaurants displayed on a single page of the list. */
     private static final int PAGE_SIZE = 10;
+
+    /** The log of the business events: the restaurants that are created. */
+    private static final Logger LOGGER = LoggerFactory.getLogger(RestaurantService.class);
 
     private final RestaurantRepository restaurantRepository;
 
@@ -123,7 +128,11 @@ public class RestaurantService {
         restaurant.setPostalCode(trim(postalCode));
         restaurant.setCity(trim(city));
 
-        return RestaurantSummary.from(restaurantRepository.save(restaurant));
+        RestaurantSummary created = RestaurantSummary.from(restaurantRepository.save(restaurant));
+
+        LOGGER.info("Restaurant created: {} in {}", restaurant.getName(), restaurant.getCity());
+
+        return created;
     }
 
     /**
