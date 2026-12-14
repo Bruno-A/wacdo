@@ -155,6 +155,32 @@ class SecurityConfigurationTests {
     }
 
     /**
+     * An unknown page is answered 404 to a connected collaborator: it is neither sent to the
+     * login page nor refused as a screen closed to their role. The rendering of the error page
+     * itself is the work of the servlet container dispatch to {@code /error}, which MockMvc
+     * does not perform.
+     */
+    @Test
+    void answersAnUnknownPageWithNotFound() throws Exception {
+        MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
+
+        mockMvc.perform(get("/restaurantss").session(session))
+                .andExpect(status().isNotFound());
+    }
+
+    /**
+     * The home page is a GET screen: a POST on it, with a CSRF token, is answered 405 to the
+     * administrator, the only role the home page is open to.
+     */
+    @Test
+    void answersAPostOnTheHomePageWithMethodNotAllowed() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(post("/").with(csrf()).session(session))
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    /**
      * The screen of the assignments of a collaborator is open to the collaborators, and it
      * exists: a collaborator who logs in lands on it.
      */
