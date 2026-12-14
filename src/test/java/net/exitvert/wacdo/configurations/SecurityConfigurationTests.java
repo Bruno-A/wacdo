@@ -334,6 +334,40 @@ class SecurityConfigurationTests {
     }
 
     /**
+     * The caches endpoint shows what the application holds in memory: it is reserved to the
+     * administrators, like the loggers endpoint.
+     */
+    @Test
+    void letsAnAdministratorReachTheCachesEndpoint() throws Exception {
+        MockHttpSession session = loginAs(ADMIN_EMAIL, ADMIN_PASSWORD);
+
+        mockMvc.perform(get("/actuator/caches").session(session))
+                .andExpect(status().isOk());
+    }
+
+    /**
+     * A collaborator does not reach the caches endpoint: what the application holds in memory is
+     * an administration matter.
+     */
+    @Test
+    void forbidsACollaboratorToReachTheCachesEndpoint() throws Exception {
+        MockHttpSession session = loginAs(COLLABORATOR_EMAIL, COLLABORATOR_PASSWORD);
+
+        mockMvc.perform(get("/actuator/caches").session(session))
+                .andExpect(status().isForbidden());
+    }
+
+    /**
+     * The caches endpoint stays behind the authentication.
+     */
+    @Test
+    void sendsAnAnonymousVisitorToTheLoginPageFromTheCachesEndpoint() throws Exception {
+        mockMvc.perform(get("/actuator/caches"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    /**
      * Authenticates a collaborator and returns the session holding the authentication.
      *
      * @param email    the email of the collaborator

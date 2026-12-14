@@ -189,13 +189,15 @@ The H2 web console, to inspect the development database from the browser. It is 
 > `DevH2ConsoleSecurityConfiguration` opens it in the `dev` profile only.
 
 ### `spring-boot-starter-actuator`
-Exposes the endpoints of the application under `/actuator`. Two of them are published over
+Exposes the endpoints of the application under `/actuator`. Four of them are published over
 HTTP, and the security rules decide who reaches them:
 
 | Endpoint | Who reaches it | What it answers |
 |---|---|---|
 | `/actuator/health` | everybody, without any credential | the state of the application: `200` when it is up, `503` when it is down |
 | `/actuator/info` | the administrators | the version and the build date of the application |
+| `/actuator/loggers` | the administrators | the level of the loggers, and the change of that level at runtime |
+| `/actuator/caches` | the administrators | the names of the caches and their entries |
 
 The health check is the probe of the container and of any load balancer or reverse proxy: it
 has to answer **without a credential**, otherwise the probe would follow the redirection to the
@@ -211,6 +213,19 @@ The build information comes from the `bootBuildInfo` task of the Spring Boot Gra
 enabled by `springBoot { buildInfo() }` in `build.gradle`: it writes
 `META-INF/build-info.properties` into the jar, and the endpoint answers the artifact, the
 group, the version and the build date of the running application.
+
+### `spring-boot-starter-cache`
+The cache of the application. It brings `spring-context-support`, which holds the
+`ConcurrentMapCacheManager` — the provider Spring Boot picks when no other cache library is on the
+classpath — and `spring-boot-cache`, which holds the auto-configuration of the cache.
+
+The caching itself is enabled by `configurations/CacheConfiguration.java`, and not by the
+application class: the slices of the tests (`@WebMvcTest`) do not load that class, and they have
+no reason to hold a cache.
+
+> In Spring Boot 4 the auto-configuration moved: the package is
+> `org.springframework.boot.cache.autoconfigure`, and the starter is
+> `spring-boot-starter-cache`.
 
 ### `org.postgresql:postgresql` (runtimeOnly)
 The PostgreSQL JDBC driver, needed in stage and production only.
@@ -529,6 +544,34 @@ still finds "DURAND", and the alphabetical order of the listing is unchanged.
 `spring.jpa.open-in-view=false` is set in both profiles. This is deliberate: the interceptor
 that keeps a session open during rendering hides N+1 query problems until they reach production.
 Templates must receive data that is already fetched (join fetch, or a projection).
+
+### The cache of the job positions
+The **titles of the job positions** are cached. Three screens filter on a function — the listing
+of the restaurants, the sheet of a collaborator and the transversal view of the assignments — and
+they all read the same short list of titles. That list only changes when a job position is
+created or renamed.
+
+| | |
+|---|---|
+| Cache | `jobPositionTitles` |
+| Filled by | `JobPositionService.findAllTitles()` — `@Cacheable` |
+| Emptied by | `JobPositionService.create()` and `JobPositionService.update()` — `@CacheEvict` |
+
+Two details are worth remembering.
+
+**The whole cache is emptied, not a single entry.** `@CacheEvict` takes `allEntries = true`: the
+default of Spring Framework 7 is `false`, and it would evict the entry whose key is built from the
+arguments of the write — a key the cache never holds, since the cache holds a single entry, under
+the empty key.
+
+**The cache is filled and emptied after the commit.** `CacheConfiguration` gives the advice of the
+cache the order `0`, so that it wraps the advice of the transaction: a read happening between the
+eviction and the commit would fill the cache with a state the database does not hold yet, and that
+stale value would stay there.
+
+The provider is the **simple** one, a `ConcurrentMapCacheManager` holding the entries in memory:
+the cache belongs to the instance of the application, and it dies with it. The `/actuator/caches`
+endpoint shows its content, and it is reserved to the administrators.
 
 ---
 
@@ -1169,6 +1212,13 @@ that a duplicate name or email is refused — the comparison ignores the case an
 and the deleted rows are left out — and that the password is hashed; the two controller tests
 check the creation button, the form, the validation messages and the redirect.
 
+The **cache** has its own test, `JobPositionCacheTests`: it checks that the titles are served by
+the cache, that the database is not read again while they are cached, and that the two writes
+empty the cache. The cache does not follow the rollback of the transaction of a test — a job
+position created by a test is gone from the database at the end of it, but the list of the titles
+would keep it — so the test classes that read the cached list empty the caches before and after
+every test.
+
 The `@WebMvcTest` slices name the controller they cover (`@WebMvcTest(EmployeeController.class)`).
 A slice that names none loads every controller of the application, and would then require a mock
 for every service of the application.
@@ -1215,3 +1265,4 @@ These are deliberate, and each one is a backlog item:
 | No collaborator can be a manager yet | The `employee` table only knows the `is_admin` boolean | — |
 | The soft deletions are not written | The logical deletion of a restaurant and of a collaborator is not written | 18, 19 |
 | The UI uses Tailwind from a CDN | Requires internet access at runtime | — |
+| The cache is held in memory | The cached titles belong to the instance of the application: they are lost on a restart, and they are not shared between instances | — |

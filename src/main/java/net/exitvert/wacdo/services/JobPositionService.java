@@ -2,6 +2,8 @@ package net.exitvert.wacdo.services;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
@@ -18,6 +20,12 @@ import net.exitvert.wacdo.repositories.JobPositionSpecifications;
  * <p>This layer owns the rules of the domain: how the search criteria combine, how the results
  * are paginated, and what a valid job position is. The controllers only translate an HTTP
  * request into a call to this service, and the repositories only talk to the database.
+ *
+ * <p>The titles of the job positions are cached: the three screens that filter on a function
+ * read them, and they only change when a job position is created or renamed. The two writes
+ * empty the cache, with {@code allEntries = true} — the default of Spring Framework 7 is
+ * {@code false}, and it would evict the entry of the key built from the arguments of the write,
+ * a key the cache never holds.
  */
 @Service
 @Transactional(readOnly = true)
@@ -25,6 +33,9 @@ public class JobPositionService {
 
     /** Number of job positions displayed on a single page of the list. */
     private static final int PAGE_SIZE = 10;
+
+    /** The cache holding the titles of the job positions. */
+    private static final String JOB_POSITION_TITLES_CACHE = "jobPositionTitles";
 
     private final JobPositionRepository jobPositionRepository;
 
@@ -79,8 +90,13 @@ public class JobPositionService {
      * <p>The filter panel of the assignments offers them as a list of choices: the administrator
      * picks the function the listing is filtered on, and the criterion is the title itself.
      *
+     * <p>The list is cached: it is read by the three screens that filter on a function, and it
+     * only changes when a job position is created or renamed. The cache is emptied by those two
+     * writes, so that the list never shows a title the database does not hold any more.
+     *
      * @return the titles of the job positions, sorted by title
      */
+    @Cacheable(JOB_POSITION_TITLES_CACHE)
     public List<String> findAllTitles() {
         return findAll().stream()
                 .map(JobPositionSummary::title)
@@ -109,6 +125,7 @@ public class JobPositionService {
      * @return the created job position
      * @throws DuplicateJobPositionTitleException when the title is already taken
      */
+    @CacheEvict(cacheNames = JOB_POSITION_TITLES_CACHE, allEntries = true)
     @Transactional
     public JobPositionSummary create(String title) {
         String trimmed = trim(title);
@@ -133,6 +150,7 @@ public class JobPositionService {
      * @throws JobPositionNotFoundException      when no job position carries that identifier
      * @throws DuplicateJobPositionTitleException when the title is already taken
      */
+    @CacheEvict(cacheNames = JOB_POSITION_TITLES_CACHE, allEntries = true)
     @Transactional
     public JobPositionSummary update(Long id, String title) {
         JobPosition jobPosition = jobPositionRepository.findById(id)

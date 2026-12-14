@@ -76,6 +76,9 @@ public class SecurityConfiguration {
                         // reserved to the administrators too: the access of the endpoint is
                         // unrestricted by default, so the rule of this chain is what closes it.
                         .requestMatchers("/actuator/loggers", "/actuator/loggers/**").hasRole(Role.ADMIN.name())
+                        // The caches endpoint shows what the application holds in memory: the names
+                        // of the caches and their entries. It is reserved to the administrators.
+                        .requestMatchers("/actuator/caches", "/actuator/caches/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/", "/restaurants/**", "/employees/**", "/job-positions/**").hasRole(Role.ADMIN.name())
                         // The assignments of the whole network belong to the managers, and the
                         // assignments of the collaborator himself to everybody: the hierarchy of

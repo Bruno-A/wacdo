@@ -6,9 +6,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,20 @@ class JobPositionServiceTests {
 
     @Autowired
     private JobPositionRepository jobPositionRepository;
+
+    @Autowired
+    private CacheManager cacheManager;
+
+    /**
+     * The cache does not follow the rollback of the transaction of the test: a job position
+     * created by a test is gone from the database at the end of it, but the list of the titles
+     * would keep it. The caches are emptied before every test, so that the tests read the
+     * database and nothing else.
+     */
+    @BeforeEach
+    void clearTheCaches() {
+        cacheManager.getCacheNames().forEach(name -> cacheManager.getCache(name).clear());
+    }
 
     /**
      * The listing is sorted the French way: "Équipier polyvalent" comes before "Manager de
