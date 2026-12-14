@@ -3,6 +3,7 @@ plugins {
     id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'checkstyle'
+    id 'jacoco'
 }
 
 group = 'net.exitvert'
@@ -56,4 +57,12 @@ checkstyle {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// The coverage report of the tests: HTML to read, XML for the CI tools.
+tasks.named('jacocoTestReport') {
+    reports {
+        xml.required = true
+        html.required = true
+    }
 }

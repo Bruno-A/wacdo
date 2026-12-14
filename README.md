@@ -42,6 +42,7 @@ visible dans l'historique des affectations.
 | Supervision | Spring Boot Actuator | `/actuator/health` (public, pour le conteneur et le reverse proxy) et `/actuator/info` (administrateurs) |
 | Logs | Logback (via Spring Boot) | Sortie console et fichier tourné chaque jour, conservé 7 jours en dev et 14 jours en prod |
 | Build | Gradle 9.8.2 | Wrapper fourni, build reproductible |
+| Couverture | JaCoCo | Rapport de couverture des tests, en HTML et XML |
 
 Le détail des choix et leur justification se trouvent dans
 [`documentation/architecture.md`](documentation/architecture.md).
@@ -139,6 +140,16 @@ Le mécanisme complet, et le piège de la casse des noms de logger, sont décrit
 
 Les tests sont autonomes : H2 est embarqué, Flyway migre le schéma et le jeu de démonstration
 est chargé. Aucun service externe n'est requis.
+
+Pour générer le rapport de couverture des tests (JaCoCo) :
+
+```bash
+./gradlew test jacocoTestReport
+```
+
+Le rapport est écrit dans `build/reports/jacoco/test/` : la version HTML se lit dans
+`html/index.html`, la version XML (`jacocoTestReport.xml`) sert aux outils d'intégration
+continue.
 
 ---
 
