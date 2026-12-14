@@ -71,6 +71,28 @@ public class NavBar {
     }
 
     /**
+     * The screen the brand of the banner leads to, for the role of the connected user.
+     *
+     * <p>It is the landing page of the role, the same screen the user is sent to after logging
+     * in: the home page belongs to the administrators, the search of the assignments to the
+     * managers, and their own assignments to the collaborators. A brand that always pointed to
+     * the home page would send a collaborator to a screen the security rules close to them.
+     *
+     * @return the path of the screen of the brand
+     */
+    public String homePath() {
+        if (role == null) {
+            return "/";
+        }
+
+        return switch (role) {
+            case ADMIN -> "/";
+            case MANAGER -> "/affectations";
+            case COLLAB -> "/my-assignments";
+        };
+    }
+
+    /**
      * Whether the given section is the one currently displayed.
      *
      * <p>A section stays active on its own sub-pages: "/restaurants/12" still highlights

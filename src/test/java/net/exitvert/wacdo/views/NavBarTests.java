@@ -96,4 +96,17 @@ class NavBarTests {
     void offersNoSectionToAVisitor() {
         assertThat(navBar("/", null).sections()).isEmpty();
     }
+
+    /**
+     * The brand leads each role to its landing page: the home page belongs to the
+     * administrators alone, so a brand that always pointed there would send a collaborator to
+     * a screen closed to them.
+     */
+    @Test
+    void leadsTheBrandToTheLandingPageOfEachRole() {
+        assertThat(navBar("/", Role.ADMIN).homePath()).isEqualTo("/");
+        assertThat(navBar("/", Role.MANAGER).homePath()).isEqualTo("/affectations");
+        assertThat(navBar("/", Role.COLLAB).homePath()).isEqualTo("/my-assignments");
+        assertThat(navBar("/", null).homePath()).isEqualTo("/");
+    }
 }

@@ -92,6 +92,46 @@ class HomeControllerTests {
     }
 
     /**
+     * The brand of the banner leads to the home page for an administrator, whose landing page
+     * it is.
+     */
+    @Test
+    void leadsTheBrandToTheHomePageForAnAdministrator() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("<a href=\"/\" class=\"flex items-center gap-3 group\">");
+    }
+
+    /**
+     * The brand of the banner leads a collaborator to their own assignments, not to the home
+     * page closed to them by the security rules.
+     */
+    @Test
+    @WithMockUser(roles = "COLLAB")
+    void leadsTheBrandToTheirOwnAssignmentsForACollaborator() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("<a href=\"/my-assignments\" class=\"flex items-center gap-3 group\">")
+                .doesNotContain("<a href=\"/\" class=\"flex items-center gap-3 group\">");
+    }
+
+    /**
+     * The brand of the banner leads a manager to the search of the assignments of the network,
+     * their landing page.
+     */
+    @Test
+    @WithMockUser(roles = "MANAGER")
+    void leadsTheBrandToTheSearchOfTheAssignmentsForAManager() throws Exception {
+        String html = mockMvc.perform(get("/"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("<a href=\"/affectations\" class=\"flex items-center gap-3 group\">")
+                .doesNotContain("<a href=\"/\" class=\"flex items-center gap-3 group\">");
+    }
+
+    /**
      * A manager reaches the assignments only: the other sections belong to the
      * administrators.
      */

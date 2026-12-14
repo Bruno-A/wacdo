@@ -38,7 +38,10 @@
 
 <header th:fragment="navbar" class="bg-wacdo-red border-b-4 border-wacdo-dark sticky top-0 z-50 px-4 lg:px-8 py-3">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <a th:href="@{/}" class="flex items-center gap-3 group">
+        <!-- The brand leads to the landing page of the connected user, not always to the home
+             page: the home page is reserved to the administrators, so a collaborator would land
+             on a refusal. Without a menu — login screen, error pages — it keeps the home page. -->
+        <a th:href="${nav != null ? nav.homePath() : '/'}" class="flex items-center gap-3 group">
             <!--
                 The mark of the application: the sticker of the tab, drawn once in logo.svg, so
                 that the banner and the footer share the same drawing as the favicon.
