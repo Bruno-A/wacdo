@@ -65,10 +65,68 @@
                 Se connecter
             </button>
         </form>
+
+        <!-- Temporary demo helper, removed after the demonstration: clicking a row fills the
+             login form with the demo account (see the script at the end of the page). -->
+        <div class="mt-6">
+            <h2 class="text-xs font-bold text-wacdo-muted uppercase mb-2">Comptes de démonstration</h2>
+            <table class="w-full table-fixed text-xs">
+                <colgroup>
+                    <col class="w-[22%]">
+                    <col class="w-[50%]">
+                    <col class="w-[28%]">
+                </colgroup>
+                <thead>
+                    <tr class="text-xs font-bold text-wacdo-muted uppercase">
+                        <th scope="col" class="text-left py-1 pr-2">Rôle</th>
+                        <th scope="col" class="text-left py-1 pr-2">Email</th>
+                        <th scope="col" class="text-left py-1">Mot de passe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr tabindex="0" role="button"
+                        aria-label="Remplir le formulaire avec le compte administrateur de démonstration"
+                        data-login data-email="ronald.mcroy@wacdo.fr" data-password="wacdo"
+                        class="cursor-pointer border-t-2 border-wacdo-dark/10 hover:bg-wacdo-yellowLight focus:outline-none focus-visible:ring-2 focus-visible:ring-wacdo-yellow">
+                        <td class="py-1.5 pr-1 font-semibold">Admin</td>
+                        <td class="py-1.5 pr-1 break-all">ronald.mcroy@wacdo.fr</td>
+                        <td class="py-1.5">wacdo</td>
+                    </tr>
+                    <tr tabindex="0" role="button"
+                        aria-label="Remplir le formulaire avec le compte collaborateur de démonstration"
+                        data-login data-email="alice.laitue@wacdo.fr" data-password="collaborateur"
+                        class="cursor-pointer border-t-2 border-wacdo-dark/10 hover:bg-wacdo-yellowLight focus:outline-none focus-visible:ring-2 focus-visible:ring-wacdo-yellow">
+                        <td class="py-1.5 pr-1 font-semibold">Collab</td>
+                        <td class="py-1.5 pr-1 break-all">alice.laitue@wacdo.fr</td>
+                        <td class="py-1.5">collaborateur</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="text-xs text-wacdo-muted mt-2">Cliquez sur un compte pour remplir le formulaire.</p>
+        </div>
     </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<!-- Temporary demo helper, removed after the demonstration: a click (or Enter/Space) on a demo
+     account row fills the login form with that account. -->
+<script>
+    document.querySelectorAll('[data-login]').forEach(function (row) {
+        function fill() {
+            document.getElementById('email').value = row.dataset.email;
+            document.getElementById('password').value = row.dataset.password;
+        }
+
+        row.addEventListener('click', fill);
+        row.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                fill();
+            }
+        });
+    });
+</script>
 
 </body>
 </html>
