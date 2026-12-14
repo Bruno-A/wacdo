@@ -60,7 +60,7 @@ public class NavigationAdvice {
 
         Authentication authentication = currentAuthentication();
 
-        if (authentication == null || !AuthenticatedRole.of(authentication).isPresent()) {
+        if (!AuthenticatedRole.of(authentication).isPresent()) {
             return null;
         }
 

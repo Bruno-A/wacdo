@@ -8,22 +8,10 @@ package net.exitvert.wacdo.services;
  */
 public class EmployeeNotFoundException extends RuntimeException {
 
-    private final Long id;
-
     /**
      * @param id the identifier of the collaborator that could not be found
      */
     public EmployeeNotFoundException(Long id) {
         super("Aucun collaborateur ne porte l’identifiant " + id);
-        this.id = id;
-    }
-
-    /**
-     * The identifier of the collaborator that could not be found.
-     *
-     * @return the identifier of the collaborator that could not be found
-     */
-    public Long getId() {
-        return id;
     }
 }

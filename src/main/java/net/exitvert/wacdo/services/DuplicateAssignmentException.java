@@ -12,10 +12,6 @@ package net.exitvert.wacdo.services;
  */
 public class DuplicateAssignmentException extends RuntimeException {
 
-    private final String employeeName;
-
-    private final String restaurantName;
-
     /**
      * Builds the exception of a collaborator who already holds an assignment on that period.
      *
@@ -25,25 +21,5 @@ public class DuplicateAssignmentException extends RuntimeException {
     public DuplicateAssignmentException(String employeeName, String restaurantName) {
         super("Le collaborateur « " + employeeName + " » a déjà une affectation dans le restaurant « "
                 + restaurantName + " » sur cette période.");
-        this.employeeName = employeeName;
-        this.restaurantName = restaurantName;
-    }
-
-    /**
-     * The name of the collaborator who already holds an assignment.
-     *
-     * @return the name of the collaborator
-     */
-    public String getEmployeeName() {
-        return employeeName;
-    }
-
-    /**
-     * The name of the restaurant the collaborator already holds an assignment in.
-     *
-     * @return the name of the restaurant
-     */
-    public String getRestaurantName() {
-        return restaurantName;
     }
 }

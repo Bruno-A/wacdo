@@ -8,10 +8,6 @@ package net.exitvert.wacdo.services;
  */
 public class ClosedAssignmentException extends RuntimeException {
 
-    private final String employeeName;
-
-    private final String restaurantName;
-
     /**
      * Builds the exception of an assignment that is over.
      *
@@ -21,25 +17,5 @@ public class ClosedAssignmentException extends RuntimeException {
     public ClosedAssignmentException(String employeeName, String restaurantName) {
         super("L’affectation de « " + employeeName + " » dans le restaurant « " + restaurantName
                 + " » est terminée : elle n’est plus modifiable.");
-        this.employeeName = employeeName;
-        this.restaurantName = restaurantName;
-    }
-
-    /**
-     * The name of the collaborator the assignment belongs to.
-     *
-     * @return the name of the collaborator
-     */
-    public String getEmployeeName() {
-        return employeeName;
-    }
-
-    /**
-     * The name of the restaurant the collaborator was assigned to.
-     *
-     * @return the name of the restaurant
-     */
-    public String getRestaurantName() {
-        return restaurantName;
     }
 }

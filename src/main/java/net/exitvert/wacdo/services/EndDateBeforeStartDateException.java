@@ -19,10 +19,6 @@ public class EndDateBeforeStartDateException extends RuntimeException {
     /** The format of a date in a message: the French one, like everywhere else. */
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private final LocalDate startDate;
-
-    private final LocalDate endDate;
-
     /**
      * Builds the exception of an assignment that ends before it starts.
      *
@@ -32,25 +28,5 @@ public class EndDateBeforeStartDateException extends RuntimeException {
     public EndDateBeforeStartDateException(LocalDate startDate, LocalDate endDate) {
         super("La date de fin (" + DATE_FORMAT.format(endDate) + ") ne peut pas précéder la date de début ("
                 + DATE_FORMAT.format(startDate) + ").");
-        this.startDate = startDate;
-        this.endDate = endDate;
-    }
-
-    /**
-     * The day the collaborator joined the restaurant.
-     *
-     * @return the start date of the assignment
-     */
-    public LocalDate getStartDate() {
-        return startDate;
-    }
-
-    /**
-     * The day the collaborator left the restaurant.
-     *
-     * @return the end date of the assignment
-     */
-    public LocalDate getEndDate() {
-        return endDate;
     }
 }

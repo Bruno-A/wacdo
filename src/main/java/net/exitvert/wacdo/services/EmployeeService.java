@@ -267,7 +267,7 @@ public class EmployeeService {
      *                        none
      */
     private void checkAdminHasAPassword(boolean admin, String password, String currentPassword) {
-        if (admin && password.isEmpty() && (currentPassword == null || currentPassword.isEmpty())) {
+        if (admin && password.isEmpty() && currentPassword == null) {
             throw new MissingAdminPasswordException();
         }
     }
@@ -359,11 +359,11 @@ public class EmployeeService {
      * "ÉLOÏSE". The {@link Locale#ROOT} locale is used on purpose: the Turkish one would turn
      * the dotless i into another letter.
      *
-     * @param text the text to put in upper case
-     * @return the text in upper case, empty when the text is {@code null}
+     * @param text the text to put in upper case, already trimmed
+     * @return the text in upper case
      */
     private static String upperCase(String text) {
-        return text == null ? "" : text.toUpperCase(Locale.ROOT);
+        return text.toUpperCase(Locale.ROOT);
     }
 
     /**

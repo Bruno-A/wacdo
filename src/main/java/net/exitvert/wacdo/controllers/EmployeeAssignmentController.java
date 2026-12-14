@@ -29,7 +29,6 @@ import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EndDateBeforeStartDateException;
 import net.exitvert.wacdo.services.JobPositionNotFoundException;
 import net.exitvert.wacdo.services.JobPositionService;
-import net.exitvert.wacdo.services.MissingStartDateException;
 import net.exitvert.wacdo.services.RestaurantNotFoundException;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.StartDateBeforeHireDateException;
@@ -129,9 +128,6 @@ public class EmployeeAssignmentController {
             return creationForm(employeeId, form, model);
         } catch (JobPositionNotFoundException exception) {
             bindingResult.rejectValue("jobPositionId", "notFound", exception.getMessage());
-            return creationForm(employeeId, form, model);
-        } catch (MissingStartDateException exception) {
-            bindingResult.rejectValue("startDate", "required", exception.getMessage());
             return creationForm(employeeId, form, model);
         } catch (StartDateBeforeHireDateException exception) {
             bindingResult.rejectValue("startDate", "beforeHireDate", exception.getMessage());
