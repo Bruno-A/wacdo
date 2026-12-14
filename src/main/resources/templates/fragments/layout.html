@@ -41,7 +41,7 @@
         <!-- The brand leads to the landing page of the connected user, not always to the home
              page: the home page is reserved to the administrators, so a collaborator would land
              on a refusal. Without a menu — login screen, error pages — it keeps the home page. -->
-        <a th:href="${nav != null ? nav.homePath() : '/'}" class="flex items-center gap-3 group">
+        <a th:href="${nav != null ? nav.homePath() : '/'}" class="flex items-center gap-3 group shrink-0">
             <!--
                 The mark of the application: the sticker of the tab, drawn once in logo.svg, so
                 that the banner and the footer share the same drawing as the favicon.
@@ -58,7 +58,7 @@
             so the navigation advice does not build it for them. It is absent from the login
             screen too, which only offers the brand and the login form.
         -->
-        <nav th:if="${nav != null}" class="flex flex-wrap items-center gap-2 sm:gap-4">
+        <nav th:if="${nav != null}" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 sm:flex-1 sm:min-w-0 sm:self-start">
             <a th:each="section : ${nav.sections()}" th:href="${section.path()}" th:text="${section.label()}"
                th:classappend="${nav.isActive(section)} ? 'bg-wacdo-yellow' : 'bg-white hover:bg-orange-50'"
                class="text-wacdo-dark cartoon-border font-bold px-4 py-2 rounded-xl cartoon-shadow-sm cartoon-button text-sm transition-all">
@@ -66,19 +66,27 @@
         </nav>
 
         <!--
-            The connected user and the logout button. The logout is a POST form: Spring
-            Security only accepts a POST on /logout, and the CSRF token has to be sent
-            along with it.
+            The connected user and the logout button, stacked: the icon button on top, the
+            email below it. Beside the button, the email took the width the menu needs, and
+            when the menu wrapped on two rows the button ended up centred between them,
+            aligned with neither. The logout is an icon alone — the power symbol anyone
+            reads as “switch off” — with its label on hover (title) and for screen readers
+            (visually hidden text). It stays a POST form: Spring Security only accepts a
+            POST on /logout, and the CSRF token has to be sent along with it.
         -->
-        <div th:if="${connectedUser != null}" class="flex items-center gap-3">
-            <span th:text="${connectedUser}"
-                  class="hidden sm:block text-white text-xs font-semibold opacity-90"></span>
+        <div th:if="${connectedUser != null}" class="flex flex-col items-center gap-1 shrink-0 sm:self-start">
             <form th:action="@{/logout}" method="post">
-                <button type="submit"
-                        class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-3 py-2 rounded-xl border-2 border-wacdo-dark cartoon-shadow-sm cartoon-button transition-all text-xs">
-                    Déconnexion
+                <button type="submit" title="Déconnexion"
+                        class="bg-white hover:bg-wacdo-yellow text-wacdo-dark font-bold px-2.5 py-2 rounded-xl cartoon-border cartoon-shadow-sm cartoon-button transition-all text-xs flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false" class="h-5 w-5">
+                        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                        <line x1="12" y1="2" x2="12" y2="12"></line>
+                    </svg>
+                    <span class="sr-only">Déconnexion</span>
                 </button>
             </form>
+            <span th:text="${connectedUser}"
+                  class="hidden sm:block text-white text-xs font-semibold opacity-90 text-center"></span>
         </div>
     </div>
 </header>

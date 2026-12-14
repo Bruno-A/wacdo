@@ -156,6 +156,21 @@ class RestaurantControllerTests {
     }
 
     /**
+     * The logout button is the power icon alone, the email below it: beside the button, the
+     * email took the width the menu needs, and the button ended up centred between the two
+     * rows of a wrapped menu, aligned with neither.
+     */
+    @Test
+    void offersAnIconLogoutButtonAboveTheEmail() throws Exception {
+        givenRestaurants("WacDO Paris - Bastille");
+
+        String html = mockMvc.perform(get("/restaurants"))
+                .andReturn().getResponse().getContentAsString();
+
+        MenuAssertions.assertLogoutButtonSitsAboveTheEmail(html);
+    }
+
+    /**
      * The input must not be nested inside another element: an input wrapped in a div loses its
      * "textbox" role in the accessibility tree, and screen readers stop announcing it as a field.
      * The label, the input and the reset link must therefore be siblings.

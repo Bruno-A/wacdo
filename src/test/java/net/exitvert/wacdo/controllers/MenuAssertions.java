@@ -55,6 +55,26 @@ final class MenuAssertions {
     }
 
     /**
+     * Asserts that the logout button is the power icon alone, with the email below it.
+     *
+     * <p>Beside the button, the email took the width the menu needs; on a narrow screen the
+     * menu wraps on two rows and a button centred between them aligns with neither row. The
+     * label of the icon button is carried by its {@code title} and by a visually hidden text,
+     * so that screen readers announce it too.
+     *
+     * @param html the rendered page
+     */
+    public static void assertLogoutButtonSitsAboveTheEmail(String html) {
+        assertThat(html).contains("title=\"Déconnexion\"");
+        assertThat(html).contains("<span class=\"sr-only\">Déconnexion</span>");
+
+        Matcher matcher = Pattern.compile(
+                "title=\"Déconnexion\".*</form>\\s*<span[^>]*class=\"hidden sm:block", Pattern.DOTALL)
+                .matcher(html);
+        assertThat(matcher.find()).isTrue();
+    }
+
+    /**
      * The opening tag of the menu link carrying the given label.
      *
      * @param html  the rendered page

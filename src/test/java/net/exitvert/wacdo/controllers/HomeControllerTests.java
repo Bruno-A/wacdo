@@ -100,7 +100,7 @@ class HomeControllerTests {
         String html = mockMvc.perform(get("/"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(html).contains("<a href=\"/\" class=\"flex items-center gap-3 group\">");
+        assertThat(html).contains("<a href=\"/\" class=\"flex items-center gap-3 group shrink-0\">");
     }
 
     /**
@@ -113,8 +113,8 @@ class HomeControllerTests {
         String html = mockMvc.perform(get("/"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(html).contains("<a href=\"/my-assignments\" class=\"flex items-center gap-3 group\">")
-                .doesNotContain("<a href=\"/\" class=\"flex items-center gap-3 group\">");
+        assertThat(html).contains("<a href=\"/my-assignments\" class=\"flex items-center gap-3 group shrink-0\">")
+                .doesNotContain("<a href=\"/\" class=\"flex items-center gap-3 group shrink-0\">");
     }
 
     /**
@@ -127,8 +127,8 @@ class HomeControllerTests {
         String html = mockMvc.perform(get("/"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(html).contains("<a href=\"/affectations\" class=\"flex items-center gap-3 group\">")
-                .doesNotContain("<a href=\"/\" class=\"flex items-center gap-3 group\">");
+        assertThat(html).contains("<a href=\"/affectations\" class=\"flex items-center gap-3 group shrink-0\">")
+                .doesNotContain("<a href=\"/\" class=\"flex items-center gap-3 group shrink-0\">");
     }
 
     /**
