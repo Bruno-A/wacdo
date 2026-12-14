@@ -57,12 +57,53 @@ checkstyle {
 
 tasks.named('test') {
     useJUnitPlatform()
+
+    // The entry point and the exceptions carry no behaviour to cover: the entry point only
+    // starts the application, and an exception only builds its message.
+    jacoco {
+        excludes = [
+                '**/WacdoApplication',
+                '**/services/*Exception'
+        ]
+    }
 }
 
-// The coverage report of the tests: HTML to read, XML for the CI tools.
+// The coverage report of the tests: HTML to read, XML for the CI tools. The entry point and
+// the exceptions excluded above are left out here too, or the report would count them as
+// entirely uncovered.
 tasks.named('jacocoTestReport') {
+    classDirectories.setFrom(sourceSets.main.output.asFileTree.matching {
+        exclude '**/WacdoApplication.class'
+        exclude '**/services/*Exception.class'
+    })
     reports {
         xml.required = true
         html.required = true
     }
+}
+
+// The build fails when the coverage of the tests drops below the thresholds.
+tasks.named('jacocoTestCoverageVerification') {
+    classDirectories.setFrom(sourceSets.main.output.asFileTree.matching {
+        exclude '**/WacdoApplication.class'
+        exclude '**/services/*Exception.class'
+    })
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.90
+            }
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.90
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
 }
