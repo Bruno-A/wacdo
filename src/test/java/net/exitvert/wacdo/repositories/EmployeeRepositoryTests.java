@@ -250,4 +250,17 @@ class EmployeeRepositoryTests {
                 .extracting(Employee::getEmail)
                 .doesNotContain("enposte.test@wacdo.fr");
     }
+
+    /**
+     * Without a restaurant, the criterion that leaves aside the collaborators in post in that
+     * restaurant leaves everybody in: it is the criterion of calling screens that do not choose
+     * a restaurant.
+     */
+    @Test
+    void leavesEveryCollaboratorWhenNoRestaurantIsGiven() {
+        Specification<Employee> filters = EmployeeSpecifications.notDeleted()
+                .and(EmployeeSpecifications.notAssignedTo(null, LocalDate.now()));
+
+        assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 20))).hasSize(15);
+    }
 }

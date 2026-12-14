@@ -636,6 +636,20 @@ class EmployeeControllerTests {
     }
 
     /**
+     * An edition sent with a missing field is refused before the service is called: the form
+     * is displayed again with the reason under the field.
+     */
+    @Test
+    void refusesAnEditionWithAMissingField() throws Exception {
+        String html = render(post("/employees/2").with(csrf())
+                        .param("lastName", "LAITUE")
+                        .param("firstName", "Alice")
+                        .param("hireDate", "2019-05-13"));
+
+        assertThat(html).contains("L’email du collaborateur est obligatoire");
+    }
+
+    /**
      * The email of another collaborator is refused: the reason is displayed under the field.
      */
     @Test

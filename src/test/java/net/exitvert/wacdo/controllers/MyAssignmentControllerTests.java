@@ -211,4 +211,15 @@ class MyAssignmentControllerTests {
         mockMvc.perform(get("/my-assignments"))
                 .andExpect(status().is4xxClientError());
     }
+
+    /**
+     * The screen reads the identifier of the connected collaborator in the session: an
+     * authenticated user who is not a collaborator of the application has no identifier to
+     * read, and the screen is refused.
+     */
+    @Test
+    void refusesAUserWhoIsNotACollaboratorPrincipal() throws Exception {
+        mockMvc.perform(get("/my-assignments").with(user("alice.laitue@wacdo.fr").roles("COLLAB")))
+                .andExpect(status().isForbidden());
+    }
 }

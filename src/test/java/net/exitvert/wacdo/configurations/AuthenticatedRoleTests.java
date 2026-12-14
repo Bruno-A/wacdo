@@ -43,6 +43,14 @@ class AuthenticatedRoleTests {
     }
 
     @Test
+    void readsTheRoleFromAnAuthorityWithoutThePrefix() {
+        var authentication = new UsernamePasswordAuthenticationToken("ronald.mcroy@wacdo.fr", "wacdo",
+                List.of(new SimpleGrantedAuthority("ADMIN")));
+
+        assertThat(AuthenticatedRole.of(authentication)).contains(Role.ADMIN);
+    }
+
+    @Test
     void readsNoRoleFromAnAuthorityThatNamesNoRole() {
         var authentication = new UsernamePasswordAuthenticationToken("alice.laitue@wacdo.fr", "wacdo",
                 List.of(new SimpleGrantedAuthority("ROLE_SOMETHING_ELSE")));

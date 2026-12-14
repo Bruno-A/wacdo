@@ -29,18 +29,20 @@ import org.springframework.web.util.HtmlUtils;
 
 import net.exitvert.wacdo.configurations.TimeConfiguration;
 import net.exitvert.wacdo.models.AssignmentState;
+import net.exitvert.wacdo.services.AssignmentNotFoundException;
 import net.exitvert.wacdo.services.AssignmentService;
 import net.exitvert.wacdo.services.AssignmentSummary;
+import net.exitvert.wacdo.services.ClosedAssignmentException;
 import net.exitvert.wacdo.services.DuplicateAssignmentException;
 import net.exitvert.wacdo.services.EditableAssignment;
 import net.exitvert.wacdo.services.EmployeeDetail;
+import net.exitvert.wacdo.services.EmployeeNotFoundException;
 import net.exitvert.wacdo.services.EmployeeService;
 import net.exitvert.wacdo.services.EmployeeUserDetailsService;
 import net.exitvert.wacdo.services.EndDateBeforeStartDateException;
 import net.exitvert.wacdo.services.JobPositionNotFoundException;
 import net.exitvert.wacdo.services.JobPositionService;
 import net.exitvert.wacdo.services.JobPositionSummary;
-import net.exitvert.wacdo.services.MissingStartDateException;
 import net.exitvert.wacdo.services.RestaurantNotFoundException;
 import net.exitvert.wacdo.services.RestaurantService;
 import net.exitvert.wacdo.services.RestaurantSummary;
@@ -187,9 +189,6 @@ class EmployeeAssignmentControllerTests {
     void refusesAMissingStartDate() throws Exception {
         givenANewAssignmentForm();
 
-        when(assignmentService.create(any(), any(), any(), any()))
-                .thenThrow(new MissingStartDateException());
-
         String html = render(post("/employees/2/assignments").with(csrf())
                         .param("restaurantId", "4")
                         .param("jobPositionId", "1"));
@@ -298,6 +297,123 @@ class EmployeeAssignmentControllerTests {
                 .andReturn().getResponse().getContentAsString();
 
         assertThat(html).contains("ne peut pas précéder la date de début");
+    }
+
+    /**
+     * An edition sent with a missing field is refused before the service is called: the form is
+     * displayed again with the reason under the field.
+     */
+    @Test
+    void refusesAnEditionWithAMissingField() throws Exception {
+        givenAnAssignment();
+
+        String html = mockMvc.perform(post("/employees/2/assignments/10").with(csrf())
+                        .param("startDate", "2026-02-01"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("assignments/edit"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("La fonction est obligatoire");
+    }
+
+    /**
+     * A job position that does not exist cannot be taken by the edition: the reason is
+     * displayed under the field.
+     */
+    @Test
+    void refusesToEditWithAnUnknownJobPosition() throws Exception {
+        givenAnAssignment();
+
+        when(assignmentService.edit(any(), any(), any(), any(), any()))
+                .thenThrow(new JobPositionNotFoundException(99L));
+
+        String html = mockMvc.perform(post("/employees/2/assignments/10").with(csrf())
+                        .param("jobPositionId", "99")
+                        .param("startDate", "2026-02-01"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("Aucune fonction ne porte l’identifiant 99");
+    }
+
+    /**
+     * The edited assignment cannot start before the hire date of the collaborator: the reason
+     * is displayed under the field.
+     */
+    @Test
+    void refusesToEditBeforeTheHireDate() throws Exception {
+        givenAnAssignment();
+
+        when(assignmentService.edit(any(), any(), any(), any(), any()))
+                .thenThrow(new StartDateBeforeHireDateException(LocalDate.of(2020, 1, 1), "DURAND Camille",
+                        LocalDate.of(2021, 3, 15)));
+
+        String html = mockMvc.perform(post("/employees/2/assignments/10").with(csrf())
+                        .param("jobPositionId", "1")
+                        .param("startDate", "2020-01-01"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("ne peut pas précéder la date d’embauche");
+    }
+
+    /**
+     * The edited assignment cannot overlap another one of the collaborator in the same
+     * restaurant: the reason is displayed under the field.
+     */
+    @Test
+    void refusesToEditOverAnotherAssignment() throws Exception {
+        givenAnAssignment();
+
+        when(assignmentService.edit(any(), any(), any(), any(), any()))
+                .thenThrow(new DuplicateAssignmentException("DURAND Camille", "WacDO Paris - Bastille"));
+
+        String html = mockMvc.perform(post("/employees/2/assignments/10").with(csrf())
+                        .param("jobPositionId", "1")
+                        .param("startDate", "2026-02-01"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("a déjà une affectation dans le restaurant");
+    }
+
+    /**
+     * An assignment that does not exist has no edition screen: the client is told that the page
+     * does not exist.
+     */
+    @Test
+    void answersNotFoundForAnUnknownAssignment() throws Exception {
+        when(assignmentService.findEditable(2L, 99L)).thenThrow(new AssignmentNotFoundException(99L));
+
+        mockMvc.perform(get("/employees/2/assignments/99/edit"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"))
+                .andExpect(content().string(Matchers.containsString("404 — Page introuvable")));
+    }
+
+    /**
+     * An assignment that is over is the history of the collaborator: it has no edition screen
+     * either.
+     */
+    @Test
+    void answersNotFoundForAClosedAssignment() throws Exception {
+        when(assignmentService.findEditable(2L, 10L))
+                .thenThrow(new ClosedAssignmentException("DURAND Camille", "WacDO Paris - Bastille"));
+
+        mockMvc.perform(get("/employees/2/assignments/10/edit"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"))
+                .andExpect(content().string(Matchers.containsString("404 — Page introuvable")));
+    }
+
+    /**
+     * A collaborator that does not exist has no assignment screen.
+     */
+    @Test
+    void answersNotFoundForAnUnknownCollaborator() throws Exception {
+        when(employeeService.findById(999L)).thenThrow(new EmployeeNotFoundException(999L));
+
+        mockMvc.perform(get("/employees/999/assignments/new"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"))
+                .andExpect(content().string(Matchers.containsString("404 — Page introuvable")));
     }
 
     /**

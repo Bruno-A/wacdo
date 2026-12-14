@@ -909,6 +909,133 @@ class AssignmentServiceTests {
     }
 
     /**
+     * The assignment handed to the edition screen carries the collaborator and the restaurant it
+     * belongs to, and the fields the administrator changes.
+     */
+    @Test
+    void returnsTheEditableAssignment() {
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurantId("WacDO Lille - Vieux-Lille"));
+
+        EditableAssignment editable = assignmentService.findEditable(frite.getId(), assignment.getId());
+
+        assertThat(editable.id()).isEqualTo(assignment.getId());
+        assertThat(editable.employeeName()).isEqualTo("FRITE Julie");
+        assertThat(editable.restaurantName()).isEqualTo("WacDO Lille - Vieux-Lille");
+        assertThat(editable.jobPositionId()).isEqualTo(assignment.getJobPosition().getId());
+        assertThat(editable.jobPositionTitle()).isEqualTo(assignment.getJobPosition().getTitle());
+        assertThat(editable.startDate()).isEqualTo(LocalDate.of(2023, 9, 1));
+        assertThat(editable.endDate()).isEqualTo(LocalDate.now().plusMonths(3).minusDays(1));
+        assertThat(editable.state()).isEqualTo(AssignmentState.ONGOING);
+    }
+
+    /**
+     * An assignment that does not exist has no edition screen.
+     */
+    @Test
+    void refusesAnUnknownEditableAssignment() {
+        assertThatThrownBy(() -> assignmentService.findEditable(employeeOf("LAITUE").getId(), 999999L))
+                .isInstanceOf(AssignmentNotFoundException.class);
+    }
+
+    /**
+     * The assignment of another collaborator does not exist for the one whose screen asked for
+     * it: the identifier of the collaborator is part of the rule.
+     */
+    @Test
+    void refusesTheEditableAssignmentOfAnotherCollaborator() {
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurantId("WacDO Lille - Vieux-Lille"));
+
+        assertThatThrownBy(() -> assignmentService.findEditable(employeeOf("LAITUE").getId(), assignment.getId()))
+                .isInstanceOf(AssignmentNotFoundException.class);
+    }
+
+    /**
+     * An assignment that is over is the history of the collaborator: it has no edition screen
+     * either.
+     */
+    @Test
+    void refusesAnEndedEditableAssignment() {
+        Employee alice = employeeOf("LAITUE");
+        Assignment assignment = assignmentOf(alice, restaurantId("WacDO Lille - Vieux-Lille"));
+
+        assertThatThrownBy(() -> assignmentService.findEditable(alice.getId(), assignment.getId()))
+                .isInstanceOf(ClosedAssignmentException.class);
+    }
+
+    /**
+     * An assignment that does not exist cannot be edited.
+     */
+    @Test
+    void refusesToEditAnUnknownAssignment() {
+        assertThatThrownBy(() -> assignmentService.edit(employeeOf("FRITE").getId(), 999999L, jobPositionId(),
+                LocalDate.of(2026, 1, 1), null))
+                .isInstanceOf(AssignmentNotFoundException.class);
+    }
+
+    /**
+     * A job position that does not exist cannot be taken by the edition.
+     */
+    @Test
+    void refusesToEditWithAnUnknownJobPosition() {
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurantId("WacDO Lille - Vieux-Lille"));
+
+        assertThatThrownBy(() -> assignmentService.edit(frite.getId(), assignment.getId(), 999999L,
+                assignment.getStartDate(), null))
+                .isInstanceOf(JobPositionNotFoundException.class);
+    }
+
+    /**
+     * The edited assignment cannot be moved before the hire date of the collaborator.
+     */
+    @Test
+    void refusesToEditBeforeTheHireDate() {
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurantId("WacDO Lille - Vieux-Lille"));
+
+        assertThatThrownBy(() -> assignmentService.edit(frite.getId(), assignment.getId(),
+                assignment.getJobPosition().getId(), LocalDate.of(2020, 1, 1), null))
+                .isInstanceOf(StartDateBeforeHireDateException.class);
+    }
+
+    /**
+     * Extending an assignment over a later one of the same collaborator in the same restaurant
+     * would put him twice in the team.
+     */
+    @Test
+    void refusesToEditOverAnotherAssignment() {
+        Long restaurant = restaurantId("WacDO Lille - Vieux-Lille");
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurant);
+
+        Restaurant lille = restaurantRepository.findById(restaurant).orElseThrow();
+        JobPosition jobPosition = jobPositionRepository.findById(jobPositionId()).orElseThrow();
+        assignmentRepository.saveAndFlush(assignment(frite, lille, jobPosition,
+                LocalDate.now().plusMonths(6), null));
+
+        assertThatThrownBy(() -> assignmentService.edit(frite.getId(), assignment.getId(),
+                assignment.getJobPosition().getId(), assignment.getStartDate(), LocalDate.now().plusYears(1)))
+                .isInstanceOf(DuplicateAssignmentException.class);
+    }
+
+    /**
+     * An edition without an end date keeps the assignment open.
+     */
+    @Test
+    void editsAnAssignmentWithoutAnEndDate() {
+        Employee frite = employeeOf("FRITE");
+        Assignment assignment = assignmentOf(frite, restaurantId("WacDO Lille - Vieux-Lille"));
+
+        assignmentService.edit(frite.getId(), assignment.getId(), assignment.getJobPosition().getId(),
+                assignment.getStartDate(), null);
+
+        Assignment saved = assignmentRepository.findById(assignment.getId()).orElseThrow();
+        assertThat(saved.getEndDate()).isNull();
+    }
+
+    /**
      * The assignment of a collaborator in a restaurant.
      *
      * @param employee     the collaborator

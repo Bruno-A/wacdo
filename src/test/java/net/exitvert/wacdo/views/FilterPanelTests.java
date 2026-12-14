@@ -117,6 +117,22 @@ class FilterPanelTests {
     }
 
     /**
+     * A blank or absent value applies nothing: the criterion stays out of the URL.
+     */
+    @Test
+    void doesNotApplyABlankOrNullCriterion() {
+        Map<String, String> criteria = new LinkedHashMap<>();
+        criteria.put("name", "Bastille");
+        criteria.put("available", "  ");
+
+        FilterPanel panel = new FilterPanel("/employees", criteria);
+
+        assertThat(panel.hasValue("available")).isFalse();
+        assertThat(panel.urlWith("city", " ")).isEqualTo("/employees?name=Bastille");
+        assertThat(panel.urlWith("city", null)).isEqualTo("/employees?name=Bastille");
+    }
+
+    /**
      * The criterion that is dropped is the one the "all the collaborators" link carries: the other
      * ones are kept.
      */
