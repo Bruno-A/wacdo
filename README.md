@@ -38,7 +38,7 @@ visible dans l'historique des affectations.
 | Persistance | Spring Data JPA + Hibernate 7 | Repositories et requêtes de pagination générées |
 | Schéma | Flyway 12 | Le schéma est versionné en SQL, jamais créé par l'ORM |
 | Interface | Thymeleaf + Tailwind (CDN) | Pages HTML rendues côté serveur, sans JavaScript métier |
-| Sécurité | BCrypt (`spring-security-crypto`) | Hachage des mots de passe, en attente du module d'authentification |
+| Sécurité | BCrypt (`spring-security-crypto`) | Hachage des mots de passe et authentification par email et mot de passe |
 | Supervision | Spring Boot Actuator | `/actuator/health` (public, pour le conteneur et le reverse proxy) et `/actuator/info` (administrateurs) |
 | Logs | Logback (via Spring Boot) | Sortie console et fichier tourné chaque jour, conservé 7 jours en dev et 14 jours en prod |
 | Build | Gradle 9.8.2 | Wrapper fourni, build reproductible |
@@ -228,21 +228,15 @@ DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacd
 
 ## État d'avancement
 
-Le projet est en cours de développement. Sur les 19 user stories du backlog, la liste des
-restaurants (story 3), la création d'un restaurant (story 4), la liste des collaborateurs
-(story 10), la création d'un collaborateur (story 12), la liste des fonctions (story 8) et la
-création et l'édition d'une fonction (story 9) sont terminées, et le menu principal (story 2)
-est partiellement en place.
+Le projet est en cours de développement. Sur les 19 user stories du backlog, 17 sont
+terminées : l'authentification (story 1) et le menu principal (story 2), les restaurants
+(stories 3 à 6), les fonctions (stories 8 et 9), les collaborateurs (stories 10 à 14) et
+les affectations (stories 7, 15, 16 et 17). Restent à implémenter la suppression logique
+d'un restaurant (story 18) et celle d'un collaborateur (story 19).
 Le détail est dans [`documentation/backlog-trace.md`](documentation/backlog-trace.md).
-
-> **Avant toute mise en ligne publique**, l'authentification (stories 1 et 2) doit être
-> implémentée : l'application est actuellement accessible sans aucune authentification.
 
 ---
 
 ## Licence
 
 Le code source est distribué sous licence [MIT](LICENSE) — Copyright (c) 2026 Bruno Arliguy.
-
-Les fichiers du dossier `documentation/reference/` (backlog, diagramme de classes et maquette
-d'interface) font partie de ce dépôt et sont couverts par la même licence.
