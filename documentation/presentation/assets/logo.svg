@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="WacDO">
+  <title>WacDO</title>
+  <!-- The mark of the application: the sticker of the favicon on a light tile, so that it keeps
+       its dark outline and stays legible on the red banner and on the dark footer. -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="#FFF8EC" stroke="#2B1810" stroke-width="3"/>
+
+  <!-- The fries, drawn first so that the box hides their bottom. -->
+  <g fill="#F5A623" stroke="#2B1810" stroke-width="3" stroke-linejoin="round">
+    <rect x="17.5" y="9" width="9" height="24" rx="3"/>
+    <rect x="27.5" y="5" width="9" height="28" rx="3"/>
+    <rect x="37.5" y="11" width="9" height="22" rx="3"/>
+  </g>
+
+  <!-- The box of fries. -->
+  <path d="M10 27 H54 L47 56 H17 Z" fill="#FFD166" stroke="#2B1810" stroke-width="3.5"
+        stroke-linejoin="round"/>
+  <!-- The red stripe of the bucket. -->
+  <path d="M12.4 36 H51.6 L50.6 41 H13.4 Z" fill="#C8281E"/>
+</svg>
