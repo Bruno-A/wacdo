@@ -157,7 +157,7 @@ few others; PostgreSQL needs this extra artifact. Without it, Flyway starts and 
 
 ### `spring-boot-starter-security`
 The security of the application: the filter chain, the form login, the CSRF protection and the
-password encoding. It replaces `spring-security-crypto`, which it pulls in transitively.
+password encoding. It pulls in `spring-security-crypto` transitively.
 
 > Boot 4 starter name: `spring-boot-starter-security`, not `spring-security-boot-starter`.
 
@@ -170,7 +170,8 @@ Three classes carry the whole configuration, in `net.exitvert.wacdo.configuratio
 | `DevH2ConsoleSecurityConfiguration` | the H2 console, in the `dev` profile only |
 
 ### `spring-security-crypto`
-Pulled in transitively by the starter. It provides the `BCryptPasswordEncoder`, which hashes the
+Declared explicitly in `build.gradle`, even though the security starter already brings it
+transitively, because the application uses its `BCryptPasswordEncoder` directly: it hashes the
 collaborator passwords and compares them with the hash stored in `employee.password`.
 
 > The encoder bean is a plain `BCryptPasswordEncoder`, **not** the delegating one of Spring
@@ -868,8 +869,8 @@ the fields, the error messages and the two buttons — **« Enregistrer »** and
 creation and the edition: the controller tells it, through the `editing` model attribute, which
 one it is, and which URL the form posts to. The restaurant template serves the two as well,
 since the story 6, and it takes the URL of the *Annuler* button from a `cancel` attribute: the
-creation goes back to the listing, the edition to the restaurant. The collaborator screen only
-creates a row for now, so its template carries the creation only.
+creation goes back to the listing, the edition to the restaurant. The collaborator template
+serves both the creation and the edition, like the job position and restaurant templates.
 
 Each listing offers the button that opens its creation form — **« + Nouvelle fonction »**,
 **« + Nouveau restaurant »** and **« + Nouveau collaborateur »** — and the listing displays the
@@ -997,8 +998,6 @@ assignments, and a manager reaches the assignments and his own ones. The role of
 user is read once, in `configurations/AuthenticatedRole.java`, which is the only place that
 understands the `ROLE_` prefix of Spring Security.
 
-> The *Affectations* section still leads to a placeholder: its screen comes with the story 16.
-
 ### What is left
 
 No collaborator can be a `MANAGER` yet: the `employee` table only knows the `is_admin` boolean,
@@ -1009,8 +1008,11 @@ collaborator needs the `role` column: the UML, a Flyway migration and the entity
 
 ## 8. Deployment
 
-**The production hosting method has not been decided yet.** The repository therefore ships a
-reference Docker setup to be adapted, and both paths are already tested.
+**The application is deployed on Google Cloud.** The image is built by Cloud Build and runs on
+Cloud Run, with PostgreSQL 16 on Cloud SQL and the domain `wacdo.exitvert.net`. The
+infrastructure is described with Pulumi in the separate `google-cloud` repository, whose
+`scripts/deploy_wacdo.sh` builds and deploys a new revision. The repository also ships a
+reference Docker setup for local runs, and both paths are tested.
 
 ### Reference path: Docker Compose
 
@@ -1044,215 +1046,79 @@ application.
 
 ### The logs
 
-The application writes its logs **on the console and in a file**, in every profile. The console
-keeps the development comfortable — `docker compose logs -f app` follows the container — and the
-file keeps a history the console cannot.
-
-The file is written by the rolling appender that Spring Boot 4 provides: a `RollingFileAppender`
-driven by a `SizeAndTimeBasedRollingPolicy`. **No `logback-spring.xml` is needed** — the whole
-policy is driven by properties.
-
-| Property | Effect |
-|---|---|
-| `logging.file.name` | The file itself. It wins over `logging.file.path`, which is only used when the name is absent. A relative path is resolved against the working directory of the JVM. |
-| `logging.logback.rollingpolicy.max-file-size` | The size above which a single day is split into several files (`10MB`). |
-| `logging.logback.rollingpolicy.max-history` | The number of daily files kept (`7` in dev, `14` in prod). |
-| `logging.logback.rollingpolicy.total-size-cap` | The disk space the archives may take (`100MB` in dev, `500MB` in prod). |
-
-The pattern of the archives is the default one of Boot, `${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz`:
-**one compressed file per day**, named after the day it covers.
+The application writes its logs **on the console and in a file**, in every profile. The file is
+written by the rolling appender of Spring Boot 4, driven by properties — no `logback-spring.xml`
+is needed. The archives are compressed daily (`${LOG_FILE}.%d{yyyy-MM-dd}.%i.gz`).
 
 | Profile | File | Retention |
 |---|---|---|
 | `dev` | `logs/wacdo.log` — in the working directory of the Gradle task | 7 days, 100 MB |
 | `prod` | `${WACDO_LOG_FILE:logs/wacdo.log}` | 14 days, 500 MB |
 
-The path of the production profile comes from the environment. The Compose file sets
-`WACDO_LOG_FILE=/app/logs/wacdo.log` and mounts a named volume `wacdo-logs` on `/app/logs`, so the
-logs survive a `docker compose down` and a rebuild of the image.
+The Compose file sets `WACDO_LOG_FILE=/app/logs/wacdo.log` and mounts a named volume on
+`/app/logs`, so the logs survive a rebuild. Logback creates the `logs/` directory on its own, and
+`.gitignore` ignores the whole directory because the `.gz` archives escape `*.log`.
 
-```bash
-tail -f logs/wacdo.log                    # the current file, in development
-zcat logs/wacdo.log.2026-12-10.0.gz      # an archived day
-docker compose exec app ls -l /app/logs   # the files of the container
-```
+The tests write **no log file**: `src/test/resources/logback-test.xml` keeps the console appender
+only.
 
-Two details are worth remembering, because neither is obvious:
-
-- **The parent directories are created by Logback** (`FileUtil.createMissingParentDirectories`):
-  the `logs/` directory appears on its own at the first start.
-- **The archives are `.gz`**, so the `*.log` rule of the `.gitignore` does not cover them: the
-  `logs/` directory is ignored as a whole.
-
-The tests write **no log file**. `src/test/resources/logback-test.xml` takes precedence over any
-other Logback configuration — `LogbackLoggingSystem` looks for `logback-test.xml` before
-`logback-spring.xml` — and it keeps the console appender only. The log file of the development
-profile therefore holds the application runs, not the test runs.
-
-### The levels of the logs
-
-The level of a logger is set with the property `logging.level.<logger>`, where the logger is
-named after the package it belongs to. The levels are `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`,
-`FATAL` and `OFF`, and the most specific logger wins.
-
-| Property | Effect |
-|---|---|
-| `logging.level.root` | The level of everything. |
-| `logging.level.net.exitvert.wacdo` | The level of the application. |
-| `logging.level.org.hibernate.SQL` | The SQL that is executed. |
-| `logging.level.org.hibernate.orm.jdbc.bind` | The parameters the SQL binds. |
-| `logging.group.<name>` | A group of loggers that share the same level. |
-
-| Profile | Levels |
-|---|---|
-| `dev` | `org.hibernate.SQL` at `DEBUG`, `org.hibernate.orm.jdbc.bind` at `TRACE` and `org.springframework.security` at `DEBUG`. The root stays at `INFO`: the rest of the framework is too verbose to be read. |
-| `prod` | The default, `INFO`, everywhere. |
-
-**The name of a logger is case sensitive**, and it is kept as it is written in a properties file
-or in a command line argument. An environment variable is lowercased on the way and loses the
-case: `LOGGING_LEVEL_ORG_HIBERNATE_SQL=DEBUG` sets the level of `org.hibernate.sql`, which is
-not the logger Hibernate uses. **The levels are written in a properties file or passed as an
-argument**, never as an environment variable.
+**The levels of the logs.** The level of a logger is set with `logging.level.<logger>`. The most
+specific logger wins. `dev` sets `org.hibernate.SQL` at `DEBUG`,
+`org.hibernate.orm.jdbc.bind` at `TRACE` and `org.springframework.security` at `DEBUG`; the root
+stays at `INFO`. `prod` stays at `INFO` everywhere. The logger name is **case sensitive**: an
+environment variable is lowercased and would target the wrong logger, so levels are written in a
+properties file or passed as an argument:
 
 ```bash
 ./gradlew bootRun --args='--logging.level.org.hibernate.SQL=DEBUG'
-java -jar build/libs/wacdo-0.0.1-SNAPSHOT.jar --logging.level.root=DEBUG
 ```
 
-The level of a logger reaches the console and the file. An appender has its own threshold on
-top of it — `logging.threshold.console` and `logging.threshold.file`, both at `TRACE` by
-default — and a threshold excludes an appender, it never enables one.
-
-### Changing a level without a restart
-
-The actuator publishes a `loggers` endpoint, which reads the level of the loggers and changes
-it at runtime. It is reserved to the administrators, like the information endpoint: the access
-of the endpoint is `unrestricted` by default in Spring Boot, and it is the rule of the security
-chain that closes it.
-
-```bash
-# the session, and the CSRF token of the login screen
-TOKEN=$(curl -s -c cookies.txt http://localhost:8081/login \
-        | grep -oP 'name="_csrf"[^>]*value="\K[^"]+')
-curl -s -b cookies.txt -c cookies.txt -X POST \
-     -d "email=ronald.mcroy@wacdo.fr&password=wacdo&_csrf=$TOKEN" \
-     http://localhost:8081/login
-
-# the connection renews the token: a new one is needed
-TOKEN=$(curl -s -b cookies.txt http://localhost:8081/ \
-        | grep -oP 'name="_csrf"[^>]*value="\K[^"]+')
-
-# the level of a logger
-curl -s -b cookies.txt http://localhost:8081/actuator/loggers/org.hibernate.SQL
-
-# the change
-curl -s -b cookies.txt -X POST -H "Content-Type: application/json" \
-     -H "X-CSRF-TOKEN: $TOKEN" -d '{"configuredLevel":"DEBUG"}' \
-     http://localhost:8081/actuator/loggers/org.hibernate.SQL
-```
-
-Three details are worth remembering:
-
-- The change is **volatile**: it is lost at the next restart. A level that has to be kept goes
-  into the properties of the profile.
-- The logger has to **exist** to be read: a logger that does not exist yet is answered with a
-  `404`. The change, on the other hand, creates it.
-- The **CSRF token is renewed by the connection**: the token of the login screen is not valid
-  any more once the user is connected.
+**Changing a level without a restart.** The administrators reach the `loggers` endpoint of the
+actuator. The change is volatile, a logger that does not exist yet answers `404` when read but
+can be created by the change, and the CSRF token is renewed by the connection — the token of the
+login screen is no longer valid once connected.
 
 ### Before the deployment
 
 - [x] Implement the authentication (stories 1 and 2) — the application is protected.
 - [x] Hide the administration sections from the collaborators (story 2).
-- [ ] Replace the credentials in `docker-compose.yml` by real secrets.
-- [ ] Put the domain `wacdo.exitvert.net` in front of the application, with TLS.
-- [ ] Back up the PostgreSQL volume.
-- [ ] Check that the demo data is absent: the production profile starts with an empty database.
+- [x] Manage the production secrets outside the repository (Cloud Run / Pulumi); the
+  credentials of `docker-compose.yml` are local only.
+- [x] Serve the application on `wacdo.exitvert.net`, with TLS.
+- [ ] Back up the production database.
+- [x] Check that the demo data is absent: the production profile starts with an empty database.
 
 ---
 
 ## 9. Tests
 
-`@SpringBootTest` loads the real context: Flyway migrates and the demo dataset is seeded, so
-the tests exercise the schema and the data as they will be in production. H2 is embedded, so
-**no external service is required to run the tests**.
+The suite runs without any external service: H2 is embedded, Flyway migrates the schema and the
+demo dataset is seeded. It is split into three levels:
 
-`RestaurantServiceTests` covers the business rules of the service layer: which restaurants are
-visible, how the criteria combine, how a soft deletion removes a restaurant from the list, and
-how the results are split across pages. `EmployeeServiceTests` covers the same ground for the
-collaborators, and `JobPositionServiceTests` for the job positions. `RestaurantRepositoryTests`,
-`EmployeeRepositoryTests` and `JobPositionRepositoryTests` cover the seed and the filters at the
-persistence level. Each new service should come with its own test, and each new screen with a
-`@WebMvcTest`.
+- **unit** (`AssignmentStateTests`, `FrenchTextTests`, `FilterPanelTests`, `NavBarTests`): pure
+  logic without Spring;
+- **web slices** (`@WebMvcTest` on a single controller, services replaced by `@MockitoBean`):
+  status, view, model attributes, validation messages, redirects and access rules;
+- **integration** (`@SpringBootTest`): services, repositories, the real security chain, the cache
+  and the application context.
 
-The comparisons that ignore the case and the accents have their own tests, on both levels: the
-repository tests check the filtering and the ordering of the folded columns, and the service
-tests check that the listing is sorted the French way.
+The service tests cover the business rules (visibility, filters, pagination, soft deletion,
+availability, overlap of periods, write flows); the repository tests cover the seed, the filters
+and the fetch joins at the persistence level. The states of an assignment have their own test,
+including the end date that falls on the current day. The write flows are tested at the service,
+controller and repository levels.
 
-The **states of an assignment** have their own test as well, `AssignmentStateTests`: it checks
-the three states and the days that stand between them, including the end date that falls on the
-current day — the last day the collaborator works.
+The `@WebMvcTest` slices name the controller they cover: a slice that names none loads every
+controller and would require a mock for every service. They sign a user in with
+`@WithMockUser(roles = "ADMIN")`, except `LoginControllerTests` (which imports the real security
+configuration) and `MyAssignmentControllerTests` (which signs the collaborator in with
+`user(principal)`, because the screen reads his identifier in the principal). `MenuAssertions`
+and `FormAssertions` share the assertions on the banner and on the form fields.
 
-The **availability** of the collaborators is checked at the persistence level
-(`EmployeeRepositoryTests`: the collaborators who are available are the ones who have no
-assignment at all, and the ones whose assignment has not started yet) and at the service level
-(`EmployeeServiceTests`: the criterion combines with the other ones). The **overlap of the
-periods** is checked in `AssignmentServiceTests`: a rotation prepared in advance is accepted, and
-an assignment that overlaps a planned one is refused.
-
-The write flows are tested on the three levels as well: `JobPositionServiceTests` checks that a
-job position is created, that a duplicate title is refused, that the update timestamp is
-refreshed by an edition and that an unknown identifier is refused;
-`JobPositionControllerTests` checks the forms, the validation messages, the redirects and the
-`404` page.
-
-The creation of a restaurant and of a collaborator follows the same flow, and is covered the
-same way: `RestaurantServiceTests` and `EmployeeServiceTests` check that the row is created,
-that a duplicate name or email is refused — the comparison ignores the case and the accents,
-and the deleted rows are left out — and that the password is hashed; the two controller tests
-check the creation button, the form, the validation messages and the redirect.
-
-The **cache** has its own test, `JobPositionCacheTests`: it checks that the titles are served by
-the cache, that the database is not read again while they are cached, and that the two writes
-empty the cache. The cache does not follow the rollback of the transaction of a test — a job
-position created by a test is gone from the database at the end of it, but the list of the titles
-would keep it — so the test classes that read the cached list empty the caches before and after
-every test.
-
-The `@WebMvcTest` slices name the controller they cover (`@WebMvcTest(EmployeeController.class)`).
-A slice that names none loads every controller of the application, and would then require a mock
-for every service of the application.
-
-The main menu is asserted as well, in every screen: `MenuAssertions` checks that the section of
-the page being displayed is the one highlighted in the banner.
-
-The screen of the own assignments is covered by `MyAssignmentControllerTests`: it checks that
-the screen shows the assignments of the connected collaborator, that the service is asked for
-**his** identifier, that the screen is read-only and that the menu offers no section of the
-administration to a collaborator. `CollaboratorPrincipalTests` and
-`EmployeeUserDetailsServiceTests` check that the session carries the identifier of the
-collaborator.
-
-The **sheet of the collaborator** is covered on the three levels as well:
-`EmployeeServiceTests` checks that the sheet of an active collaborator is read, and that an
-unknown or a soft deleted collaborator is refused; `AssignmentServiceTests` checks that the three
-sections are separated and that the criteria of the panel filter them; `EmployeeControllerTests`
-checks that the screen is served, that the *Modifier* button is only offered on the assignments
-that are not over, and that the collaborator of the path is the one the service is asked for.
-
-`SecurityConfigurationTests` covers the rules themselves on the real context and the real demo
-data: an anonymous visitor is sent to the login page, an administrator lands on the
-administration space, a collaborator lands on their own assignments, a wrong password is
-refused, a request without the CSRF token is rejected, a collaborator gets a `403` on the
-administration screens, and the logout closes the session. `LoginControllerTests` covers the
-login screen.
-
-> The `@WebMvcTest` slices sign a user in with `@WithMockUser(roles = "ADMIN")`, and their
-> `POST` requests carry `csrf()`. The slice does not load the security configuration of the
-> application — Spring Boot applies its own default chain — except in `LoginControllerTests`,
-> which imports it, because the login screen is only served by the real rules.
-> `MyAssignmentControllerTests` signs the collaborator in with `user(principal)`, because the
-> screen reads his identifier in the principal.
+`SecurityConfigurationTests` covers the rules on the real context and the real demo data: login,
+landing page of each role, CSRF, forbidden administration screens, logout and the actuator
+endpoints. The cache test empties the caches before and after every test because the cache does
+not follow the transaction rollback.
 
 ---
 

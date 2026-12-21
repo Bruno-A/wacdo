@@ -14,12 +14,6 @@ import net.exitvert.wacdo.services.CollaboratorAssignments;
 
 /**
  * The screen of the assignments of the connected collaborator.
- *
- * <p>It is read-only: a collaborator consults his assignments, he does not change them. The
- * administrator changes them from the restaurant or from the collaborator, not from here.
- *
- * <p>The collaborator is the connected one, and the session holds his identifier: nothing in
- * the request can ask for the assignments of somebody else.
  */
 @Controller
 public class MyAssignmentController {

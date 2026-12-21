@@ -4,11 +4,6 @@ import java.util.Optional;
 
 /**
  * The roles a collaborator can hold in the application.
- *
- * <p>{@code ADMIN} reaches the administration screens, {@code COLLAB} only reaches their own
- * assignments, and {@code MANAGER} reaches the assignments of the whole network. The enum is
- * the single place where the roles are named: the security configuration and the authentication
- * both read it.
  */
 public enum Role {
 
@@ -16,7 +11,6 @@ public enum Role {
     COLLAB,
     MANAGER;
 
-    /** The prefix Spring Security puts in front of a role name. */
     private static final String AUTHORITY_PREFIX = "ROLE_";
 
     /**
@@ -31,9 +25,6 @@ public enum Role {
 
     /**
      * The role carried by an authority, {@code ROLE_ADMIN} giving {@link #ADMIN}.
-     *
-     * <p>An authority that names no role gives an empty optional rather than an error: an
-     * unknown authority is not a role of the application, and it must not stop the caller.
      *
      * @param authority the authority of a user, for instance {@code ROLE_ADMIN}
      * @return the role, or an empty optional when the authority names none

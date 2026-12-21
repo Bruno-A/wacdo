@@ -595,7 +595,7 @@ spring.sql.init.mode=never</code></pre>
                 <header class="page__head">
                     <div>
                         <p class="page__eyebrow">Qualité</p>
-                        <h2 class="page__title">Trois niveaux de tests, 471 tests</h2>
+                        <h2 class="page__title">Trois niveaux de tests, 463 tests</h2>
                     </div>
                     <img class="page__logo" src="assets/logo.svg" alt="" width="54" height="54">
                 </header>
@@ -625,12 +625,12 @@ spring.sql.init.mode=never</code></pre>
                         </article>
                         <article class="card test-card">
                             <span class="test-card__kind test-card__kind--dark">Intégration</span>
-                            <p class="test-card__count">242 <small>tests · 13 classes</small></p>
+                            <p class="test-card__count">234 <small>tests · 11 classes</small></p>
                             <p><code>@SpringBootTest</code> : contexte réel, H2 embarqué, Flyway migre et charge les données de démo.</p>
                             <ul class="examples">
                                 <li>Services et repositories</li>
                                 <li>Sécurité : la vraie chaîne de filtres</li>
-                                <li>Cache et démarrage de l’application</li>
+                                <li>Cache des intitulés de fonctions</li>
                             </ul>
                             <p class="test-card__refs"><code>AssignmentServiceTests</code>, <code>SecurityConfigurationTests</code></p>
                         </article>
@@ -644,9 +644,9 @@ spring.sql.init.mode=never</code></pre>
                             couvrent la logique pure : état d’une affectation, pliage des accents, construction des URL.</li>
                         <li>179 tests de tranche web chargent un contrôleur à la fois avec @WebMvcTest
                             et des services mockés par @MockitoBean.</li>
-                        <li>242 tests d’intégration chargent le contexte réel avec H2, Flyway et les données de démonstration, y compris la
+                        <li>234 tests d’intégration chargent le contexte réel avec H2, Flyway et les données de démonstration, y compris la
                             sécurité et le cache.</li></ul>
-                    Au total, 471 tests, tous lanceables sans service externe.
+                    Au total, 463 tests, tous lanceables sans service externe.
                 </aside>
             </section>
 
@@ -662,9 +662,9 @@ spring.sql.init.mode=never</code></pre>
                 <div class="page__body jacoco-layout">
                     <div class="jacoco-left">
                         <div class="stats-grid">
-                            <div class="card stat"><strong>471</strong><span>tests, 0 échec</span></div>
-                            <div class="card stat"><strong>99&nbsp;%</strong><span>de lignes couvertes</span></div>
-                            <div class="card stat"><strong>98&nbsp;%</strong><span>de branches couvertes</span></div>
+                            <div class="card stat"><strong>463</strong><span>tests, 0 échec</span></div>
+                            <div class="card stat"><strong>100&nbsp;%</strong><span>de lignes couvertes</span></div>
+                            <div class="card stat"><strong>99&nbsp;%</strong><span>de branches couvertes</span></div>
                             <div class="card stat stat--accent"><strong>90&nbsp;%</strong><span>seuil minimum du build</span></div>
                         </div>
                         <article class="card live-card">
@@ -703,7 +703,7 @@ spring.sql.init.mode=never</code></pre>
                     </div>
                 </div>
                 <aside class="notes">
-                    6:10 — JaCoCo mesure la couverture : 99 % des lignes et 98 % des branches, pour un seuil
+                    6:10 — JaCoCo mesure la couverture : 100 % des lignes et 99 % des branches, pour un seuil
                     minimum de 90 % qui fait échouer le build s’il n’est pas atteint.
                     <hr/>
                     Vérifier la validité des tests : introduire une erreur dans la détermination de l'état d'une affectation :

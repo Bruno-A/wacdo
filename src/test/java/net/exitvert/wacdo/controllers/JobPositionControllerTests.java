@@ -16,8 +16,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -49,11 +47,6 @@ class JobPositionControllerTests {
     @MockitoBean
     private JobPositionService jobPositionService;
 
-    /**
-     * The collaborators are read from the database to authenticate them. The test does not
-     * log anybody in, but the real service replaces the in-memory user Spring Boot would
-     * create otherwise.
-     */
     @MockitoBean
     private EmployeeUserDetailsService employeeUserDetailsService;
 
@@ -76,11 +69,6 @@ class JobPositionControllerTests {
                 .andExpect(content().string(Matchers.not(Matchers.containsString(">Réinitialiser<"))));
     }
 
-    /**
-     * The card of a job position lights up on hover, like the cards of the other listings. It
-     * carries no "Voir la fiche" label: a function has no detail screen, and its only action is
-     * the edition.
-     */
     @Test
     void lightsTheCardUpOnHover() throws Exception {
         givenJobPositions("Équipier polyvalent");
@@ -129,10 +117,6 @@ class JobPositionControllerTests {
                 .andExpect(status().isOk());
     }
 
-    /**
-     * The menu highlights the section of the page being displayed, so that the user always
-     * knows where he is.
-     */
     @Test
     void highlightsTheJobPositionsSectionInTheMenu() throws Exception {
         givenJobPositions("Équipier polyvalent");
@@ -143,11 +127,6 @@ class JobPositionControllerTests {
         MenuAssertions.assertMenuHighlights(html, "Fonctions", "Restaurants", "Collaborateurs");
     }
 
-    /**
-     * The input must not be nested inside another element: an input wrapped in a div loses its
-     * "textbox" role in the accessibility tree, and screen readers stop announcing it as a field.
-     * The label, the input and the reset link must therefore be siblings.
-     */
     @Test
     void keepsTheInputOutOfAnyWrapperElement() throws Exception {
         givenJobPositions("Équipier polyvalent");
@@ -155,13 +134,9 @@ class JobPositionControllerTests {
         String html = mockMvc.perform(get("/job-positions").param("title", "Équipier"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertInputIsNotWrapped(html);
+        FormAssertions.assertFieldIsNotWrapped(html, "title");
     }
 
-    /**
-     * The first field of the form takes the focus, so that the user can type without clicking
-     * the field first.
-     */
     @Test
     void focusesTheFirstFieldOfTheFilterPanel() throws Exception {
         givenJobPositions("Équipier polyvalent");
@@ -172,9 +147,6 @@ class JobPositionControllerTests {
         FormAssertions.assertFieldIsFocused(html, "title");
     }
 
-    /**
-     * The acceptance criteria ask for a creation button on the listing.
-     */
     @Test
     void offersACreationButtonOnTheListing() throws Exception {
         givenJobPositions("Équipier polyvalent");
@@ -185,9 +157,6 @@ class JobPositionControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/job-positions/new\"")));
     }
 
-    /**
-     * The acceptance criteria ask for an edition button on each job position.
-     */
     @Test
     void offersAnEditionButtonOnEachJobPosition() throws Exception {
         when(jobPositionService.search(any(), anyInt()))
@@ -223,13 +192,9 @@ class JobPositionControllerTests {
         String html = mockMvc.perform(get("/job-positions/new"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertInputIsNotWrapped(html);
+        FormAssertions.assertFieldIsNotWrapped(html, "title");
     }
 
-    /**
-     * The field of the form takes the focus, so that the user can type without clicking it
-     * first.
-     */
     @Test
     void focusesTheFieldOfTheCreationForm() throws Exception {
         String html = mockMvc.perform(get("/job-positions/new"))
@@ -238,10 +203,6 @@ class JobPositionControllerTests {
         FormAssertions.assertFieldIsFocused(html, "title");
     }
 
-    /**
-     * The field of the edition form takes the focus as well, so that the user can correct the
-     * title without clicking it first.
-     */
     @Test
     void focusesTheFieldOfTheEditionForm() throws Exception {
         when(jobPositionService.findById(7L)).thenReturn(new JobPositionSummary(7L, "Équipier polyvalent"));
@@ -263,9 +224,6 @@ class JobPositionControllerTests {
         verify(jobPositionService).create("Cuisinier");
     }
 
-    /**
-     * The title is mandatory: the form is displayed again, with the reason of the refusal.
-     */
     @Test
     void refusesToCreateAJobPositionWithoutATitle() throws Exception {
         String html = render(post("/job-positions").with(csrf()).param("title", "  "));
@@ -303,7 +261,7 @@ class JobPositionControllerTests {
         String html = mockMvc.perform(get("/job-positions/7/edit"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertInputIsNotWrapped(html);
+        FormAssertions.assertFieldIsNotWrapped(html, "title");
     }
 
     @Test
@@ -337,10 +295,6 @@ class JobPositionControllerTests {
         assertThat(html).contains("Une fonction porte déjà l’intitulé");
     }
 
-    /**
-     * A job position that does not exist has no screen: the client is told that the page it
-     * asked for does not exist.
-     */
     @Test
     void returnsNotFoundWhenTheJobPositionDoesNotExist() throws Exception {
         when(jobPositionService.findById(9999L)).thenThrow(new JobPositionNotFoundException(9999L));
@@ -349,11 +303,6 @@ class JobPositionControllerTests {
                 .andExpect(status().isNotFound());
     }
 
-    /**
-     * The error page is rendered outside of a controller, so it has no menu — but it still
-     * tells the user what happened. It offers no link: the page it would link to is closed
-     * to the collaborators, who reach it too.
-     */
     @Test
     void rendersTheErrorPageWhenTheJobPositionDoesNotExist() throws Exception {
         when(jobPositionService.findById(9999L)).thenThrow(new JobPositionNotFoundException(9999L));
@@ -364,9 +313,6 @@ class JobPositionControllerTests {
         assertThat(html).doesNotContain("Retour aux fonctions");
     }
 
-    /**
-     * After a creation, the listing confirms it.
-     */
     @Test
     void confirmsTheCreationOnTheListing() throws Exception {
         givenJobPositions("Équipier polyvalent");
@@ -377,33 +323,6 @@ class JobPositionControllerTests {
         assertThat(html).contains("La fonction « Cuisinier » a été créée.");
     }
 
-    /**
-     * Asserts that the label and the input of the form are siblings: nothing may open an
-     * element between them.
-     *
-     * @param html the rendered page
-     */
-    private static void assertInputIsNotWrapped(String html) {
-        Matcher labelTag = Pattern.compile("<label[^>]*for=\"title\"[^>]*>.*?</label>", Pattern.DOTALL).matcher(html);
-        Matcher inputTag = Pattern.compile("<input[^>]*id=\"title\"[^>]*>").matcher(html);
-
-        assertThat(labelTag.find()).isTrue();
-        assertThat(inputTag.find()).isTrue();
-
-        String between = html.substring(labelTag.end(), inputTag.start());
-        assertThat(between).doesNotContain("<");
-    }
-
-    /**
-     * The rendered page, with the HTML entities resolved.
-     *
-     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
-     * so the assertions read what the browser reads.
-     *
-     * @param request the request to render
-     * @return the rendered page
-     * @throws Exception when the request fails
-     */
     private String render(MockHttpServletRequestBuilder request) throws Exception {
         return HtmlUtils.htmlUnescape(mockMvc.perform(request)
                 .andReturn().getResponse().getContentAsString());

@@ -17,10 +17,6 @@ class CollaboratorPrincipalTests {
         assertThat(principal.getId()).isEqualTo(7L);
     }
 
-    /**
-     * The name of the connection stays the email: the connection is opened with it, and the
-     * banner of the application displays it.
-     */
     @Test
     void namesTheConnectionWithTheEmail() {
         CollaboratorPrincipal principal = new CollaboratorPrincipal(7L, "alice.laitue@wacdo.fr", Role.COLLAB, HASH);
@@ -28,10 +24,6 @@ class CollaboratorPrincipalTests {
         assertThat(principal.getUsername()).isEqualTo("alice.laitue@wacdo.fr");
     }
 
-    /**
-     * The authorities are the ones of Spring Security, and they carry the role of the
-     * application.
-     */
     @Test
     void grantsTheAuthorityOfTheRole() {
         CollaboratorPrincipal principal = new CollaboratorPrincipal(7L, "alice.laitue@wacdo.fr", Role.ADMIN, HASH);
@@ -55,9 +47,6 @@ class CollaboratorPrincipalTests {
         assertThat(principal.getPassword()).isEqualTo(HASH);
     }
 
-    /**
-     * The hash of the password never reaches a log: the string of the principal leaves it out.
-     */
     @Test
     void neverShowsTheHashOfThePassword() {
         CollaboratorPrincipal principal = new CollaboratorPrincipal(7L, "alice.laitue@wacdo.fr", Role.COLLAB, HASH);
@@ -65,9 +54,6 @@ class CollaboratorPrincipalTests {
         assertThat(principal.toString()).doesNotContain(HASH).contains("alice.laitue@wacdo.fr");
     }
 
-    /**
-     * The collaborator is active: the connection was opened with a valid password.
-     */
     @Test
     void describesAnActiveCollaborator() {
         CollaboratorPrincipal principal = new CollaboratorPrincipal(7L, "alice.laitue@wacdo.fr", Role.COLLAB, HASH);

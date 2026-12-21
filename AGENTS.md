@@ -166,97 +166,33 @@ Typical new-screen recipe:
 
 ## Where the project stands
 
-Stories 1 (login), 2 (main menu), 3 (restaurant list with filters), 4 (restaurant creation),
-5 (restaurant detail and team in post), 6 (restaurant edition), 7 (assignment of a collaborator
-from a restaurant), 8 (job position list with filters), 9 (job position creation and edition),
-10 (collaborator list with filters), 11 (collaborators available), 12 (collaborator creation),
-13 (collaborator detail and history), 14 (collaborator edition and new assignment),
-15 (edition of an assignment), 16 (cross-network assignment search) and 17 (my assignments) are
-**done**. Every other story is todo.
-`documentation/backlog-trace.md` holds the per-story detail and must be kept in sync.
+Stories 1 to 17 are **done** (login, menu, restaurants, job positions, collaborators,
+assignments and their searches); stories 18 and 19 — the logical deletion of a restaurant and of
+a collaborator — are **todo**. `documentation/backlog-trace.md` holds the per-story detail and
+must be kept in sync. **Agreed next work: story 18, then story 19.**
 
-**Agreed next work: story 18** — the logical deletion of a restaurant, then story 19, the
-logical deletion of a collaborator. Both refuse the deletion when the row still holds an
-assignment in progress, and both keep the history visible in the assignments.
+Screens and read models worth reusing rather than reinventing:
 
-Story 16 (cross-network assignment search) is done: `controllers/AssignmentSearchController.java`
-serves `/affectations`, the transversal view of the human resources of the chain. It lists
-every assignment — the ones that are coming, the ones that are running and the ones that are
-over — and filters them on six combinable criteria: the collaborator, the job position, the
-start date, the end date, the city and the restaurant. It is read-only: the collaborator and
-the restaurant of a row open their sheet, and nothing changes an assignment from there.
-
-The **collaborator** is the first criterion of the panel, and it takes the focus: the screen is
-the only place where the assignments of a person can be read **across the whole chain**. It
-reuses `AssignmentSpecifications.employeeNameContains` of the story 5 — no new specification.
-
-It is the third point of view on an assignment, next to the team of a restaurant and to the
-sheet of a collaborator, and it has its own read model: `services/NetworkAssignmentSummary.java`
-carries **both** sides of the assignment — the collaborator and the restaurant with its city —
-because a transversal view has to tell who works where. The join it reads is the one of
-`repositories/AssignmentSpecifications.java`: `withAllAssociations()` fetches the three
-associations, and the three text criteria go through `FrenchText` like every other filter.
-
-Two rules of the screen are worth remembering: the **« Jusqu’au »** criterion keeps the
-assignments that *ended* on that day or before, so an assignment without an end date is left
-out — it has not ended yet; and the listings are sorted by the start date, the most recent one
-first, the **identifier breaking the ties**, so that a row never changes from one page to the
-next.
-
-Story 13 (collaborator detail) is done: `controllers/EmployeeController.java` serves
-`/employees/{id}`, the sheet of a collaborator, and the name of a collaborator in the listing
-opens it. The sheet shows the assignments that are coming, the ones that are running and his
-history, in three sections — the three states of an assignment — and the panel filters them all
-at once by job position and by start date. It is also the entry point of the edition of an
-assignment (story 15): the *Modifier* button is offered on the assignments that are not over, and
-never on the history.
-
-The sheet of a collaborator and the screen of the own assignments (story 17) share their read
-models: `services/CollaboratorAssignments.java` holds the three lists, and
-`services/CollaboratorAssignmentSummary.java` the assignment itself. A new screen that displays
-the assignments of a collaborator reuses them.
-
-Story 14 (collaborator edition and new assignment) is done too: `GET /employees/{id}/edit`
-edits the profile and `GET /employees/{id}/assignments/new` creates an assignment for the
-collaborator. They are **two screens and two writes**, never one request: a failure never
-leaves one of them half-done. `controllers/EmployeeForm.java` serves the creation and the
-edition of a collaborator — it reads the `editing` attribute of the model, and it posts to the
-`action` attribute. At the edition, a **blank password keeps the current one**, and the hire
-date cannot be moved after the start of the first assignment of the collaborator.
-
-Every text filter and every sort of the application ignores the case and the accents. The
-folding is in `repositories/FrenchText.java`; a new filter has to go through it rather than
-through a plain `lower(...)`.
+- `MyAssignmentController` serves `/my-assignments` (read-only, three states of the assignments
+  of the connected collaborator). `AssignmentSearchController` serves `/affectations` (read
+  only, six combinable criteria, `NetworkAssignmentSummary`). `EmployeeController` serves
+  `/employees/{id}` with the same three states, shared through `CollaboratorAssignments` and
+  `CollaboratorAssignmentSummary`.
+- `EmployeeForm` serves the creation and edition of a collaborator; a blank password keeps the
+  current one, and the hire date cannot move after the first assignment. Profile edition and new
+  assignment are two screens and two writes.
+- Every text filter and sort ignores case and accents through `repositories/FrenchText.java`.
 
 Every screen that creates or edits a row follows the same write flow: a form object in
 `controllers`, a domain exception raised by the service, and a field error displayed by the
-controller. `controllers/JobPositionForm.java` and the job position screens are the pattern to
-copy for the restaurants (stories 4 and 6) and the collaborators (stories 12 and 14).
+controller. A form that serves creation and edition reads the `editing` model attribute and
+posts to the `action` attribute; its *Annuler* button takes its URL from `cancel`.
 
-A form that serves the creation and the edition reads the `editing` model attribute to write
-its title, and posts to the `action` attribute: `POST /restaurants` creates a restaurant and
-`POST /restaurants/{id}` edits it. The *Annuler* button takes its URL from the `cancel`
-attribute, because the creation goes back to the listing and the edition to the row.
-
-Story 2 (main menu) is done: the menu only offers the sections the connected user may reach, and
-the logout button sits in the banner next to the email of the connected user.
-
-Story 17 (my assignments) is done too: `controllers/MyAssignmentController.java` serves
-`/my-assignments`, the screen a collaborator lands on after a connection. It shows the
-assignations that are coming, the ones that are running and his history, and it is read-only.
-
-Story 7 (assignment of a collaborator from a restaurant) is done too:
-`controllers/AssignmentController.java` serves `/restaurants/{id}/assignments/new` and
-`/restaurants/{id}/assignments`, and the rules live in `services/AssignmentService.java`. The
-restaurant comes from the path and is displayed on the form, so it is the restaurant that is
-pre-selected and it cannot be changed by the request. The creation ends with a redirect to the
-restaurant, whose *Équipe en poste* holds the new assignment. A collaborator may hold several
-assignments at the same time, in **different** restaurants: the application does not refuse a
-second one. But he cannot be twice in the same team on the same day: the service refuses it
-with `DuplicateAssignmentException` when the period of the new assignment overlaps the period of
-the one he holds, and the collaborators who hold the restaurant are not proposed in the list of
-the form either — that list is an anti-join, and the conditions sit in the `ON` clause of the
-join, and not in the `WHERE` clause.
+Assignment rules: a collaborator may hold several assignments at the same time in different
+restaurants, but cannot be twice in the same team on the same day (`DuplicateAssignmentException`
+on overlapping periods). A rotation is valid. The list of assignable collaborators is an
+anti-join whose conditions sit in the `ON` clause, never in `WHERE`. The path of the screen
+selects the restaurant or collaborator and the request cannot change it.
 
 ## The three states of an assignment
 

@@ -10,10 +10,6 @@ import net.exitvert.wacdo.models.Role;
 
 /**
  * The role of the connected user, read from the authentication.
- *
- * <p>Spring Security names the authorities after the roles of the application, prefixed with
- * {@code ROLE_}. This class is the single place where that naming is understood, so that the
- * role of a user is never read twice in two different ways.
  */
 public final class AuthenticatedRole {
 

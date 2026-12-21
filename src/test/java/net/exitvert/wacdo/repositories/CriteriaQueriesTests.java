@@ -10,17 +10,11 @@ import jakarta.persistence.criteria.CriteriaQuery;
 
 class CriteriaQueriesTests {
 
-    /**
-     * No query at all reads as a count query.
-     */
     @Test
     void readsANullQueryAsACountQuery() {
         assertThat(CriteriaQueries.isCountQuery(null)).isTrue();
     }
 
-    /**
-     * A query that counts the rows reads as a count query.
-     */
     @Test
     void readsALongQueryAsACountQuery() {
         CriteriaQuery<Long> query = mock(CriteriaQuery.class);
@@ -29,9 +23,6 @@ class CriteriaQueriesTests {
         assertThat(CriteriaQueries.isCountQuery(query)).isTrue();
     }
 
-    /**
-     * A query that returns rows reads as a listing query.
-     */
     @Test
     void readsAnotherQueryAsAListingQuery() {
         CriteriaQuery<String> query = mock(CriteriaQuery.class);

@@ -6,9 +6,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * The home screen, the entry point of the application.
- *
- * <p>It carries no business rule: it only names the application and lets the layout fragment
- * render the menu, which already offers the sections the connected user may reach.
  */
 @Controller
 public class HomeController {

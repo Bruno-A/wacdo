@@ -43,11 +43,6 @@ class MyAssignmentControllerTests {
     @MockitoBean
     private AssignmentService assignmentService;
 
-    /**
-     * The collaborators are read from the database to authenticate them. The test does not log
-     * anybody in, but the real service replaces the in-memory user Spring Boot would create
-     * otherwise.
-     */
     @MockitoBean
     private EmployeeUserDetailsService employeeUserDetailsService;
 
@@ -67,10 +62,6 @@ class MyAssignmentControllerTests {
         return new CollaboratorPrincipal(ALICE_ID, "alice.laitue@wacdo.fr", Role.COLLAB, "hash");
     }
 
-    /**
-     * The screen shows the assignments of the connected collaborator, and the history says when
-     * the assignment ended.
-     */
     @Test
     void rendersTheAssignmentsOfTheConnectedCollaborator() throws Exception {
         givenTheAssignmentsOfAlice();
@@ -87,10 +78,6 @@ class MyAssignmentControllerTests {
                 .andExpect(content().string(Matchers.not(Matchers.containsString("2025-02-01"))));
     }
 
-    /**
-     * The collaborator is the connected one: the session holds his identifier, and nothing in
-     * the request can ask for the assignments of somebody else.
-     */
     @Test
     void asksTheServiceForTheAssignmentsOfTheConnectedCollaborator() throws Exception {
         givenTheAssignmentsOfAlice();
@@ -101,9 +88,6 @@ class MyAssignmentControllerTests {
         verify(assignmentService).findMyAssignments(ALICE_ID, 0);
     }
 
-    /**
-     * The screen is read-only: it offers no button to change an assignment.
-     */
     @Test
     void rendersAReadOnlyScreen() throws Exception {
         givenTheAssignmentsOfAlice();
@@ -115,9 +99,6 @@ class MyAssignmentControllerTests {
         assertThat(html).doesNotContain("Supprimer").doesNotContain("Modifier");
     }
 
-    /**
-     * An assignment that goes on shows the day the collaborator joined the restaurant.
-     */
     @Test
     void showsTheStartDateOfAnAssignmentThatGoesOn() throws Exception {
         givenTheAssignmentsOfAlice();
@@ -129,10 +110,6 @@ class MyAssignmentControllerTests {
         assertThat(html).contains("depuis le").contains("01/02/2025").doesNotContain("au 31/12/2024");
     }
 
-    /**
-     * An assignment that ends in the future shows its whole period: the administrator prepared
-     * the rotation in advance, and the collaborator leaves the restaurant on that day.
-     */
     @Test
     void showsThePeriodOfAnAssignmentThatEndsInTheFuture() throws Exception {
         CollaboratorAssignmentSummary bounded = new CollaboratorAssignmentSummary(3L, "WacDO Bordeaux - Lac", "Bordeaux",
@@ -150,10 +127,6 @@ class MyAssignmentControllerTests {
         assertThat(html).contains("01/02/2025").contains("26/01/2027").doesNotContain("depuis le");
     }
 
-    /**
-     * An assignment that has not started yet shows the day it starts, and the whole period when
-     * the end is known.
-     */
     @Test
     void showsTheStartDateOfAnAssignmentThatHasNotStartedYet() throws Exception {
         CollaboratorAssignmentSummary planned = new CollaboratorAssignmentSummary(4L, "WacDO Nantes - Graslin", "Nantes",
@@ -170,9 +143,6 @@ class MyAssignmentControllerTests {
         assertThat(html).contains("à partir du").contains("27/01/2027");
     }
 
-    /**
-     * A collaborator reaches no section of the administration.
-     */
     @Test
     void offersNoSectionOfTheAdministrationToACollaborator() throws Exception {
         givenTheAssignmentsOfAlice();
@@ -185,9 +155,6 @@ class MyAssignmentControllerTests {
                 .doesNotContain(">Fonctions<");
     }
 
-    /**
-     * The screen of the own assignments is in the menu of the connected collaborator.
-     */
     @Test
     void offersTheScreenInTheMenu() throws Exception {
         givenTheAssignmentsOfAlice();
@@ -199,24 +166,12 @@ class MyAssignmentControllerTests {
         assertThat(html).contains("Mes affectations").contains("href=\"/my-assignments\"");
     }
 
-    /**
-     * The screen stays behind the authentication.
-     *
-     * <p>The slice of the test does not load the chain of the application, which answers a
-     * redirection to the login page; the real chain is covered by
-     * {@code SecurityConfigurationTests}.
-     */
     @Test
     void refusesAnAnonymousVisitor() throws Exception {
         mockMvc.perform(get("/my-assignments"))
                 .andExpect(status().is4xxClientError());
     }
 
-    /**
-     * The screen reads the identifier of the connected collaborator in the session: an
-     * authenticated user who is not a collaborator of the application has no identifier to
-     * read, and the screen is refused.
-     */
     @Test
     void refusesAUserWhoIsNotACollaboratorPrincipal() throws Exception {
         mockMvc.perform(get("/my-assignments").with(user("alice.laitue@wacdo.fr").roles("COLLAB")))

@@ -7,10 +7,6 @@ import lombok.Setter;
 
 /**
  * The form backing the creation and the edition of a restaurant.
- *
- * <p>It is a web concern — the fields the form binds and the rules the browser and the server
- * agree on — so it lives next to the controller that reads it. The business rules stay in
- * {@link net.exitvert.wacdo.services.RestaurantService}.
  */
 @Getter
 @Setter

@@ -8,14 +8,6 @@ import org.springframework.web.util.UriUtils;
 
 /**
  * The state of a filter panel: the criteria currently applied, and the URLs that change them.
- *
- * <p>The panel is built by the controller from the request parameters and exposed to the
- * templates. It carries no business rule — it only knows how to build the links of the panel:
- * the link that drops one criterion, the link that drops them all, and the link that moves to
- * another page while keeping the current criteria.
- *
- * <p>Building these links in Java rather than in Thymeleaf is deliberate: a template cannot
- * express "every criterion except this one" as a query string.
  */
 public class FilterPanel {
 
@@ -25,6 +17,7 @@ public class FilterPanel {
     /**
      * @param path     the path of the listing, without any query parameter
      * @param criteria the applied criteria, keyed by parameter name
+     *
      */
     public FilterPanel(String path, Map<String, String> criteria) {
         this.path = path;
@@ -83,10 +76,6 @@ public class FilterPanel {
     /**
      * The URL of the listing, with the given criterion applied.
      *
-     * <p>It is the counterpart of {@link #urlWithout(String)}: it adds a criterion, or it replaces
-     * the value of the one that is already applied, and it keeps the other ones. The listing uses
-     * it to turn a criterion on — the filter of the collaborators who are available, for instance.
-     *
      * @param name  the name of the criterion to apply
      * @param value the value applied to the criterion
      * @return the URL of the listing with that criterion
@@ -105,16 +94,6 @@ public class FilterPanel {
         return build(null, page, null, null);
     }
 
-    /**
-     * The URL of the listing, with the current criteria but one.
-     *
-     * @param excluded the name of the criterion to drop, {@code null} when none is dropped
-     * @param page     the zero-based index of the requested page, {@code null} when the page is
-     *                 left out
-     * @param replaced the name of the criterion to apply, {@code null} when none is applied
-     * @param value    the value applied to that criterion, {@code null} when none is applied
-     * @return the URL of the listing
-     */
     private String build(String excluded, Integer page, String replaced, String value) {
         StringBuilder url = new StringBuilder(path);
         boolean first = true;
@@ -151,12 +130,6 @@ public class FilterPanel {
         return url.toString();
     }
 
-    /**
-     * Whether the given text carries something.
-     *
-     * @param text the text to read
-     * @return {@code true} when the text is neither null nor blank
-     */
     private static boolean hasText(String text) {
         return text != null && !text.isBlank();
     }

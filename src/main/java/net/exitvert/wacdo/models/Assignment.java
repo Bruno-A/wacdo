@@ -14,9 +14,6 @@ import lombok.Setter;
 /**
  * The assignment of a collaborator to a job position in a restaurant, from
  * {@code startDate} to {@code endDate}.
- *
- * <p>An assignment has no end date while it goes on, and the date it ends on is the last day the
- * collaborator works: a rotation ends the day before the assignment that replaces it.
  */
 @Entity
 @Getter
@@ -44,10 +41,6 @@ public class Assignment extends BaseEntity {
 
     /**
      * The state of the assignment on the given day.
-     *
-     * <p>The state is not stored: it is derived from the two dates of the assignment and from the
-     * day it is read on. An assignment that has not started yet is planned, an assignment whose
-     * period is over is ended, and an assignment that covers the day is running.
      *
      * @param date the day the assignment is read on
      * @return the state of the assignment on that day

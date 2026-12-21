@@ -74,13 +74,6 @@ final class MenuAssertions {
         assertThat(matcher.find()).isTrue();
     }
 
-    /**
-     * The opening tag of the menu link carrying the given label.
-     *
-     * @param html  the rendered page
-     * @param label the label of the section
-     * @return the opening tag of the menu link
-     */
     private static String menuLink(String html, String label) {
         Matcher matcher = Pattern.compile("<a[^>]*>" + label + "</a>", Pattern.DOTALL).matcher(html);
         assertThat(matcher.find()).isTrue();

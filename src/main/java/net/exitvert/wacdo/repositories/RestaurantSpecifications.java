@@ -22,8 +22,6 @@ public final class RestaurantSpecifications {
     /**
      * Restrict the query to the restaurants whose name contains the searched text.
      *
-     * <p>The comparison ignores the case and the accents, on both sides.
-     *
      * @param name the searched text, ignored when blank
      * @return the specification of the restaurants whose name contains the searched text
      */
@@ -38,8 +36,6 @@ public final class RestaurantSpecifications {
 
     /**
      * Restrict the query to the restaurants whose postal code contains the searched text.
-     *
-     * <p>The comparison ignores the case and the accents, on both sides.
      *
      * @param postalCode the searched text, ignored when blank
      * @return the specification of the restaurants whose postal code contains the searched text
@@ -56,8 +52,6 @@ public final class RestaurantSpecifications {
     /**
      * Restrict the query to the restaurants whose city contains the searched text.
      *
-     * <p>The comparison ignores the case and the accents, on both sides.
-     *
      * @param city the searched text, ignored when blank
      * @return the specification of the restaurants whose city contains the searched text
      */
@@ -73,10 +67,6 @@ public final class RestaurantSpecifications {
     /**
      * Restrict the query to the restaurants whose name is the given one.
      *
-     * <p>The comparison ignores the case and the accents, on both sides, so that "wacdo lille
-     * - vieux-lille" and "WacDO Lille - Vieux-Lille" are the same name. It is what makes the
-     * name unique for the user, and not only for the database.
-     *
      * @param name the name to look for
      * @return the specification of the restaurants whose name is the given one
      */
@@ -88,8 +78,6 @@ public final class RestaurantSpecifications {
     /**
      * Restrict the query to the restaurants that are not the given one.
      *
-     * <p>It lets a restaurant keep its own name while being edited.
-     *
      * @param id the identifier of the restaurant to leave out
      * @return the specification of the restaurants that are not the given one
      */
@@ -99,10 +87,6 @@ public final class RestaurantSpecifications {
 
     /**
      * Sort the restaurants by name, ignoring the case and the accents.
-     *
-     * <p>A plain sort would place "WacDO Orléans - Cathédrale" after the restaurants whose
-     * name starts with a later letter, because the accented characters are compared after the
-     * others. The names are therefore folded before being compared.
      *
      * @return the specification sorting the restaurants by name
      */

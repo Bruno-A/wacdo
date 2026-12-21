@@ -35,10 +35,6 @@ class JobPositionRepositoryTests {
         assertThat(jobPositionRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * A French user types "equipier" without the accent and still expects to find
-     * "Équipier polyvalent".
-     */
     @Test
     void filtersOnTitleIgnoringTheAccents() {
         Specification<JobPosition> filters = JobPositionSpecifications.titleContains("equipier");
@@ -46,10 +42,6 @@ class JobPositionRepositoryTests {
         assertThat(jobPositionRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * A searched value is data, not a pattern: the wildcards it may contain have to be escaped,
-     * otherwise a "%" would match every job position.
-     */
     @Test
     void treatsTheWildcardsOfASearchedValueAsLiteralCharacters() {
         Specification<JobPosition> filters = JobPositionSpecifications.titleContains("%");
@@ -57,10 +49,6 @@ class JobPositionRepositoryTests {
         assertThat(jobPositionRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
 
-    /**
-     * Two titles are the same when they differ neither by their case nor by their accents: a
-     * user typing "equipier polyvalent" is naming "Équipier polyvalent".
-     */
     @Test
     void findsTheJobPositionsWithTheSameTitleIgnoringTheCaseAndTheAccents() {
         Specification<JobPosition> filters = JobPositionSpecifications.hasFoldedTitle("equipier polyvalent");
@@ -82,9 +70,6 @@ class JobPositionRepositoryTests {
         assertThat(jobPositionRepository.exists(filters)).isFalse();
     }
 
-    /**
-     * A job position has to be able to keep its own title while being edited.
-     */
     @Test
     void excludesTheJobPositionItselfFromATitleSearch() {
         JobPosition jobPosition = jobPositionRepository.findAll().get(0);

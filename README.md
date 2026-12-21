@@ -112,26 +112,10 @@ docker compose exec app ls -l /app/logs
 
 #### Niveaux de log
 
-Le niveau d'un logger se règle avec `logging.level.<logger>`, le nom du logger étant celui du
-paquet. Le profil `dev` montre le SQL, ses paramètres et la chaîne de sécurité ; le profil
-`prod` reste à `INFO`.
-
-```bash
-./gradlew bootRun --args='--logging.level.org.hibernate.SQL=DEBUG'
-```
-
-Pour changer un niveau **sans redémarrer**, l'endpoint `loggers` d'Actuator est réservé aux
-administrateurs :
-
-```bash
-curl -s -b cookies.txt http://localhost:8081/actuator/loggers/org.hibernate.SQL
-curl -s -b cookies.txt -X POST -H "Content-Type: application/json" \
-     -H "X-CSRF-TOKEN: $TOKEN" -d '{"configuredLevel":"DEBUG"}' \
-     http://localhost:8081/actuator/loggers/org.hibernate.SQL
-```
-
-Le mécanisme complet, avec le piège de la casse des noms de logger, est décrit dans
-[`documentation/architecture.md`](documentation/architecture.md).
+Le niveau d'un logger se règle avec `logging.level.<logger>` ; le profil `dev` montre le SQL, ses
+paramètres et la chaîne de sécurité, et `prod` reste à `INFO`. L'endpoint `loggers` d'Actuator,
+réservé aux administrateurs, permet de changer un niveau sans redémarrer. Le détail et les pièges
+sont dans [`documentation/architecture.md`](documentation/architecture.md).
 
 ---
 

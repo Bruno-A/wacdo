@@ -17,13 +17,6 @@ class FrenchTextTests {
         assertThat(FrenchText.fold("Manager de Restaurant")).isEqualTo("manager de restaurant");
     }
 
-    /**
-     * The typographic apostrophe and the ASCII one are the same character for the
-     * application.
-     *
-     * <p>The interface writes it with the typographic one, and a user types either: the two
-     * have to be the same text once folded.
-     */
     @Test
     void foldsTheTypographicApostropheLikeTheAsciiOne() {
         assertThat(FrenchText.fold("Jusqu’au")).isEqualTo("jusqu'au");
@@ -31,11 +24,6 @@ class FrenchTextTests {
         assertThat(FrenchText.fold("Jusqu’au")).isEqualTo(FrenchText.fold("Jusqu'au"));
     }
 
-    /**
-     * The {@code translate} function of the database pairs the two strings by their position, so
-     * they have to be of the same length and each accented character has to be paired with its
-     * own unaccented counterpart.
-     */
     @Test
     void pairsEachAccentedCharacterWithItsCounterpart() {
         assertThat(FrenchText.accented()).hasSameSizeAs(FrenchText.plain());

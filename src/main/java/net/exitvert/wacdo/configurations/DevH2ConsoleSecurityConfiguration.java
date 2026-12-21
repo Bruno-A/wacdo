@@ -12,12 +12,6 @@ import org.springframework.security.web.SecurityFilterChain;
  * default: the console is rendered in an iframe, which the default
  * {@code X-Frame-Options: DENY} forbids, and it posts forms, which the CSRF
  * protection rejects.
- * <p>
- * <p>
- * This chain opens the console in development only. It is declared before the
- * main chain and matches the console alone, so every other request keeps being
- * protected by {@link SecurityConfiguration}. The console does not exist in
- * production, where {@code spring.h2.console.enabled} is false.
  */
 @Configuration
 @Profile("dev")
