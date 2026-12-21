@@ -77,10 +77,6 @@ class FilterPanelTests {
         assertThat(panel.urlWithPage(1)).isEqualTo("/restaurants?city=Ville%20d'%C3%89t%C3%A9%20%26%20Co&page=1");
     }
 
-    /**
-     * A criterion is added to the listing, and the other ones are kept: the link of the
-     * collaborators who are available drops the other criteria otherwise.
-     */
     @Test
     void appliesTheGivenCriterionAndKeepsTheOthers() {
         Map<String, String> criteria = new LinkedHashMap<>();
@@ -92,9 +88,6 @@ class FilterPanelTests {
         assertThat(panel.urlWith("available", "true")).isEqualTo("/employees?name=Bastille&available=true");
     }
 
-    /**
-     * A criterion that is already applied is replaced, and not written twice.
-     */
     @Test
     void replacesTheCriterionThatIsAlreadyApplied() {
         Map<String, String> criteria = new LinkedHashMap<>();
@@ -106,9 +99,6 @@ class FilterPanelTests {
         assertThat(panel.urlWith("available", "false")).isEqualTo("/employees?name=Bastille&available=false");
     }
 
-    /**
-     * A criterion that is not applied yet is written alone.
-     */
     @Test
     void appliesACriterionThePanelDoesNotHoldYet() {
         FilterPanel panel = new FilterPanel("/employees", new LinkedHashMap<>());
@@ -116,9 +106,6 @@ class FilterPanelTests {
         assertThat(panel.urlWith("available", "true")).isEqualTo("/employees?available=true");
     }
 
-    /**
-     * A blank or absent value applies nothing: the criterion stays out of the URL.
-     */
     @Test
     void doesNotApplyABlankOrNullCriterion() {
         Map<String, String> criteria = new LinkedHashMap<>();
@@ -132,10 +119,6 @@ class FilterPanelTests {
         assertThat(panel.urlWith("city", null)).isEqualTo("/employees?name=Bastille");
     }
 
-    /**
-     * The criterion that is dropped is the one the "all the collaborators" link carries: the other
-     * ones are kept.
-     */
     @Test
     void dropsTheAvailabilityAndKeepsTheOtherCriteria() {
         Map<String, String> criteria = new LinkedHashMap<>();

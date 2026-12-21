@@ -34,10 +34,6 @@ import net.exitvert.wacdo.views.FilterPanel;
 
 /**
  * HTTP entry points of the collaborator screens.
- *
- * <p>The controller only reads the request parameters and hands them over to the service. It
- * holds no business rule: which collaborators are visible and how they are filtered is decided by
- * {@link EmployeeService}.
  */
 @Controller
 public class EmployeeController {
@@ -93,10 +89,6 @@ public class EmployeeController {
 
     /**
      * Displays the detail of a collaborator: his assignments and his history.
-     *
-     * <p>The assignments come in three: the ones that have not started yet, the ones that are
-     * running, and the ones that are over, which are the history of the collaborator. The
-     * criteria filter the three lists at once.
      *
      * @param id          the identifier of the collaborator
      * @param jobPosition title of the chosen job position, ignored when blank
@@ -154,11 +146,6 @@ public class EmployeeController {
     /**
      * Creates the collaborator described by the form.
      *
-     * <p>The last name, the first name, the email and the hire date have to be filled in, the
-     * email has to be free, and an administrator has to have a password. When one of these
-     * rules refuses the creation, the form is displayed again with the reason of the refusal,
-     * and the values the user typed are kept.
-     *
      * @param form              the form the browser sent
      * @param bindingResult     the errors the validation found in the form
      * @param model             the model of the view
@@ -195,10 +182,6 @@ public class EmployeeController {
     /**
      * Displays the form editing a collaborator.
      *
-     * <p>The form holds the values the collaborator carries, so that the administrator edits
-     * what is there and not what he remembers of it. The password is never displayed: it is
-     * stored hashed, and an empty field keeps the current one.
-     *
      * @param id    the identifier of the collaborator to edit
      * @param model the model of the view
      * @return the name of the template of the form
@@ -213,15 +196,6 @@ public class EmployeeController {
 
     /**
      * Updates the collaborator described by the form.
-     *
-     * <p>The last name, the first name, the email and the hire date have to be filled in, the
-     * email has to be free — the collaborator may keep his own one —, an administrator has to
-     * have a password, and the hire date cannot follow the first assignment of the collaborator.
-     * When one of these rules refuses the edition, the form is displayed again with the reason
-     * of the refusal, and the values the user typed are kept.
-     *
-     * <p>The browser is sent back to the sheet of the collaborator, whose assignments and
-     * history are not touched by the edition.
      *
      * @param id                the identifier of the collaborator to update
      * @param form              the form the browser sent
@@ -260,13 +234,6 @@ public class EmployeeController {
         return "redirect:/employees/" + id;
     }
 
-    /**
-     * The creation form, holding the values the user typed.
-     *
-     * @param form  the form of the collaborator being created
-     * @param model the model of the view
-     * @return the name of the template of the form
-     */
     private String creationForm(EmployeeForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", false);
@@ -275,14 +242,6 @@ public class EmployeeController {
         return "employees/form";
     }
 
-    /**
-     * The edition form, holding the values the user typed.
-     *
-     * @param id    the identifier of the collaborator being edited
-     * @param form  the form of the collaborator being edited
-     * @param model the model of the view
-     * @return the name of the template of the form
-     */
     private String editionForm(Long id, EmployeeForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", true);
@@ -291,15 +250,6 @@ public class EmployeeController {
         return "employees/form";
     }
 
-    /**
-     * Builds the filter panel from the criteria currently applied to the listing.
-     *
-     * @param lastName  the criterion applied to the last name
-     * @param firstName the criterion applied to the first name
-     * @param email     the criterion applied to the email
-     * @param available whether the collaborators who are available are wanted
-     * @return the panel the listing renders
-     */
     private FilterPanel filterPanel(String lastName, String firstName, String email, boolean available) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("lastName", lastName);
@@ -309,14 +259,6 @@ public class EmployeeController {
         return new FilterPanel("/employees", criteria);
     }
 
-    /**
-     * Builds the filter panel of the assignments of a collaborator.
-     *
-     * @param employeeId  identifier of the collaborator the assignments belong to
-     * @param jobPosition the criterion applied to the job positions
-     * @param startDate   the criterion applied to the start date
-     * @return the panel the assignments render
-     */
     private FilterPanel assignmentsFilterPanel(Long employeeId, String jobPosition, String startDate) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("jobPosition", jobPosition);

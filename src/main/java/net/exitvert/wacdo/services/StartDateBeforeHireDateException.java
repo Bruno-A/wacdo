@@ -5,17 +5,9 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * Raised when an assignment starts before the collaborator was hired.
- *
- * <p>A collaborator cannot be in post before the day he joined the company: the assignment and
- * the hire date would tell two different stories about the same career, and the application has
- * to refuse the one that cannot be true.
- *
- * <p>The message names the collaborator and gives his hire date: the administrator reads the
- * reason of the refusal without having to look for it in the list of the collaborators.
  */
 public class StartDateBeforeHireDateException extends RuntimeException {
 
-    /** The format of a date in a message: the French one, like everywhere else. */
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**

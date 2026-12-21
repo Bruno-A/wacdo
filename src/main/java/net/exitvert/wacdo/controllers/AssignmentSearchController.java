@@ -17,13 +17,6 @@ import net.exitvert.wacdo.views.FilterPanel;
 
 /**
  * HTTP entry point of the screen of the assignments of the whole network.
- *
- * <p>The controller only reads the request parameters and hands them over to the service. It
- * holds no business rule: which assignments are visible and how they are filtered is decided by
- * {@link AssignmentService}.
- *
- * <p>The screen is read-only: an assignment is changed from the restaurant or from the
- * collaborator it belongs to, not from the transversal view of the network.
  */
 @Controller
 public class AssignmentSearchController {
@@ -77,17 +70,6 @@ public class AssignmentSearchController {
         return "assignments/search";
     }
 
-    /**
-     * Builds the filter panel from the criteria currently applied to the listing.
-     *
-     * @param employeeName the criterion applied to the name of the collaborator
-     * @param jobPosition the criterion applied to the job positions
-     * @param startDate   the criterion applied to the start date
-     * @param endDate     the criterion applied to the end date
-     * @param city        the criterion applied to the city of the restaurant
-     * @param restaurant  the criterion applied to the name of the restaurant
-     * @return the panel the listing renders
-     */
     private FilterPanel filterPanel(String employeeName, String jobPosition, String startDate, String endDate,
             String city, String restaurant) {
         Map<String, String> criteria = new LinkedHashMap<>();

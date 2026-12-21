@@ -5,10 +5,6 @@ import java.time.format.DateTimeParseException;
 
 /**
  * The dates of the filter criteria.
- *
- * <p>A criterion comes from a form, and a mistyped date must not break the page: a date that
- * cannot be read is ignored, rather than refused. Every screen that filters on a date reads it
- * through this helper, so that they all behave the same way.
  */
 public final class FilterDates {
 

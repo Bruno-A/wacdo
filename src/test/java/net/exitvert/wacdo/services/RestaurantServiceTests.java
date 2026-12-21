@@ -72,10 +72,6 @@ class RestaurantServiceTests {
         assertThat(results.getContent()).extracting(RestaurantSummary::name).containsExactly("WacDO Paris - Bastille");
     }
 
-    /**
-     * A French user types "chateau" without the accent and still expects to find
-     * "WacDO Angers - Château".
-     */
     @Test
     void filtersOnNameIgnoringTheAccents() {
         Page<RestaurantSummary> results = restaurantService.search("chateau", null, null, 0);
@@ -84,10 +80,6 @@ class RestaurantServiceTests {
                 .containsExactly("WacDO Angers - Château");
     }
 
-    /**
-     * A French user types "orleans" without the accent and still expects to find the restaurants
-     * of Orléans.
-     */
     @Test
     void filtersOnCityIgnoringTheAccents() {
         Page<RestaurantSummary> results = restaurantService.search(null, null, "orleans", 0);
@@ -95,11 +87,6 @@ class RestaurantServiceTests {
         assertThat(results.getContent()).extracting(RestaurantSummary::city).containsExactly("Orléans");
     }
 
-    /**
-     * The listing is sorted the French way: "WacDO Éclair - Test" comes before
-     * "WacDO Falaise - Test", although the accented character sorts after the others in the raw
-     * comparison.
-     */
     @Test
     void sortsTheRestaurantsByNameIgnoringTheAccents() {
         restaurantRepository.saveAndFlush(restaurant("WacDO Éclair - Test"));
@@ -156,9 +143,6 @@ class RestaurantServiceTests {
         assertThat(created.city()).isEqualTo("Testville");
     }
 
-    /**
-     * The technical timestamps are filled by the persistence layer.
-     */
     @Test
     void createsARestaurantWithItsTechnicalTimestamps() {
         RestaurantSummary created = restaurantService.create("WacDO Test - Cas", "1 Rue du Test", "75000", "Testville");
@@ -169,9 +153,6 @@ class RestaurantServiceTests {
         assertThat(saved.getUpdatedAt()).isNotNull();
     }
 
-    /**
-     * The name of a restaurant is unique, and the comparison ignores the case and the accents.
-     */
     @Test
     void refusesToCreateARestaurantWhoseNameIsAlreadyTaken() {
         assertThatThrownBy(() -> restaurantService.create("wacdo lille - vieux-lille", "1 Rue du Test", "59000", "Lille"))
@@ -179,10 +160,6 @@ class RestaurantServiceTests {
                 .hasMessageContaining("porte déjà le nom");
     }
 
-    /**
-     * The name of a restaurant is unique whatever the apostrophe it holds: the one written with
-     * the ASCII apostrophe and the one written with the typographic one are the same name.
-     */
     @Test
     void refusesToCreateARestaurantWhoseNameIsAlreadyTakenWithAnotherApostrophe() {
         assertThatThrownBy(() -> restaurantService.create("WacDO Lyon - Presqu’Île", "4 Place Bellecour", "69002",
@@ -191,10 +168,6 @@ class RestaurantServiceTests {
                 .hasMessageContaining("porte déjà le nom");
     }
 
-    /**
-     * A restaurant that is soft deleted does not hold its name any more: the name of a closed
-     * establishment can be given to a new one.
-     */
     @Test
     void allowsTheNameOfASoftDeletedRestaurant() {
         Restaurant deleted = restaurantRepository.findAll().getFirst();
@@ -207,10 +180,6 @@ class RestaurantServiceTests {
         assertThat(created.name()).isEqualTo(name);
     }
 
-    /**
-     * The restaurant keeps the values the administrator typed, without their surrounding
-     * blanks.
-     */
     @Test
     void updatesARestaurant() {
         Restaurant restaurant = restaurantRepository.findAll().getFirst();
@@ -227,9 +196,6 @@ class RestaurantServiceTests {
         assertThat(saved.getName()).isEqualTo("WacDO Test - Modifié");
     }
 
-    /**
-     * The technical update timestamp of the row is refreshed by the persistence layer.
-     */
     @Test
     void refreshesTheUpdateTimestampOfTheRestaurant() {
         Restaurant restaurant = restaurantRepository.findAll().getFirst();
@@ -244,9 +210,6 @@ class RestaurantServiceTests {
         assertThat(saved.getUpdatedAt()).isAfter(before);
     }
 
-    /**
-     * A restaurant keeps its own name: editing it without touching the name is allowed.
-     */
     @Test
     void letsARestaurantKeepItsOwnName() {
         Restaurant restaurant = restaurantRepository.findAll().getFirst();
@@ -257,9 +220,6 @@ class RestaurantServiceTests {
         assertThat(updated.name()).isEqualTo(restaurant.getName());
     }
 
-    /**
-     * The name of a restaurant is unique, and the comparison ignores the case and the accents.
-     */
     @Test
     void refusesToUpdateARestaurantWhoseNameIsAlreadyTaken() {
         Restaurant restaurant = restaurantRepository.findAll().getFirst();
@@ -270,9 +230,6 @@ class RestaurantServiceTests {
                 .hasMessageContaining("porte déjà le nom");
     }
 
-    /**
-     * A restaurant that does not exist has nothing to edit.
-     */
     @Test
     void refusesToUpdateAnUnknownRestaurant() {
         assertThatThrownBy(() -> restaurantService.update(999L, "WacDO Test - Inconnu", "1 Rue du Test", "75000",
@@ -280,9 +237,6 @@ class RestaurantServiceTests {
                 .isInstanceOf(RestaurantNotFoundException.class);
     }
 
-    /**
-     * A restaurant that has left the network has no screen to edit either.
-     */
     @Test
     void refusesToUpdateASoftDeletedRestaurant() {
         Restaurant deleted = restaurantRepository.findAll().getFirst();
@@ -294,10 +248,6 @@ class RestaurantServiceTests {
                 .isInstanceOf(RestaurantNotFoundException.class);
     }
 
-    /**
-     * The list of choices of the screens that need every restaurant: they are not paginated, and
-     * the restaurants that have left the network are left aside.
-     */
     @Test
     void returnsEveryActiveRestaurant() {
         Restaurant deleted = restaurantRepository.findAll().getFirst();
@@ -312,10 +262,6 @@ class RestaurantServiceTests {
         assertThat(restaurants).extracting(RestaurantSummary::name).isSorted();
     }
 
-    /**
-     * The detail screen shows the whole identity of a restaurant, its coordinates and its
-     * technical timestamps.
-     */
     @Test
     void returnsTheRestaurantOfTheGivenIdentifier() {
         Restaurant restaurant = restaurantRepository.findAll().getFirst();
@@ -340,9 +286,6 @@ class RestaurantServiceTests {
                 .hasMessageContaining("9999");
     }
 
-    /**
-     * A restaurant that is soft deleted has left the network: it has no screen any more.
-     */
     @Test
     void refusesASoftDeletedRestaurant() {
         Restaurant deleted = restaurantRepository.findAll().getFirst();

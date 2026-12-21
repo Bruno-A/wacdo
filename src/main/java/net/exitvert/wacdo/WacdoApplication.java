@@ -5,9 +5,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
  * The entry point of the application.
- *
- * <p>It carries no rule: it only starts Spring Boot, which scans the packages of the
- * application and wires the three layers together.
  */
 @SpringBootApplication
 public class WacdoApplication {

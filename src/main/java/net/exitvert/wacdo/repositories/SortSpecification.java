@@ -13,10 +13,6 @@ import jakarta.persistence.criteria.Root;
 
 /**
  * The ordering of a listing, carried by the specification rather than by the page request.
- *
- * <p>A page request can only sort on a column, which is not enough for an ordering that
- * ignores the case and the accents. The order is therefore applied by the specification, which
- * leaves the count query alone: an ORDER BY on an aggregate is rejected by PostgreSQL.
  */
 public final class SortSpecification {
 
@@ -37,9 +33,6 @@ public final class SortSpecification {
 
     /**
      * A specification sorting the listing on the given columns, in the given order.
-     *
-     * <p>It lets a listing be sorted on several columns — the last name of a collaborator and
-     * then their first name — and on columns of an associated entity.
      *
      * @param <T>     the type of the rows of the listing
      * @param columns the columns to sort on, expressed against the root of the query
@@ -77,8 +70,6 @@ public final class SortSpecification {
     /**
      * A specification sorting the listing on the given column, the greatest one first.
      *
-     * <p>It is the ordering of a date: the most recent assignment comes first.
-     *
      * @param <T>    the type of the rows of the listing
      * @param column the column to sort on, expressed against the root of the query
      * @return the specification sorting the listing on the given column, descending
@@ -96,10 +87,6 @@ public final class SortSpecification {
     /**
      * A specification sorting the listing on the given column, the greatest one first, and on a
      * second column for the ties.
-     *
-     * <p>The second column breaks the ties: without it, two rows sharing the same value of the
-     * first one keep an order the database does not guarantee, and a row may then be read twice
-     * — or not at all — when the listing is paginated.
      *
      * @param <T>       the type of the rows of the listing
      * @param primary   the column the listing is sorted on, the greatest value first

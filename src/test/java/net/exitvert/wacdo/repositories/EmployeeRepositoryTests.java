@@ -73,7 +73,6 @@ class EmployeeRepositoryTests {
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /** A blank criterion is ignored instead of filtering everything out. */
     @Test
     void blankCriteriaAreIgnored() {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
@@ -83,10 +82,6 @@ class EmployeeRepositoryTests {
                 .isEqualTo(15);
     }
 
-    /**
-     * A searched value is data, not a pattern: the wildcards it may contain have to be escaped,
-     * otherwise a "%" would match every collaborator.
-     */
     @Test
     void treatsTheWildcardsOfASearchedValueAsLiteralCharacters() {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
@@ -95,9 +90,6 @@ class EmployeeRepositoryTests {
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
 
-    /**
-     * A French user types "chloe" without the accent and still expects to find Chloé GIRARD.
-     */
     @Test
     void filtersOnFirstNameIgnoringTheAccents() {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
@@ -106,10 +98,6 @@ class EmployeeRepositoryTests {
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * The sort ignores the accents: "Émile Testa" comes before "Zola Testa", although the
-     * accented character is compared after the others in the raw comparison.
-     */
     @Test
     @Transactional
     void sortsByLastNameIgnoringTheAccents() {
@@ -134,7 +122,6 @@ class EmployeeRepositoryTests {
         return employee;
     }
 
-    /** A soft deleted collaborator is excluded by the default filter. */
     @Test
     @Transactional
     void softDeletedCollaboratorsAreExcluded() {
@@ -155,9 +142,6 @@ class EmployeeRepositoryTests {
                 .doesNotContain("supprime.test@wacdo.fr");
     }
 
-    /**
-     * The email of a collaborator is unique, and the comparison ignores the case.
-     */
     @Test
     void findsTheCollaboratorByFoldedEmail() {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
@@ -168,9 +152,6 @@ class EmployeeRepositoryTests {
                 .containsExactly("ronald.mcroy@wacdo.fr");
     }
 
-    /**
-     * A collaborator keeps its own email while it is edited.
-     */
     @Test
     void leavesTheCollaboratorOutOfTheSearchWhenItIsExcluded() {
         Employee collaborator = employeeRepository.findAll().getFirst();
@@ -183,13 +164,6 @@ class EmployeeRepositoryTests {
         assertThat(employeeRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
 
-    /**
-     * A collaborator is available when no assignment of his is running on that day: he has none
-     * at all, or the one he has has not started yet.
-     *
-     * <p>The demo set holds the two cases: Pierre PATATE has no assignment at all, and Sylvie
-     * VACQUIN has one that starts in three months.
-     */
     @Test
     void returnsTheCollaboratorsWhoAreAvailable() {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()
@@ -201,10 +175,6 @@ class EmployeeRepositoryTests {
                 .containsExactly("PATATE", "VACQUIN");
     }
 
-    /**
-     * A collaborator whose assignments are all over is available: he is not in post any more, and
-     * the administrator may post him again.
-     */
     @Test
     @Transactional
     void keepsTheCollaboratorsWhoseAssignmentsAreOver() {
@@ -227,9 +197,6 @@ class EmployeeRepositoryTests {
                 .contains("parti.test@wacdo.fr");
     }
 
-    /**
-     * A collaborator whose assignment is running is not available: he is in post.
-     */
     @Test
     @Transactional
     void leavesTheCollaboratorsInPostOutOfTheAvailableOnes() {
@@ -251,11 +218,6 @@ class EmployeeRepositoryTests {
                 .doesNotContain("enposte.test@wacdo.fr");
     }
 
-    /**
-     * Without a restaurant, the criterion that leaves aside the collaborators in post in that
-     * restaurant leaves everybody in: it is the criterion of calling screens that do not choose
-     * a restaurant.
-     */
     @Test
     void leavesEveryCollaboratorWhenNoRestaurantIsGiven() {
         Specification<Employee> filters = EmployeeSpecifications.notDeleted()

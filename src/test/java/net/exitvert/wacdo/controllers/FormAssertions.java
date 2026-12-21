@@ -36,14 +36,21 @@ final class FormAssertions {
     }
 
     /**
-     * The opening tag of the field carrying the given identifier.
-     *
-     * <p>The field is an input or a select: both of them hold a value the user chooses.
+     * Asserts that the label and the field carrying the given name are siblings.
      *
      * @param html the rendered page
      * @param name the identifier of the field
-     * @return the opening tag of the field
      */
+    public static void assertFieldIsNotWrapped(String html, String name) {
+        Matcher labelTag = Pattern.compile("<label[^>]*for=\"" + name + "\"[^>]*>.*?</label>", Pattern.DOTALL)
+                .matcher(html);
+        Matcher fieldTag = Pattern.compile("<(?:input|select)[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
+
+        assertThat(labelTag.find()).isTrue();
+        assertThat(fieldTag.find()).isTrue();
+        assertThat(html.substring(labelTag.end(), fieldTag.start())).doesNotContain("<");
+    }
+
     private static String fieldTag(String html, String name) {
         Matcher matcher = Pattern.compile("<(?:input|select)[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
 

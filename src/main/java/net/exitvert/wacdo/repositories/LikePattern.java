@@ -2,9 +2,6 @@ package net.exitvert.wacdo.repositories;
 
 /**
  * Escapes the wildcards of a SQL {@code LIKE} pattern.
- *
- * <p>A search value is data, not a pattern. Without this, a "%" typed in a filter would match
- * every row and a "_" would match any character.
  */
 public final class LikePattern {
 

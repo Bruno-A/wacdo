@@ -41,10 +41,6 @@ class RestaurantRepositoryTests {
         assertThat(restaurantRepository.findAll(byPostalCode, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * The postal code filter ignores the case, like the name and the city ones. The demo set only
-     * holds numeric postal codes, so the case is exercised on a row created by the test itself.
-     */
     @Test
     @Transactional
     void filtersOnPostalCodeIgnoringTheCase() {
@@ -61,10 +57,6 @@ class RestaurantRepositoryTests {
         assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * A searched value is data, not a pattern: the wildcards it may contain have to be escaped,
-     * otherwise a "%" would match every restaurant.
-     */
     @Test
     void treatsTheWildcardsOfASearchedValueAsLiteralCharacters() {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
@@ -73,10 +65,6 @@ class RestaurantRepositoryTests {
         assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).isEmpty();
     }
 
-    /**
-     * A French user types "chateau" without the accent and still expects to find
-     * "WacDO Angers - Château".
-     */
     @Test
     void filtersOnNameIgnoringTheAccents() {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
@@ -85,10 +73,6 @@ class RestaurantRepositoryTests {
         assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * A French user types "orleans" without the accent and still expects to find the restaurants
-     * of Orléans.
-     */
     @Test
     void filtersOnCityIgnoringTheAccents() {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
@@ -97,10 +81,6 @@ class RestaurantRepositoryTests {
         assertThat(restaurantRepository.findAll(filters, PageRequest.of(0, 10))).hasSize(1);
     }
 
-    /**
-     * The sort ignores the accents: "WacDO Éclair - Test" comes before "WacDO Falaise - Test",
-     * although the accented character is compared after the others in the raw comparison.
-     */
     @Test
     @Transactional
     void sortsByNameIgnoringTheAccents() {
@@ -125,9 +105,6 @@ class RestaurantRepositoryTests {
         return restaurant;
     }
 
-    /**
-     * The name of a restaurant is unique, and the comparison ignores the case and the accents.
-     */
     @Test
     void findsTheRestaurantByFoldedName() {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
@@ -138,10 +115,6 @@ class RestaurantRepositoryTests {
                 .containsExactly("WacDO Lille - Vieux-Lille");
     }
 
-    /**
-     * The name of a restaurant is found whatever the apostrophe it holds: the interface writes
-     * the typographic one, and the demo set the ASCII one.
-     */
     @Test
     void findsTheRestaurantWhicheverApostropheItsNameHolds() {
         Specification<Restaurant> filters = RestaurantSpecifications.notDeleted()
@@ -152,9 +125,6 @@ class RestaurantRepositoryTests {
                 .containsExactly("WacDO Lyon - Presqu'Île");
     }
 
-    /**
-     * A restaurant keeps its own name while it is edited.
-     */
     @Test
     void leavesTheRestaurantOutOfTheSearchWhenItIsExcluded() {
         Restaurant restaurant = restaurantRepository.findAll().getFirst();

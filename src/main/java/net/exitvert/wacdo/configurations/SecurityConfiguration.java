@@ -15,11 +15,6 @@ import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 /**
  * The security of the application: who may reach which screen, and where a user
  * lands once they are authenticated.
- * <p>
- * <p>
- * The rules are declared here and nowhere else. The collaborators are read by
- * {@code EmployeeUserDetailsService}, which turns an employee into a user
- * carrying the role of {@link Role}.
  */
 @Configuration
 @EnableWebSecurity
@@ -27,12 +22,6 @@ public class SecurityConfiguration {
 
     /**
      * The encoder of the passwords.
-     * <p>
-     * <p>
-     * It is a plain BCrypt encoder, and not the delegating one of Spring
-     * Security: the hashes stored in {@code employee.password} are BCrypt
-     * hashes without a {@code {bcrypt}} prefix, and the delegating encoder only
-     * understands the prefixed ones.
      *
      * @return the encoder of the passwords
      */
@@ -43,12 +32,6 @@ public class SecurityConfiguration {
 
     /**
      * The filter chain protecting the application.
-     * <p>
-     * <p>
-     * The login form is served by the application itself on {@code /login}, and
-     * Spring Security processes it on the same URL: there is no controller
-     * behind it. The rules are read in order, and the first one that matches a
-     * request decides.
      *
      * @param http           the builder of the chain
      * @param successHandler the handler choosing the landing page of each role

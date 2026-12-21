@@ -33,15 +33,6 @@ import net.exitvert.wacdo.services.StartDateBeforeHireDateException;
 
 /**
  * HTTP entry points of the assignment screens.
- *
- * <p>The assignment is created from the restaurant whose team is being completed: the
- * restaurant comes from the path of the screen, and it is displayed on the form rather than
- * chosen by the user.
- *
- * <p>The controller only reads the request parameters and hands them over to the services. It
- * holds no business rule: which collaborators and which job positions may be assigned, and
- * when an assignment may start, is decided by {@link AssignmentService},
- * {@link EmployeeService}, {@link JobPositionService} and {@link RestaurantService}.
  */
 @Controller
 public class AssignmentController {
@@ -77,9 +68,6 @@ public class AssignmentController {
     /**
      * Displays the form creating an assignment in a restaurant.
      *
-     * <p>The restaurant is the one of the path, and it is the one whose team is being
-     * completed: it is displayed on the form, and it cannot be changed.
-     *
      * @param restaurantId the identifier of the restaurant the collaborator joins
      * @param model        the model of the view
      * @return the name of the template of the form
@@ -91,14 +79,6 @@ public class AssignmentController {
 
     /**
      * Creates the assignment described by the form.
-     *
-     * <p>The collaborator, the job position and the start date have to be filled in, and the
-     * assignment cannot start before the collaborator was hired. When one of these rules
-     * refuses the creation, the form is displayed again with the reason of the refusal, and the
-     * values the user typed are kept.
-     *
-     * <p>The restaurant the collaborator joins is the one of the path: the assignment appears in
-     * the team in post of that restaurant, and the browser is sent back to its screen.
      *
      * @param restaurantId      the identifier of the restaurant the collaborator joins
      * @param form              the form the browser sent
@@ -153,14 +133,6 @@ public class AssignmentController {
         return "error/404";
     }
 
-    /**
-     * The creation form, holding the values the user typed.
-     *
-     * @param restaurantId the identifier of the restaurant the collaborator joins
-     * @param form         the form of the assignment being created
-     * @param model        the model of the view
-     * @return the name of the template of the form
-     */
     private String creationForm(Long restaurantId, AssignmentForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("action", "/restaurants/" + restaurantId + "/assignments");

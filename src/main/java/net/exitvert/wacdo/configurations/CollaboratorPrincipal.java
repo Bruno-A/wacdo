@@ -11,19 +11,6 @@ import net.exitvert.wacdo.models.Role;
 
 /**
  * The collaborator connected to the application, as the session holds him.
- *
- * <p>Spring Security keeps the connected user in the session, and this is what it keeps: the
- * identifier of the collaborator, his email and his role. The identifier is what the screens
- * about "the connected collaborator" need — his own assignments, his own detail — and it is
- * the only stable key: the email is the name of the connection and can change, the role is
- * decided by the session that was opened.
- *
- * <p>The name of the collaborator is deliberately **not** here: it changes, and the session
- * would keep the old one until the next connection. A screen that displays it reads it in the
- * database.
- *
- * <p>The password is the hash read from the database. It is never displayed, and the
- * {@link #toString()} method leaves it out.
  */
 public final class CollaboratorPrincipal implements UserDetails {
 
@@ -64,10 +51,6 @@ public final class CollaboratorPrincipal implements UserDetails {
     /**
      * The role of the connected collaborator, as the application names it.
      *
-     * <p>It is the role of the application, not the authority of Spring Security: the
-     * {@code ROLE_} prefix is understood by {@link AuthenticatedRole} and by
-     * {@link Role#authority()}, never here.
-     *
      * @return the role of the collaborator
      */
     public Role getRole() {
@@ -86,9 +69,6 @@ public final class CollaboratorPrincipal implements UserDetails {
 
     /**
      * The name of the connection: the email of the collaborator.
-     *
-     * <p>It has to stay the email, because the connection is opened with it and because the
-     * banner of the application displays it.
      *
      * @return the email of the collaborator
      */

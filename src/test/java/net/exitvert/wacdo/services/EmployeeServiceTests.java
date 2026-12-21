@@ -78,10 +78,6 @@ class EmployeeServiceTests {
         assertThat(results.getContent()).extracting(EmployeeSummary::lastName).containsExactly("MCROY");
     }
 
-    /**
-     * A collaborator is available when no assignment of his is running on the current day: he has
-     * none at all, or the one he has has not started yet.
-     */
     @Test
     void returnsTheCollaboratorsWhoAreAvailable() {
         Page<EmployeeSummary> results = employeeService.search(null, null, null, true, 0);
@@ -91,9 +87,6 @@ class EmployeeServiceTests {
                 .containsExactly("PATATE", "VACQUIN");
     }
 
-    /**
-     * The availability is a criterion like the others: it combines with the text filters.
-     */
     @Test
     void combinesTheAvailabilityWithTheOtherCriteria() {
         Page<EmployeeSummary> results = employeeService.search("vacquin", null, null, true, 0);
@@ -105,9 +98,6 @@ class EmployeeServiceTests {
         assertThat(none.getContent()).isEmpty();
     }
 
-    /**
-     * A French user types "chloe" without the accent and still expects to find Chloé GIRARD.
-     */
     @Test
     void filtersOnFirstNameIgnoringTheAccents() {
         Page<EmployeeSummary> results = employeeService.search(null, "chloe", null, false, 0);
@@ -115,10 +105,6 @@ class EmployeeServiceTests {
         assertThat(results.getContent()).extracting(EmployeeSummary::firstName).containsExactly("Chloé");
     }
 
-    /**
-     * The listing is sorted the French way: "Émile Testa" comes before "Zola Testa", although
-     * the accented character sorts after the others in the raw comparison.
-     */
     @Test
     void sortsTheCollaboratorsByLastNameIgnoringTheAccents() {
         employeeRepository.saveAndFlush(employee("Émile", "emile.testa@wacdo.fr"));
@@ -152,10 +138,6 @@ class EmployeeServiceTests {
                 .doesNotContain(deleted.getLastName());
     }
 
-    /**
-     * The list of choices of the assignment screen holds the collaborators who are not in post
-     * in the restaurant, sorted by the name, and no collaborator who has left the company.
-     */
     @Test
     void returnsTheCollaboratorsWhoAreNotInPostInTheRestaurant() {
         Long restaurant = restaurantId("WacDO Bordeaux - Lac");
@@ -172,10 +154,6 @@ class EmployeeServiceTests {
         assertThat(collaborators).extracting(EmployeeSummary::lastName).isSorted();
     }
 
-    /**
-     * A collaborator who is in post in another restaurant is still proposed: he is not in post
-     * in this one.
-     */
     @Test
     void keepsTheCollaboratorsWhoAreInPostInAnotherRestaurant() {
         List<EmployeeSummary> collaborators = employeeService.findAssignable(restaurantId("WacDO Bordeaux - Lac"));
@@ -184,12 +162,6 @@ class EmployeeServiceTests {
                 .contains("FRITE", "MCROY", "PATATE");
     }
 
-    /**
-     * The identifier of the restaurant of the given name.
-     *
-     * @param name the name of the restaurant
-     * @return the identifier of the restaurant
-     */
     private Long restaurantId(String name) {
         return restaurantRepository.findAll().stream()
                 .filter(restaurant -> name.equals(restaurant.getName())).findFirst().orElseThrow().getId();
@@ -211,10 +183,6 @@ class EmployeeServiceTests {
         assertThat(summary.admin()).isTrue();
     }
 
-    /**
-     * The sheet of a collaborator carries his whole identity: his coordinates, his hire date, his
-     * rights and his technical timestamps.
-     */
     @Test
     void readsTheSheetOfACollaborator() {
         EmployeeDetail detail = employeeService.findById(employeeOf("MCROY").getId());
@@ -228,9 +196,6 @@ class EmployeeServiceTests {
         assertThat(detail.updatedAt()).isNotNull();
     }
 
-    /**
-     * A collaborator that does not exist has no sheet to display.
-     */
     @Test
     void refusesToReadAnUnknownCollaborator() {
         assertThatThrownBy(() -> employeeService.findById(999L))
@@ -238,10 +203,6 @@ class EmployeeServiceTests {
                 .hasMessageContaining("999");
     }
 
-    /**
-     * A collaborator who has left the company has no sheet either: he does not show up in the
-     * listings any more, and his history stays in the assignments.
-     */
     @Test
     void refusesToReadASoftDeletedCollaborator() {
         Employee deleted = employeeRepository.findAll().getFirst();
@@ -252,20 +213,11 @@ class EmployeeServiceTests {
                 .isInstanceOf(EmployeeNotFoundException.class);
     }
 
-    /**
-     * The collaborator of the given name.
-     *
-     * @param lastName the last name of the collaborator
-     * @return the collaborator
-     */
     private Employee employeeOf(String lastName) {
         return employeeRepository.findAll().stream()
                 .filter(employee -> lastName.equals(employee.getLastName())).findFirst().orElseThrow();
     }
 
-    /**
-     * The edition of a collaborator stores the last name in upper case, like the creation does.
-     */
     @Test
     void updatesACollaborator() {
         Employee patate = employeeOf("PATATE");
@@ -282,9 +234,6 @@ class EmployeeServiceTests {
         assertThat(saved.getLastName()).isEqualTo("PATATE");
     }
 
-    /**
-     * The collaborator keeps his own email: the comparison of the emails leaves him aside.
-     */
     @Test
     void keepsTheEmailOfTheCollaborator() {
         Employee patate = employeeOf("PATATE");
@@ -295,9 +244,6 @@ class EmployeeServiceTests {
         assertThat(updated.email()).isEqualTo("pierre.patate@wacdo.fr");
     }
 
-    /**
-     * The email of another collaborator is refused: it is unique among the active ones.
-     */
     @Test
     void refusesToUpdateACollaboratorWhoseEmailIsAlreadyTaken() {
         Employee patate = employeeOf("PATATE");
@@ -308,10 +254,6 @@ class EmployeeServiceTests {
                 .hasMessageContaining("porte déjà l’email");
     }
 
-    /**
-     * A blank password keeps the current one: the administrator edits the profile of a
-     * collaborator without touching his access.
-     */
     @Test
     void keepsThePasswordWhenTheFieldIsEmpty() {
         Employee alice = employeeOf("LAITUE");
@@ -324,9 +266,6 @@ class EmployeeServiceTests {
         assertThat(saved.getPassword()).isEqualTo(hash);
     }
 
-    /**
-     * A password that is typed replaces the current one, and it is stored hashed.
-     */
     @Test
     void changesThePasswordWhenItIsTyped() {
         Employee alice = employeeOf("LAITUE");
@@ -339,10 +278,6 @@ class EmployeeServiceTests {
         assertThat(new BCryptPasswordEncoder().matches("nouveau-mot-de-passe", saved.getPassword())).isTrue();
     }
 
-    /**
-     * An administrator needs a password: he reaches the administration screens, and only an
-     * authenticated user reaches them.
-     */
     @Test
     void refusesToGiveTheRightsToACollaboratorWithoutAPassword() {
         Employee patate = employeeOf("PATATE");
@@ -352,10 +287,6 @@ class EmployeeServiceTests {
                 .isInstanceOf(MissingAdminPasswordException.class);
     }
 
-    /**
-     * An administrator who already has a password keeps it: he does not type it again to edit
-     * his own profile.
-     */
     @Test
     void acceptsAnAdministratorWithoutANewPassword() {
         Employee mcroy = employeeOf("MCROY");
@@ -367,10 +298,6 @@ class EmployeeServiceTests {
         assertThat(employeeRepository.findById(mcroy.getId()).orElseThrow().getPassword()).isNotNull();
     }
 
-    /**
-     * The hire date cannot be moved after the start of the first assignment: a collaborator
-     * cannot be in post before the day he joined the company.
-     */
     @Test
     void refusesAHireDateAfterTheFirstAssignment() {
         Employee alice = employeeOf("LAITUE");
@@ -382,9 +309,6 @@ class EmployeeServiceTests {
                 .hasMessageContaining("13/05/2019");
     }
 
-    /**
-     * The hire date of the day his first assignment starts is a valid beginning.
-     */
     @Test
     void acceptsAHireDateOnTheFirstAssignment() {
         Employee alice = employeeOf("LAITUE");
@@ -395,9 +319,6 @@ class EmployeeServiceTests {
         assertThat(updated.hireDate()).isEqualTo(LocalDate.of(2019, 5, 13));
     }
 
-    /**
-     * A collaborator who does not exist has no sheet to edit.
-     */
     @Test
     void refusesToUpdateAnUnknownCollaborator() {
         assertThatThrownBy(() -> employeeService.update(999L, "PATATE", "Pierre",
@@ -405,9 +326,6 @@ class EmployeeServiceTests {
                 .isInstanceOf(EmployeeNotFoundException.class);
     }
 
-    /**
-     * A collaborator who has left the company has no sheet to edit either.
-     */
     @Test
     void refusesToUpdateASoftDeletedCollaborator() {
         Employee deleted = employeeRepository.findAll().getFirst();
@@ -438,10 +356,6 @@ class EmployeeServiceTests {
         assertThat(created.admin()).isFalse();
     }
 
-    /**
-     * The last name is stored in upper case, so that the last name of a collaborator is told
-     * apart from the first name at a glance.
-     */
     @Test
     void storesTheLastNameInUpperCase() {
         EmployeeSummary created = employeeService.create("dupont", "Marie", "marie.dupont@wacdo.fr",
@@ -450,10 +364,6 @@ class EmployeeServiceTests {
         assertThat(created.lastName()).isEqualTo("DUPONT");
     }
 
-    /**
-     * The upper case keeps the accents, and it is the French one: the dotless i of the Turkish
-     * locale is not used here.
-     */
     @Test
     void storesTheLastNameInUpperCaseKeepingTheAccents() {
         EmployeeSummary created = employeeService.create("Éloïse", "Zoé", "zoe.eloise@wacdo.fr",
@@ -462,9 +372,6 @@ class EmployeeServiceTests {
         assertThat(created.lastName()).isEqualTo("ÉLOÏSE");
     }
 
-    /**
-     * The password is stored hashed, and never in clear.
-     */
     @Test
     void hashesThePasswordOfTheCollaborator() {
         employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr", LocalDate.of(2026, 11, 23), false,
@@ -477,10 +384,6 @@ class EmployeeServiceTests {
         assertThat(new BCryptPasswordEncoder().matches("collaborateur", saved.getPassword())).isTrue();
     }
 
-    /**
-     * A collaborator without a password has no access to the application, which is the case of
-     * the staff of the demo set.
-     */
     @Test
     void leavesThePasswordEmptyWhenTheCollaboratorHasNoAccess() {
         employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr", LocalDate.of(2026, 11, 23), false, "  ");
@@ -491,9 +394,6 @@ class EmployeeServiceTests {
         assertThat(saved.getPassword()).isNull();
     }
 
-    /**
-     * The email of a collaborator is unique, and the comparison ignores the case.
-     */
     @Test
     void refusesToCreateACollaboratorWhoseEmailIsAlreadyTaken() {
         assertThatThrownBy(() -> employeeService.create("McRoy", "Ronald", "RONALD.MCROY@WACDO.FR",
@@ -502,10 +402,6 @@ class EmployeeServiceTests {
                 .hasMessageContaining("porte déjà l’email");
     }
 
-    /**
-     * A collaborator that is soft deleted does not hold its email any more: the email of a
-     * collaborator who left the company can be given to a new one.
-     */
     @Test
     void allowsTheEmailOfASoftDeletedCollaborator() {
         Employee deleted = employeeRepository.findAll().getFirst();
@@ -519,10 +415,6 @@ class EmployeeServiceTests {
         assertThat(created.email()).isEqualTo(email);
     }
 
-    /**
-     * An administrator reaches the administration screens, and only an authenticated user
-     * reaches them: an administrator without a password would have no account to connect with.
-     */
     @Test
     void refusesToCreateAnAdministratorWithoutAPassword() {
         assertThatThrownBy(() -> employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr",
@@ -531,10 +423,6 @@ class EmployeeServiceTests {
                 .hasMessageContaining("Un administrateur doit avoir un mot de passe");
     }
 
-    /**
-     * An administrator with a password is an ordinary collaborator, with the rights of the
-     * administration.
-     */
     @Test
     void createsAnAdministratorWithAPassword() {
         EmployeeSummary created = employeeService.create("Martin", "Camille", "camille.martin@wacdo.fr",

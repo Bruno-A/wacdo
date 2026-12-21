@@ -627,7 +627,7 @@ transversal view has to tell who works where.
 ### 17. Mes affectations — Done
 
 `controllers/MyAssignmentController.java`, `services/AssignmentService.java`,
-`services/MyAssignments.java`, `services/MyAssignmentSummary.java`,
+`services/CollaboratorAssignments.java`, `services/CollaboratorAssignmentSummary.java`,
 `repositories/AssignmentSpecifications.java`, `configurations/CollaboratorPrincipal.java` and
 `templates/assignments/mine.html`.
 
@@ -689,7 +689,7 @@ Beyond the screens, these support almost every story and are already done:
 | The three states of an assignment | The state is derived from the dates of the assignment and from the current day: the stories 5, 7, 11, 15, 17, 18 and 19 all read it |
 | `updated_at` / `created_at` maintained by Hibernate | The acceptance criteria of stories 4, 6, 9, 12, 14, 18 and 19 |
 | `is_admin` on `employee` | The role separation of stories 1, 2 and 17 |
-| `uk_employee_email`, `uk_job_position_title` | The uniqueness rules of stories 9 and 12 |
+| `uk_job_position_title` (and the folded uniqueness of the active collaborators) | The uniqueness rules of stories 9 and 12 |
 | `EmployeeRepository` + `EmployeeSpecifications` | The persistence layer of the collaborators, used by stories 10 and 11, with the anti-join of the available ones |
 | `AssignmentRepository` + `AssignmentSpecifications` + `AssignmentService` | The persistence layer and the rules of the assignments, used by stories 5, 7, 11, 13, 15, 16 and 17 |
 | `RestaurantSpecifications` | The pattern copied by `EmployeeSpecifications` and `JobPositionSpecifications`, and by the city and the restaurant criteria of story 16 |

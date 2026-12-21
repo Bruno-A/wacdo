@@ -35,14 +35,6 @@ import net.exitvert.wacdo.services.StartDateBeforeHireDateException;
 
 /**
  * HTTP entry points of the screens that edit an assignment.
- *
- * <p>The assignment belongs to a collaborator, and it is edited from his sheet: the collaborator
- * comes from the path of the screen, and nothing in the request can read the assignments of
- * somebody else.
- *
- * <p>The controller only reads the request parameters and hands them over to the service. It
- * holds no business rule: when an assignment may be edited, and what it may hold, is decided by
- * {@link AssignmentService}.
  */
 @Controller
 public class EmployeeAssignmentController {
@@ -78,10 +70,6 @@ public class EmployeeAssignmentController {
     /**
      * Displays the form creating an assignment for a collaborator.
      *
-     * <p>The collaborator is the one of the path, and he is the one who is being assigned: he is
-     * displayed on the form, and he cannot be changed by the request. The restaurant he joins is
-     * chosen by the administrator.
-     *
      * @param employeeId identifier of the collaborator who is assigned
      * @param model      the model of the view
      * @return the name of the template of the form
@@ -93,14 +81,6 @@ public class EmployeeAssignmentController {
 
     /**
      * Creates the assignment described by the form.
-     *
-     * <p>The restaurant, the job position and the start date have to be filled in, and the
-     * assignment cannot start before the collaborator was hired. When one of these rules refuses
-     * the creation, the form is displayed again with the reason of the refusal, and the values
-     * the user typed are kept.
-     *
-     * <p>The collaborator is the one of the path: the assignment joins him to the chosen
-     * restaurant, and the browser is sent back to his sheet.
      *
      * @param employeeId        identifier of the collaborator who is assigned
      * @param form              the form the browser sent
@@ -167,11 +147,6 @@ public class EmployeeAssignmentController {
     /**
      * Edits the assignment described by the form.
      *
-     * <p>The job position, the start date and the end date are edited. The end date closes the
-     * assignment: it is the last day the collaborator works there, and it cannot precede the
-     * start date. When one of these rules refuses the edition, the form is displayed again with
-     * the reason of the refusal, and the values the user typed are kept.
-     *
      * @param employeeId         identifier of the collaborator the assignment belongs to
      * @param assignmentId       identifier of the assignment being edited
      * @param form               the form the browser sent
@@ -211,14 +186,6 @@ public class EmployeeAssignmentController {
         return "redirect:/employees/" + employeeId;
     }
 
-    /**
-     * The creation form, holding the values the user typed.
-     *
-     * @param employeeId identifier of the collaborator who is assigned
-     * @param form       the form of the assignment being created
-     * @param model      the model of the view
-     * @return the name of the template of the form
-     */
     private String creationForm(Long employeeId, EmployeeAssignmentForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("action", "/employees/" + employeeId + "/assignments");
@@ -229,15 +196,6 @@ public class EmployeeAssignmentController {
         return "assignments/new";
     }
 
-    /**
-     * The form of the edition, holding the values the user typed.
-     *
-     * @param employeeId identifier of the collaborator the assignment belongs to
-     * @param assignment the assignment being edited
-     * @param form       the form of the assignment
-     * @param model      the model of the view
-     * @return the name of the template of the form
-     */
     private String editForm(Long employeeId, EditableAssignment assignment, AssignmentEditForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("assignment", assignment);

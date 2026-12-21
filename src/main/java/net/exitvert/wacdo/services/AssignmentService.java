@@ -25,24 +25,13 @@ import net.exitvert.wacdo.repositories.RestaurantRepository;
 
 /**
  * Business logic of the assignments.
- *
- * <p>This layer owns the rules of the domain: which assignments are running, who is in post, and
- * how the criteria of the searches combine. The controllers only translate an HTTP request into a
- * call to this service, and the repositories only talk to the database.
- *
- * <p>An assignment is a period, and its state is derived from its two dates and from the day it
- * is read on: an assignment that has not started yet is planned, one that is over is ended, and
- * one that covers the day is running. The current day comes from the clock of the application, so
- * that every screen reads the same day.
  */
 @Service
 @Transactional(readOnly = true)
 public class AssignmentService {
 
-    /** Number of assignments displayed on a single page of a list. */
     private static final int PAGE_SIZE = 10;
 
-    /** The log of the business events: the assignments that are created and the ones refused. */
     private static final Logger LOGGER = LoggerFactory.getLogger(AssignmentService.class);
 
     private final AssignmentRepository assignmentRepository;
@@ -76,14 +65,6 @@ public class AssignmentService {
     /**
      * Returns the assignments of the given collaborator.
      *
-     * <p>They come in three: the ones that are running, sorted by their start date, the ones that
-     * have not started yet, sorted by their start date too, and the ones that are over, sorted by
-     * their end date — the two most recent ones first. The history is paginated, the other two
-     * are not.
-     *
-     * <p>The collaborator is the connected one: the connection already proves that he has not
-     * left the company, so the assignments of the other collaborators are never queried.
-     *
      * @param employeeId identifier of the collaborator
      * @param pageNumber zero-based index of the requested page of the history, negative values
      *                   are read as the first page
@@ -95,15 +76,6 @@ public class AssignmentService {
 
     /**
      * Returns the assignments of the given collaborator, filtered.
-     *
-     * <p>They come in three: the ones that are running, the ones that have not started yet, and
-     * the ones that are over, which are the history of the collaborator. The history is
-     * paginated, the other two are not.
-     *
-     * <p>The criteria combine: an empty criterion is ignored. The job position is the one the
-     * administrator picked in the panel, and it is compared to the title of the position,
-     * ignoring the case and the accents, and the start date is the day the
-     * assignment started on or after — the same filter as the one of the team of a restaurant.
      *
      * @param employeeId  identifier of the collaborator
      * @param jobPosition title of the chosen job position, ignored when blank
@@ -157,12 +129,6 @@ public class AssignmentService {
     /**
      * Returns the team of the given restaurant.
      *
-     * <p>The team holds the assignments that are not over: the ones that are running, and the ones
-     * that have not started yet — an administrator prepares a rotation in advance, and the
-     * collaborator who is coming is part of the team. Only the assignments of a collaborator who
-     * has not left the company are returned. The criteria combine: an empty criterion is ignored.
-     * The results are sorted by the name of the collaborator, the French way, and paginated.
-     *
      * @param restaurantId  identifier of the restaurant
      * @param employeeName  searched in the name of the collaborator, ignored when blank
      * @param jobPosition   title of the chosen job position, ignored when blank
@@ -194,23 +160,6 @@ public class AssignmentService {
     /**
      * Returns the assignments of the whole network, filtered and paginated.
      *
-     * <p>Every assignment is returned, whatever its state: the ones that have not started yet,
-     * the ones that are running and the ones that are over. The view is transversal: it reads
-     * the human resources of every restaurant of the chain at once.
-     *
-     * <p>The criteria combine: an empty criterion is ignored. The collaborator, the city and the
-     * restaurant are searched as texts, ignoring the case and the accents. The job position is
-     * the one the administrator picked in the panel, and it is compared to the title of the
-     * position, ignoring the case and the accents as well. The two dates bound the period: the
-     * assignment started on the given day or later, and it ended on the given day or before. An
-     * assignment without an end date has not ended yet, and the end date criterion leaves it out.
-     *
-     * <p>The assignments of a collaborator or of a restaurant that has left the company stay
-     * visible: they are the history of the network.
-     *
-     * <p>The results are sorted by their start date, the most recent one first, and the
-     * identifier breaks the ties, so that a row never changes from one page to the next.
-     *
      * @param employeeName searched in the name of the collaborator, ignored when blank
      * @param jobPosition title of the chosen job position, ignored when blank
      * @param startDate   the date the assignment started on, ignored when {@code null}
@@ -241,19 +190,6 @@ public class AssignmentService {
 
     /**
      * Creates the assignment of a collaborator to a job position in a restaurant.
-     *
-     * <p>The three rows the assignment points at have to exist: the restaurant and the
-     * collaborator cannot be soft deleted, and the job position cannot be missing. The start
-     * date is required, and it cannot precede the day the collaborator was hired.
-     *
-     * <p>A collaborator cannot be in two places at the same time in the same restaurant: the
-     * assignment is refused when he already holds one there on the period it covers. Two
-     * assignments whose periods do not overlap are a rotation: the collaborator leaves the
-     * restaurant and comes back, and his history stays valid.
-     *
-     * <p>A collaborator may hold several assignments at the same time, in different
-     * restaurants: the application does not refuse a second one, and the administrator stays
-     * free to organise the team the way he wants.
      *
      * @param restaurantId  identifier of the restaurant the collaborator joins
      * @param employeeId    identifier of the collaborator being assigned
@@ -303,15 +239,6 @@ public class AssignmentService {
     /**
      * Edits an assignment of a collaborator.
      *
-     * <p>Only the assignments that are not over are editable: an assignment that ended is the
-     * history of the collaborator, and the history is read-only.
-     *
-     * <p>The end date closes the assignment: it is the last day the collaborator works, and it
-     * cannot precede the start date. It may be in the future — that is how a rotation is
-     * prepared: the collaborator leaves on the 28th of February, and the administrator posts him
-     * again on the 1st of March. The period the assignment holds after the edition cannot
-     * overlap another assignment of the same collaborator in the same restaurant.
-     *
      * @param employeeId    identifier of the collaborator the assignment belongs to
      * @param assignmentId  identifier of the assignment being edited
      * @param jobPositionId identifier of the job position the collaborator takes
@@ -357,9 +284,6 @@ public class AssignmentService {
     /**
      * Returns the assignment of a collaborator, for the screen that edits it.
      *
-     * <p>Only the assignments that are not over are editable: an assignment that ended is the
-     * history of the collaborator, and the history is read-only.
-     *
      * @param employeeId   identifier of the collaborator the assignment belongs to
      * @param assignmentId identifier of the assignment
      * @return the assignment to edit
@@ -371,16 +295,6 @@ public class AssignmentService {
         return EditableAssignment.from(findEditableAssignment(employeeId, assignmentId), today());
     }
 
-    /**
-     * The assignment of a collaborator, when it can still be edited.
-     *
-     * @param employeeId   identifier of the collaborator the assignment belongs to
-     * @param assignmentId identifier of the assignment
-     * @return the assignment to edit
-     * @throws AssignmentNotFoundException when no assignment of that collaborator carries that
-     *                                     identifier
-     * @throws ClosedAssignmentException   when the assignment is over
-     */
     private Assignment findEditableAssignment(Long employeeId, Long assignmentId) {
         Assignment assignment = assignmentRepository.findById(assignmentId)
                 .filter(candidate -> candidate.getEmployee().getId().equals(employeeId))
@@ -394,25 +308,6 @@ public class AssignmentService {
         return assignment;
     }
 
-    /**
-     * Checks that the collaborator does not already hold an assignment in the restaurant on the
-     * period the new one covers.
-     *
-     * <p>Two assignments overlap when they share at least one day: a collaborator cannot be twice
-     * in the same team on the same day. The assignment being edited is left out of the
-     * comparison, and the ones whose period is over do not count.
-     *
-     * @param restaurantId identifier of the restaurant the collaborator joins
-     * @param employeeId   identifier of the collaborator being assigned
-     * @param employee     the collaborator being assigned
-     * @param restaurant   the restaurant the collaborator joins
-     * @param startDate    the day the new assignment starts on
-     * @param endDate      the day the new assignment ends on, {@code null} when it goes on
-     * @param excludedId   identifier of the assignment to leave out, {@code null} when a new one is
-     *                     being created
-     * @throws DuplicateAssignmentException when the collaborator already holds an assignment there
-     *                                      on that period
-     */
     private void checkNoOverlap(Long restaurantId, Long employeeId, Employee employee, Restaurant restaurant,
             LocalDate startDate, LocalDate endDate, Long excludedId) {
 
@@ -432,17 +327,6 @@ public class AssignmentService {
         }
     }
 
-    /**
-     * Checks that the assignment starts when the collaborator can be in post.
-     *
-     * <p>The start date is required, and it cannot precede the day the collaborator was hired:
-     * he cannot be in a restaurant before joining the company.
-     *
-     * @param startDate the day the collaborator joins the restaurant
-     * @param employee  the collaborator being assigned
-     * @throws MissingStartDateException        when the assignment has no start date
-     * @throws StartDateBeforeHireDateException when the assignment starts before the hire date
-     */
     private void checkStartDate(LocalDate startDate, Employee employee) {
         if (startDate == null) {
             throw new MissingStartDateException();
@@ -454,38 +338,16 @@ public class AssignmentService {
         }
     }
 
-    /**
-     * Checks that the assignment does not end before it starts.
-     *
-     * <p>An assignment is a period: it ends on the last day the collaborator works, and that day
-     * cannot be before the day he joined the restaurant.
-     *
-     * @param startDate the day the collaborator joined the restaurant
-     * @param endDate   the day the collaborator left it, {@code null} when the assignment goes on
-     * @throws EndDateBeforeStartDateException when the assignment ends before it starts
-     */
     private void checkEndDate(LocalDate startDate, LocalDate endDate) {
         if (endDate != null && endDate.isBefore(startDate)) {
             throw new EndDateBeforeStartDateException(startDate, endDate);
         }
     }
 
-    /**
-     * The name of a collaborator, as the logs and the exceptions show it: the last name and the
-     * first name.
-     *
-     * @param employee the collaborator
-     * @return the name of the collaborator
-     */
     private String fullName(Employee employee) {
         return employee.getLastName() + " " + employee.getFirstName();
     }
 
-    /**
-     * The current day, read from the clock of the application.
-     *
-     * @return the current day
-     */
     private LocalDate today() {
         return LocalDate.now(clock);
     }

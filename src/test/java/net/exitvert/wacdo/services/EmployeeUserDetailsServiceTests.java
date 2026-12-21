@@ -27,10 +27,6 @@ class EmployeeUserDetailsServiceTests {
     @Autowired
     private EmployeeRepository employeeRepository;
 
-    /**
-     * The session holds the identifier of the connected collaborator: the screens about him
-     * need it, and the email is not a stable key.
-     */
     @Test
     void carriesTheIdentifierOfTheCollaborator() {
         UserDetails user = employeeUserDetailsService.loadUserByUsername("alice.laitue@wacdo.fr");
@@ -39,9 +35,6 @@ class EmployeeUserDetailsServiceTests {
         assertThat(((CollaboratorPrincipal) user).getId()).isNotNull();
     }
 
-    /**
-     * The name of the connection stays the email, because the connection is opened with it.
-     */
     @Test
     void namesTheConnectionWithTheEmail() {
         UserDetails user = employeeUserDetailsService.loadUserByUsername("alice.laitue@wacdo.fr");
@@ -63,19 +56,12 @@ class EmployeeUserDetailsServiceTests {
         assertThat(((CollaboratorPrincipal) user).getRole()).isEqualTo(Role.COLLAB);
     }
 
-    /**
-     * A collaborator who has left the company cannot connect, and neither can a staff member
-     * without a password.
-     */
     @Test
     void refusesACollaboratorWithoutPassword() {
         assertThatThrownBy(() -> employeeUserDetailsService.loadUserByUsername("pierre.patate@wacdo.fr"))
                 .isInstanceOf(UsernameNotFoundException.class);
     }
 
-    /**
-     * A blank password is no password: it opens no connection either.
-     */
     @Test
     void refusesACollaboratorWithABlankPassword() {
         Employee employee = new Employee();

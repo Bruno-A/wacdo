@@ -32,10 +32,6 @@ import net.exitvert.wacdo.views.FilterPanel;
 
 /**
  * HTTP entry points of the restaurant screens.
- *
- * <p>The controller only reads the request parameters and hands them over to the service. It
- * holds no business rule: which restaurants are visible and how they are filtered is decided by
- * {@link RestaurantService}.
  */
 @Controller
 public class RestaurantController {
@@ -143,10 +139,6 @@ public class RestaurantController {
     /**
      * Creates the restaurant described by the form.
      *
-     * <p>The name, the address, the postal code and the city have to be filled in, and the name
-     * has to be free. When it is not, the form is displayed again with the reason of the
-     * refusal, and the values the user typed are kept.
-     *
      * @param form              the form the browser sent
      * @param bindingResult     the errors the validation found in the form
      * @param model             the model of the view
@@ -177,13 +169,6 @@ public class RestaurantController {
         return "redirect:/restaurants";
     }
 
-    /**
-     * The creation form, holding the values the user typed.
-     *
-     * @param form  the form of the restaurant being created
-     * @param model the model of the view
-     * @return the name of the template of the form
-     */
     private String creationForm(RestaurantForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", false);
@@ -194,9 +179,6 @@ public class RestaurantController {
 
     /**
      * Displays the form editing a restaurant.
-     *
-     * <p>The form holds the values the restaurant carries, so that the administrator edits what
-     * is there and not what he remembers of it.
      *
      * @param id    the identifier of the restaurant to edit
      * @param model the model of the view
@@ -212,12 +194,6 @@ public class RestaurantController {
 
     /**
      * Updates the restaurant described by the form.
-     *
-     * <p>The name, the address, the postal code and the city have to be filled in, and the name
-     * has to be free. When it is not, the form is displayed again with the reason of the
-     * refusal, and the values the user typed are kept.
-     *
-     * <p>The browser is sent back to the restaurant, whose detail shows the new coordinates.
      *
      * @param id                the identifier of the restaurant to update
      * @param form              the form the browser sent
@@ -250,14 +226,6 @@ public class RestaurantController {
         return "redirect:/restaurants/" + id;
     }
 
-    /**
-     * The edition form, holding the values the user typed.
-     *
-     * @param id    the identifier of the restaurant being edited
-     * @param form  the form of the restaurant being edited
-     * @param model the model of the view
-     * @return the name of the template of the form
-     */
     private String editionForm(Long id, RestaurantForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", true);
@@ -266,14 +234,6 @@ public class RestaurantController {
         return "restaurants/form";
     }
 
-    /**
-     * Builds the filter panel from the criteria currently applied to the listing.
-     *
-     * @param name       the criterion applied to the name
-     * @param postalCode the criterion applied to the postal code
-     * @param city       the criterion applied to the city
-     * @return the panel the listing renders
-     */
     private FilterPanel filterPanel(String name, String postalCode, String city) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("name", name);
@@ -282,15 +242,6 @@ public class RestaurantController {
         return new FilterPanel("/restaurants", criteria);
     }
 
-    /**
-     * Builds the filter panel of the team in post.
-     *
-     * @param restaurantId identifier of the restaurant the team belongs to
-     * @param employeeName the criterion applied to the name of the collaborators
-     * @param jobPosition  the criterion applied to the job positions
-     * @param startDate    the criterion applied to the start date
-     * @return the panel the team renders
-     */
     private FilterPanel teamFilterPanel(Long restaurantId, String employeeName, String jobPosition,
             String startDate) {
         Map<String, String> criteria = new LinkedHashMap<>();

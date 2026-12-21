@@ -6,10 +6,6 @@ import net.exitvert.wacdo.models.Restaurant;
 
 /**
  * The read model of the restaurant detail screen.
- *
- * <p>Unlike {@link RestaurantSummary}, which carries what the listing displays, it carries the
- * whole identity of a restaurant: its coordinates and its technical timestamps. The templates
- * never read a JPA entity, and the persistence model stays free to change behind this view.
  */
 public record RestaurantDetail(Long id, String name, String address, String postalCode, String city,
         LocalDateTime createdAt, LocalDateTime updatedAt) {

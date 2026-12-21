@@ -63,27 +63,15 @@ class EmployeeAssignmentControllerTests {
     @MockitoBean
     private JobPositionService jobPositionService;
 
-    /**
-     * The form of a new assignment offers the restaurants the collaborator can join, and it
-     * displays the collaborator himself.
-     */
     @MockitoBean
     private RestaurantService restaurantService;
 
     @MockitoBean
     private EmployeeService employeeService;
 
-    /**
-     * The collaborators are read from the database to authenticate them. The test does not log
-     * anybody in, but the real service replaces the in-memory user Spring Boot would create
-     * otherwise.
-     */
     @MockitoBean
     private EmployeeUserDetailsService employeeUserDetailsService;
 
-    /**
-     * The assignment of the collaborator, and the job positions the administrator chooses from.
-     */
     private void givenAnAssignment() {
         EditableAssignment assignment = new EditableAssignment(10L, "DURAND Camille", "WacDO Paris - Bastille",
                 1L, "Équipier polyvalent", LocalDate.of(2026, 2, 1), null, AssignmentState.ONGOING);
@@ -92,10 +80,6 @@ class EmployeeAssignmentControllerTests {
         when(jobPositionService.findAll()).thenReturn(List.of(new JobPositionSummary(1L, "Équipier polyvalent")));
     }
 
-    /**
-     * The form of a new assignment: the collaborator of the path, the restaurants he can join and
-     * the job positions.
-     */
     private void givenANewAssignmentForm() {
         when(employeeService.findById(2L)).thenReturn(new EmployeeDetail(2L, "DURAND", "Camille",
                 "camille.durand@wacdo.fr", LocalDate.of(2021, 3, 15), false, null, null));
@@ -105,10 +89,6 @@ class EmployeeAssignmentControllerTests {
         when(jobPositionService.findAll()).thenReturn(List.of(new JobPositionSummary(1L, "Équipier polyvalent")));
     }
 
-    /**
-     * The collaborator is the one of the path: he is displayed on the form, and he cannot be
-     * changed by the request.
-     */
     @Test
     void rendersTheFormOfANewAssignment() throws Exception {
         givenANewAssignmentForm();
@@ -122,10 +102,6 @@ class EmployeeAssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("Date de début")));
     }
 
-    /**
-     * The assignment joins the collaborator of the path to the chosen restaurant, and the browser
-     * is sent back to his sheet.
-     */
     @Test
     void createsAnAssignmentForTheCollaborator() throws Exception {
         givenANewAssignmentForm();
@@ -144,10 +120,6 @@ class EmployeeAssignmentControllerTests {
         verify(assignmentService).create(4L, 2L, 1L, LocalDate.of(2026, 2, 1));
     }
 
-    /**
-     * A restaurant that does not exist has no team to complete: the reason is displayed under
-     * the field.
-     */
     @Test
     void refusesAnUnknownRestaurant() throws Exception {
         givenANewAssignmentForm();
@@ -163,10 +135,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("Aucun restaurant ne porte l’identifiant 99");
     }
 
-    /**
-     * A job position that does not exist cannot be taken: the reason is displayed under the
-     * field.
-     */
     @Test
     void refusesAnUnknownJobPosition() throws Exception {
         givenANewAssignmentForm();
@@ -182,9 +150,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("Aucune fonction ne porte l’identifiant 99");
     }
 
-    /**
-     * An assignment starts on a day: the reason is displayed under the field.
-     */
     @Test
     void refusesAMissingStartDate() throws Exception {
         givenANewAssignmentForm();
@@ -196,10 +161,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("La date de début est obligatoire");
     }
 
-    /**
-     * A collaborator cannot be in post before the day he joined the company: the reason is
-     * displayed under the field.
-     */
     @Test
     void refusesAStartDateBeforeTheHireDate() throws Exception {
         givenANewAssignmentForm();
@@ -216,10 +177,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("ne peut pas précéder la date d’embauche");
     }
 
-    /**
-     * A collaborator cannot be twice in the same team on the same day: the reason is displayed
-     * under the field.
-     */
     @Test
     void refusesASecondAssignmentInTheSameRestaurant() throws Exception {
         givenANewAssignmentForm();
@@ -249,11 +206,6 @@ class EmployeeAssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("Date de fin")));
     }
 
-    /**
-     * The assignment is edited with its job position, its start date and its end date. The
-     * browser is sent back to the sheet of the collaborator, which is where the edition comes
-     * from.
-     */
     @Test
     void editsTheAssignment() throws Exception {
         givenAnAssignment();
@@ -268,9 +220,6 @@ class EmployeeAssignmentControllerTests {
         verify(assignmentService).edit(2L, 10L, 1L, LocalDate.of(2026, 2, 1), LocalDate.of(2027, 2, 28));
     }
 
-    /**
-     * The form is cancelled with a link back to the sheet of the collaborator.
-     */
     @Test
     void cancelsTheEditionBackToTheSheetOfTheCollaborator() throws Exception {
         givenAnAssignment();
@@ -280,10 +229,6 @@ class EmployeeAssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/employees/2\"")));
     }
 
-    /**
-     * An assignment is a period: it cannot end before it starts. The form is displayed again,
-     * with the reason of the refusal.
-     */
     @Test
     void refusesAnEndDateBeforeTheStartDate() throws Exception {
         givenAnAssignment();
@@ -299,10 +244,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("ne peut pas précéder la date de début");
     }
 
-    /**
-     * An edition sent with a missing field is refused before the service is called: the form is
-     * displayed again with the reason under the field.
-     */
     @Test
     void refusesAnEditionWithAMissingField() throws Exception {
         givenAnAssignment();
@@ -316,10 +257,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("La fonction est obligatoire");
     }
 
-    /**
-     * A job position that does not exist cannot be taken by the edition: the reason is
-     * displayed under the field.
-     */
     @Test
     void refusesToEditWithAnUnknownJobPosition() throws Exception {
         givenAnAssignment();
@@ -335,10 +272,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("Aucune fonction ne porte l’identifiant 99");
     }
 
-    /**
-     * The edited assignment cannot start before the hire date of the collaborator: the reason
-     * is displayed under the field.
-     */
     @Test
     void refusesToEditBeforeTheHireDate() throws Exception {
         givenAnAssignment();
@@ -355,10 +288,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("ne peut pas précéder la date d’embauche");
     }
 
-    /**
-     * The edited assignment cannot overlap another one of the collaborator in the same
-     * restaurant: the reason is displayed under the field.
-     */
     @Test
     void refusesToEditOverAnotherAssignment() throws Exception {
         givenAnAssignment();
@@ -374,10 +303,6 @@ class EmployeeAssignmentControllerTests {
         assertThat(html).contains("a déjà une affectation dans le restaurant");
     }
 
-    /**
-     * An assignment that does not exist has no edition screen: the client is told that the page
-     * does not exist.
-     */
     @Test
     void answersNotFoundForAnUnknownAssignment() throws Exception {
         when(assignmentService.findEditable(2L, 99L)).thenThrow(new AssignmentNotFoundException(99L));
@@ -388,10 +313,6 @@ class EmployeeAssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("404 — Page introuvable")));
     }
 
-    /**
-     * An assignment that is over is the history of the collaborator: it has no edition screen
-     * either.
-     */
     @Test
     void answersNotFoundForAClosedAssignment() throws Exception {
         when(assignmentService.findEditable(2L, 10L))
@@ -403,9 +324,6 @@ class EmployeeAssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("404 — Page introuvable")));
     }
 
-    /**
-     * A collaborator that does not exist has no assignment screen.
-     */
     @Test
     void answersNotFoundForAnUnknownCollaborator() throws Exception {
         when(employeeService.findById(999L)).thenThrow(new EmployeeNotFoundException(999L));
@@ -416,10 +334,6 @@ class EmployeeAssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("404 — Page introuvable")));
     }
 
-    /**
-     * The first field of the form takes the focus, so that the user can type without clicking
-     * the field first.
-     */
     @Test
     void focusesTheFirstFieldOfTheForm() throws Exception {
         givenAnAssignment();
@@ -432,16 +346,6 @@ class EmployeeAssignmentControllerTests {
         FormAssertions.assertFieldIsNotFocused(html, "endDate");
     }
 
-    /**
-     * The rendered page, with the HTML entities resolved.
-     *
-     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
-     * so the assertions read what the browser reads.
-     *
-     * @param request the request to render
-     * @return the rendered page
-     * @throws Exception when the request fails
-     */
     private String render(MockHttpServletRequestBuilder request) throws Exception {
         return HtmlUtils.htmlUnescape(mockMvc.perform(request)
                 .andReturn().getResponse().getContentAsString());

@@ -2,9 +2,6 @@ package net.exitvert.wacdo.services;
 
 /**
  * Raised when an assignment that is over is edited.
- *
- * <p>An assignment whose period is over is the history of the collaborator: the history is
- * read-only, and the application refuses to change a period that already happened.
  */
 public class ClosedAssignmentException extends RuntimeException {
 

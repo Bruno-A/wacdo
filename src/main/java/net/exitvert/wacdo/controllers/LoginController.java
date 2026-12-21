@@ -5,10 +5,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * The login screen.
- *
- * <p>The controller only displays the page where the collaborators type their email and their
- * password. The form is not processed here: Spring Security reads the credentials sent to
- * {@code POST /login} itself, and redirects the user according to their role.
  */
 @Controller
 public class LoginController {

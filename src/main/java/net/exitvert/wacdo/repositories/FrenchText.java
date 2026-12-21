@@ -10,40 +10,13 @@ import jakarta.persistence.criteria.Predicate;
 
 /**
  * Folds the French accents of a text, so that the searches and the sorts ignore them.
- *
- * <p>A French user typing "equipier" expects to find "Équipier polyvalent", and a list sorted
- * alphabetically has to place "Équipier" before "Manager". Both behaviours need the accented
- * characters to be replaced by their unaccented counterpart before the comparison.
- *
- * <p>The folding is done by the database with the standard {@code translate(string, string,
- * string)} function, which H2 and PostgreSQL both implement, so that the sort and the filter
- * stay in the database. The searched value is folded the same way in Java, before being bound
- * as a parameter.
  */
 public final class FrenchText {
 
-    /** The typographic apostrophe, the one the interface uses. */
     private static final String APOSTROPHE = "’";
 
-    /**
-     * The accented characters of the French alphabet, upper case first, and the typographic
-     * apostrophe.
-     *
-     * <p>The apostrophe is not an accented character, but it is folded as well: the interface
-     * writes it with the typographic one, and a user types either. Folding them together makes
-     * the two the same character for every comparison of the application.
-     */
     private static final String ACCENTED = "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸàáâãäåçèéêëìíîïñòóôõöùúûüýÿ" + APOSTROPHE;
 
-    /**
-     * The unaccented counterpart of each character of {@link #ACCENTED}, in the same order.
-     *
-     * <p>It is computed rather than written by hand, so that the two strings cannot drift apart:
-     * the {@code translate} function pairs them by their position.
-     *
-     * <p>The typographic apostrophe is the one exception: it has no diacritic to strip, and its
-     * counterpart is the ASCII apostrophe.
-     */
     private static final String PLAIN = withoutAccents(ACCENTED).replace(APOSTROPHE, "'");
 
     private FrenchText() {
@@ -51,9 +24,6 @@ public final class FrenchText {
 
     /**
      * The value of the column, in lower case and without its accents.
-     *
-     * <p>It is the expression the filters and the sorts compare, so that every text comparison
-     * of the application ignores the case and the accents.
      *
      * @param builder the criteria builder of the query
      * @param column  the column to fold
@@ -67,10 +37,6 @@ public final class FrenchText {
     /**
      * The predicate matching the rows whose column contains the searched text.
      *
-     * <p>Both sides are folded, so that the comparison ignores the case and the accents. The
-     * searched value is folded in Java because it is bound as a parameter, and the wildcards it
-     * may contain are escaped, because a searched value is data and not a pattern.
-     *
      * @param builder  the criteria builder of the query
      * @param column   the column to compare
      * @param searched the searched text, which must not be blank
@@ -83,10 +49,6 @@ public final class FrenchText {
 
     /**
      * The predicate matching the rows whose column is the searched text.
-     *
-     * <p>Both sides are folded, so that the comparison ignores the case and the accents. It is
-     * the exact comparison, and not the one of {@link #contains}: the criterion is a choice among
-     * a list, and "Cuisinier" must not match "Cuisinier chef".
      *
      * @param builder  the criteria builder of the query
      * @param column   the column to compare
@@ -118,9 +80,6 @@ public final class FrenchText {
     /**
      * The text without its accents and in lower case.
      *
-     * <p>It is the Java counterpart of the folding done by the database: both sides of a
-     * comparison have to be folded the same way for the comparison to be meaningful.
-     *
      * @param text the text to fold
      * @return the text folded
      */
@@ -132,15 +91,6 @@ public final class FrenchText {
         return folded;
     }
 
-    /**
-     * The text without its diacritical marks.
-     *
-     * <p>The normalisation splits every accented character into its base character and its
-     * marks, so removing the marks leaves exactly one character per accented character.
-     *
-     * @param text the text to strip
-     * @return the text without its diacritical marks
-     */
     private static String withoutAccents(String text) {
         return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }

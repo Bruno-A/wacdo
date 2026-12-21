@@ -17,8 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -70,18 +68,9 @@ class AssignmentControllerTests {
     @MockitoBean
     private JobPositionService jobPositionService;
 
-    /**
-     * The collaborators are read from the database to authenticate them. The test does not log
-     * anybody in, but the real service replaces the in-memory user Spring Boot would create
-     * otherwise.
-     */
     @MockitoBean
     private EmployeeUserDetailsService employeeUserDetailsService;
 
-    /**
-     * The restaurant of the screen, the collaborators and the job positions the administrator
-     * chooses from.
-     */
     private void givenTheRestaurantAndTheChoices() {
         RestaurantDetail detail = new RestaurantDetail(1L, "WacDO Paris - Bastille", "12 Rue de la Roquette",
                 "75011", "Paris", LocalDateTime.of(2026, 1, 12, 9, 30), LocalDateTime.of(2026, 1, 12, 9, 30));
@@ -93,10 +82,6 @@ class AssignmentControllerTests {
         when(jobPositionService.findAll()).thenReturn(List.of(new JobPositionSummary(1L, "Équipier polyvalent")));
     }
 
-    /**
-     * The acceptance criteria ask for a form that offers the collaborators, the job positions and
-     * the start date.
-     */
     @Test
     void rendersTheFormOfTheRestaurant() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -111,10 +96,6 @@ class AssignmentControllerTests {
                 .andExpect(content().string(Matchers.containsString("Date de début")));
     }
 
-    /**
-     * The restaurant of the screen is the one whose team is being completed: it is displayed on
-     * the form, and it cannot be changed.
-     */
     @Test
     void displaysTheRestaurantOfTheScreen() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -125,11 +106,6 @@ class AssignmentControllerTests {
         assertThat(html).doesNotContain("name=\"restaurantId\"");
     }
 
-    /**
-     * The list of the collaborators carries their hire date: it is the date the start date of
-     * the assignment cannot precede, and the administrator has to see it to understand the
-     * refusal.
-     */
     @Test
     void showsTheHireDateOfTheCollaborators() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -139,10 +115,6 @@ class AssignmentControllerTests {
         assertThat(html).contains("DURAND Camille — embauche le 15/03/2021");
     }
 
-    /**
-     * The first field of the form takes the focus, so that the user can choose without clicking
-     * it first. The other fields do not.
-     */
     @Test
     void focusesTheFirstFieldOfTheForm() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -154,24 +126,17 @@ class AssignmentControllerTests {
         FormAssertions.assertFieldIsNotFocused(html, "startDate");
     }
 
-    /**
-     * The label and the field must be siblings: nothing may open an element between them.
-     */
     @Test
     void keepsTheFieldsOutOfAnyWrapperElement() throws Exception {
         givenTheRestaurantAndTheChoices();
 
         String html = render(get("/restaurants/1/assignments/new"));
 
-        assertFieldIsNotWrapped(html, "employeeId");
-        assertFieldIsNotWrapped(html, "jobPositionId");
-        assertFieldIsNotWrapped(html, "startDate");
+        FormAssertions.assertFieldIsNotWrapped(html, "employeeId");
+        FormAssertions.assertFieldIsNotWrapped(html, "jobPositionId");
+        FormAssertions.assertFieldIsNotWrapped(html, "startDate");
     }
 
-    /**
-     * The acceptance criteria ask for the assignment to appear in the team in post of the
-     * restaurant: the browser is sent back to its screen.
-     */
     @Test
     void createsTheAssignmentAndGoesBackToTheRestaurant() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -189,10 +154,6 @@ class AssignmentControllerTests {
                         .contains("DURAND Camille"));
     }
 
-    /**
-     * The collaborator, the job position and the start date are mandatory: the form is displayed
-     * again, with the reason of the refusal.
-     */
     @Test
     void refusesToCreateAnAssignmentWithoutAMandatoryField() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -207,9 +168,6 @@ class AssignmentControllerTests {
         verify(assignmentService, never()).create(any(), any(), any(), any());
     }
 
-    /**
-     * A collaborator who does not exist cannot be assigned: the form is displayed again.
-     */
     @Test
     void refusesToCreateAnAssignmentForAnUnknownCollaborator() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -223,9 +181,6 @@ class AssignmentControllerTests {
         assertThat(html).contains("Aucun collaborateur ne porte l’identifiant 999");
     }
 
-    /**
-     * A job position that does not exist cannot be assigned: the form is displayed again.
-     */
     @Test
     void refusesToCreateAnAssignmentForAnUnknownJobPosition() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -239,9 +194,6 @@ class AssignmentControllerTests {
         assertThat(html).contains("Aucune fonction ne porte l’identifiant 999");
     }
 
-    /**
-     * An assignment cannot start before the collaborator was hired: the form is displayed again.
-     */
     @Test
     void refusesToCreateAnAssignmentBeforeTheHireDate() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -258,10 +210,6 @@ class AssignmentControllerTests {
                 "La date de début ne peut pas précéder la date d’embauche de DURAND Camille : 15/03/2021.");
     }
 
-    /**
-     * A collaborator who already holds an assignment in the restaurant cannot be assigned again
-     * on the same period: the form is displayed again, with the reason of the refusal.
-     */
     @Test
     void refusesToCreateASecondAssignmentInTheSameRestaurant() throws Exception {
         givenTheRestaurantAndTheChoices();
@@ -277,9 +225,6 @@ class AssignmentControllerTests {
                 + "dans le restaurant « WacDO Paris - Bastille » sur cette période.");
     }
 
-    /**
-     * A restaurant that does not exist has no screen to display.
-     */
     @Test
     void answersNotFoundWhenTheRestaurantDoesNotExist() throws Exception {
         when(restaurantService.findById(1L)).thenThrow(new RestaurantNotFoundException(1L));
@@ -289,36 +234,6 @@ class AssignmentControllerTests {
                 .andExpect(view().name("error/404"));
     }
 
-    /**
-     * Asserts that the label and the field are siblings: nothing may open an element between
-     * them.
-     *
-     * @param html the rendered page
-     * @param name the identifier of the field
-     */
-    private static void assertFieldIsNotWrapped(String html, String name) {
-        Matcher labelTag = Pattern.compile("<label[^>]*for=\"" + name + "\"[^>]*>.*?</label>", Pattern.DOTALL)
-                .matcher(html);
-        Matcher fieldTag = Pattern.compile("<(?:input|select)[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
-
-        assertThat(labelTag.find()).isTrue();
-        assertThat(fieldTag.find()).isTrue();
-
-        // Nothing may open an element between the label and the field.
-        String between = html.substring(labelTag.end(), fieldTag.start());
-        assertThat(between).doesNotContain("<");
-    }
-
-    /**
-     * The rendered page, with the HTML entities resolved.
-     *
-     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
-     * so the assertions read what the browser reads.
-     *
-     * @param request the request to render
-     * @return the rendered page
-     * @throws Exception when the request fails
-     */
     private String render(MockHttpServletRequestBuilder request) throws Exception {
         return HtmlUtils.htmlUnescape(mockMvc.perform(request)
                 .andReturn().getResponse().getContentAsString());

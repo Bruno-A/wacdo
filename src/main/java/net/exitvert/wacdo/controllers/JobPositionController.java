@@ -27,10 +27,6 @@ import net.exitvert.wacdo.views.FilterPanel;
 
 /**
  * HTTP entry points of the job position screens.
- *
- * <p>The controller only reads the request parameters and hands them over to the service. It
- * holds no business rule: which job positions are visible, how they are filtered and what a
- * valid title is are decided by {@link JobPositionService}.
  */
 @Controller
 public class JobPositionController {
@@ -83,9 +79,6 @@ public class JobPositionController {
     /**
      * Creates the job position described by the form.
      *
-     * <p>The title has to be filled in and unique. When it is not, the form is displayed again
-     * with the reason of the refusal, and the title the user typed is kept.
-     *
      * @param form              the form the browser sent
      * @param bindingResult     the errors the validation found in the form
      * @param model             the model of the view
@@ -132,9 +125,6 @@ public class JobPositionController {
     /**
      * Updates the job position described by the form.
      *
-     * <p>The title has to be filled in and must not be taken by another job position. When it
-     * is not, the form is displayed again with the reason of the refusal.
-     *
      * @param id                the identifier of the job position to update
      * @param form              the form the browser sent
      * @param bindingResult     the errors the validation found in the form
@@ -177,25 +167,12 @@ public class JobPositionController {
         return "error/404";
     }
 
-    /**
-     * Builds the filter panel from the criteria currently applied to the listing.
-     *
-     * @param title the criterion applied to the title
-     * @return the panel the listing renders
-     */
     private FilterPanel filterPanel(String title) {
         Map<String, String> criteria = new LinkedHashMap<>();
         criteria.put("title", title);
         return new FilterPanel("/job-positions", criteria);
     }
 
-    /**
-     * The creation form, holding the title the user typed.
-     *
-     * @param form  the form of the job position being created
-     * @param model the model of the view
-     * @return the name of the template of the form
-     */
     private String creationForm(JobPositionForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", false);
@@ -203,14 +180,6 @@ public class JobPositionController {
         return "job-positions/form";
     }
 
-    /**
-     * The edition form, holding the title the user typed.
-     *
-     * @param id    the identifier of the job position being edited
-     * @param form  the form of the job position being edited
-     * @param model the model of the view
-     * @return the name of the template of the form
-     */
     private String editionForm(Long id, JobPositionForm form, Model model) {
         model.addAttribute("form", form);
         model.addAttribute("editing", true);

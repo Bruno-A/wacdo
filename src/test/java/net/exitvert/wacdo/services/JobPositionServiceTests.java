@@ -29,21 +29,11 @@ class JobPositionServiceTests {
     @Autowired
     private CacheManager cacheManager;
 
-    /**
-     * The cache does not follow the rollback of the transaction of the test: a job position
-     * created by a test is gone from the database at the end of it, but the list of the titles
-     * would keep it. The caches are emptied before every test, so that the tests read the
-     * database and nothing else.
-     */
     @BeforeEach
     void clearTheCaches() {
         cacheManager.getCacheNames().forEach(name -> cacheManager.getCache(name).clear());
     }
 
-    /**
-     * The listing is sorted the French way: "Équipier polyvalent" comes before "Manager de
-     * Restaurant", although the accented character sorts after the others in the raw comparison.
-     */
     @Test
     void returnsTheJobPositionsSortedByTitleIgnoringTheAccents() {
         Page<JobPositionSummary> results = jobPositionService.search(null, 0);
@@ -53,10 +43,6 @@ class JobPositionServiceTests {
                 .containsExactly("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart");
     }
 
-    /**
-     * The list of choices of the assignment screen holds every job position, sorted by its
-     * title.
-     */
     @Test
     void returnsEveryJobPositionForTheChoiceList() {
         List<JobPositionSummary> positions = jobPositionService.findAll();
@@ -66,10 +52,6 @@ class JobPositionServiceTests {
                 .containsExactly("Équipier polyvalent", "Manager de Restaurant", "Responsable de Quart");
     }
 
-    /**
-     * The filter panel of the assignments offers the titles of the functions: the criterion it
-     * carries is the title itself.
-     */
     @Test
     void returnsTheTitlesOfTheJobPositionsForTheFilterPanel() {
         List<String> titles = jobPositionService.findAllTitles();
@@ -108,10 +90,6 @@ class JobPositionServiceTests {
                 .containsExactly("Responsable de Quart");
     }
 
-    /**
-     * A French user types "equipier" without the accent and still expects to find
-     * "Équipier polyvalent".
-     */
     @Test
     void filtersOnTitleIgnoringTheAccents() {
         Page<JobPositionSummary> results = jobPositionService.search("equipier", 0);
@@ -152,9 +130,6 @@ class JobPositionServiceTests {
                 .containsExactly("Cuisinier");
     }
 
-    /**
-     * A title is never padded: the surrounding blanks are not part of it.
-     */
     @Test
     void trimsTheTitleOfACreatedJobPosition() {
         JobPositionSummary created = jobPositionService.create("  Chef de rang  ");
@@ -168,9 +143,6 @@ class JobPositionServiceTests {
                 .isInstanceOf(DuplicateJobPositionTitleException.class);
     }
 
-    /**
-     * Two titles are the same when they differ neither by their case nor by their accents.
-     */
     @Test
     void refusesToCreateAJobPositionWhoseTitleOnlyDiffersByItsCaseOrItsAccents() {
         assertThatThrownBy(() -> jobPositionService.create("manager de restaurant"))
@@ -191,9 +163,6 @@ class JobPositionServiceTests {
                 .isEqualTo("Employé polyvalent");
     }
 
-    /**
-     * A job position may keep its own title while being edited.
-     */
     @Test
     void letsAJobPositionKeepItsOwnTitle() {
         JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
@@ -211,9 +180,6 @@ class JobPositionServiceTests {
                 .isInstanceOf(DuplicateJobPositionTitleException.class);
     }
 
-    /**
-     * The title of another job position is taken even when it differs by its accents only.
-     */
     @Test
     void refusesToUpdateAJobPositionToTheAccentedTitleOfAnotherOne() {
         JobPositionSummary jobPosition = jobPositionWithTitle("Équipier polyvalent");
@@ -228,10 +194,6 @@ class JobPositionServiceTests {
                 .isInstanceOf(JobPositionNotFoundException.class);
     }
 
-    /**
-     * The acceptance criteria ask for the update timestamp to be refreshed when a job position
-     * is edited.
-     */
     @Test
     void refreshesTheUpdateTimestampWhenAJobPositionIsEdited() throws InterruptedException {
         JobPositionSummary created = jobPositionService.create("Timbreuse");

@@ -13,9 +13,6 @@ public final class CriteriaQueries {
     /**
      * Whether the query counts the rows instead of returning them.
      *
-     * <p>A count query and a listing query are not the same query: the specifications that only
-     * make sense on a listing — a fetch join, an ordering — have to leave the count alone.
-     *
      * @param query the query being built
      * @return {@code true} when the query counts the rows
      */

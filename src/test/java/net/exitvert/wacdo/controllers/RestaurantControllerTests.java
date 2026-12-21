@@ -18,8 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
@@ -56,23 +54,12 @@ class RestaurantControllerTests {
     @MockitoBean
     private RestaurantService restaurantService;
 
-    /**
-     * The team in post of the restaurant is held by the service of the assignments.
-     */
     @MockitoBean
     private AssignmentService assignmentService;
 
-    /**
-     * The functions are read from the database to fill the list of choices of the panel.
-     */
     @MockitoBean
     private JobPositionService jobPositionService;
 
-    /**
-     * The collaborators are read from the database to authenticate them. The test does not
-     * log anybody in, but the real service replaces the in-memory user Spring Boot would
-     * create otherwise.
-     */
     @MockitoBean
     private EmployeeUserDetailsService employeeUserDetailsService;
 
@@ -141,10 +128,6 @@ class RestaurantControllerTests {
                 .andExpect(status().isOk());
     }
 
-    /**
-     * The menu highlights the section of the page being displayed, so that the user always
-     * knows where he is.
-     */
     @Test
     void highlightsTheRestaurantsSectionInTheMenu() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -155,11 +138,6 @@ class RestaurantControllerTests {
         MenuAssertions.assertMenuHighlights(html, "Restaurants", "Collaborateurs", "Fonctions");
     }
 
-    /**
-     * The logout button is the power icon alone, the email below it: beside the button, the
-     * email took the width the menu needs, and the button ended up centred between the two
-     * rows of a wrapped menu, aligned with neither.
-     */
     @Test
     void offersAnIconLogoutButtonAboveTheEmail() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -170,11 +148,6 @@ class RestaurantControllerTests {
         MenuAssertions.assertLogoutButtonSitsAboveTheEmail(html);
     }
 
-    /**
-     * The input must not be nested inside another element: an input wrapped in a div loses its
-     * "textbox" role in the accessibility tree, and screen readers stop announcing it as a field.
-     * The label, the input and the reset link must therefore be siblings.
-     */
     @Test
     void keepsTheInputOutOfAnyWrapperElement() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -182,13 +155,9 @@ class RestaurantControllerTests {
         String html = mockMvc.perform(get("/restaurants").param("name", "Bastille"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertInputIsNotWrapped(html, "name");
+        FormAssertions.assertFieldIsNotWrapped(html, "name");
     }
 
-    /**
-     * The first field of the form takes the focus, so that the user can type without clicking
-     * the field first. The other fields do not.
-     */
     @Test
     void focusesTheFirstFieldOfTheFilterPanel() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -201,9 +170,6 @@ class RestaurantControllerTests {
         FormAssertions.assertFieldIsNotFocused(html, "city");
     }
 
-    /**
-     * The acceptance criteria ask for a creation button on the listing.
-     */
     @Test
     void offersACreationButtonOnTheListing() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -214,9 +180,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants/new\"")));
     }
 
-    /**
-     * The acceptance criteria ask for a restaurant to be clickable, to open its detail.
-     */
     @Test
     void linksEveryRestaurantToItsDetail() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -226,11 +189,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants/1\"")));
     }
 
-    /**
-     * The listings show the same affordance to open a detail: the card is the link, it lights up
-     * on hover and it carries the "Voir la fiche" label. The convention is traced, so that the
-     * two listings cannot drift apart.
-     */
     @Test
     void offersTheSameAffordanceAsTheListingOfTheCollaborators() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -242,10 +200,6 @@ class RestaurantControllerTests {
         assertThat(html).contains("focus-visible:ring-4");
     }
 
-    /**
-     * The detail shows the whole identity of the restaurant: its coordinates and its technical
-     * timestamps.
-     */
     @Test
     void rendersTheDetailOfARestaurant() throws Exception {
         givenARestaurant();
@@ -260,9 +214,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants\"")));
     }
 
-    /**
-     * The dates and the timestamps are displayed in the French format, and never in the ISO one.
-     */
     @Test
     void rendersTheDatesInTheFrenchFormat() throws Exception {
         givenARestaurant();
@@ -277,10 +228,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.not(Matchers.containsString("2025-02-01"))));
     }
 
-    /**
-     * A restaurant that does not exist has no screen: the client is told that the page it asked
-     * for does not exist.
-     */
     @Test
     void answersNotFoundWhenTheRestaurantDoesNotExist() throws Exception {
         when(restaurantService.findById(404L)).thenThrow(new RestaurantNotFoundException(404L));
@@ -289,10 +236,6 @@ class RestaurantControllerTests {
                 .andExpect(status().isNotFound());
     }
 
-    /**
-     * The menu highlights the section of the page being displayed, and the detail is a
-     * sub-page of the restaurants.
-     */
     @Test
     void highlightsTheRestaurantsSectionOnTheDetail() throws Exception {
         givenARestaurant();
@@ -303,9 +246,6 @@ class RestaurantControllerTests {
         MenuAssertions.assertMenuHighlights(html, "Restaurants", "Collaborateurs", "Fonctions");
     }
 
-    /**
-     * The creation form keeps its own path: the detail of a restaurant does not swallow it.
-     */
     @Test
     void keepsTheCreationFormReachable() throws Exception {
         mockMvc.perform(get("/restaurants/new"))
@@ -313,9 +253,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("Nouveau restaurant")));
     }
 
-    /**
-     * The acceptance criteria ask for a modification button on the detail.
-     */
     @Test
     void offersTheEditionButtonOnTheDetail() throws Exception {
         givenARestaurant();
@@ -326,10 +263,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants/1/edit\"")));
     }
 
-    /**
-     * The acceptance criteria ask for the fields of the restaurant to be edited, and for them to
-     * be validated.
-     */
     @Test
     void rendersTheEditionFormWithTheValuesOfTheRestaurant() throws Exception {
         givenARestaurant();
@@ -362,10 +295,6 @@ class RestaurantControllerTests {
         verify(restaurantService).update(1L, "WacDO Lyon - Presqu'Île", "4 Place Bellecour", "69002", "Lyon");
     }
 
-    /**
-     * The name of a restaurant is unique: the form is displayed again, with the reason of the
-     * refusal.
-     */
     @Test
     void refusesToUpdateARestaurantWhoseNameIsAlreadyTaken() throws Exception {
         when(restaurantService.update(any(), any(), any(), any(), any()))
@@ -380,10 +309,6 @@ class RestaurantControllerTests {
         assertThat(html).contains("Un restaurant porte déjà le nom");
     }
 
-    /**
-     * The fields of the restaurant are mandatory: the form is displayed again, with the reason
-     * of the refusal.
-     */
     @Test
     void refusesToUpdateARestaurantWithoutAMandatoryField() throws Exception {
         String html = render(post("/restaurants/1").with(csrf())
@@ -397,9 +322,6 @@ class RestaurantControllerTests {
         verify(restaurantService, never()).update(any(), any(), any(), any(), any());
     }
 
-    /**
-     * A restaurant that does not exist has no screen to edit.
-     */
     @Test
     void answersNotFoundWhenTheRestaurantToEditDoesNotExist() throws Exception {
         when(restaurantService.findById(404L)).thenThrow(new RestaurantNotFoundException(404L));
@@ -419,9 +341,6 @@ class RestaurantControllerTests {
                 .thenReturn(new PageImpl<>(List.of(assignment), PageRequest.of(0, 10), 1));
     }
 
-    /**
-     * The acceptance criteria ask for the collaborators in post of the restaurant.
-     */
     @Test
     void rendersTheTeamInPostOfTheRestaurant() throws Exception {
         givenARestaurant();
@@ -434,10 +353,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("1 collaborateur(s) en poste")));
     }
 
-    /**
-     * An assignment that ends in the future holds the collaborator until that day: the team shows
-     * the whole period, and not only the day he joined the restaurant.
-     */
     @Test
     void showsThePeriodOfAnAssignmentThatEndsInTheFuture() throws Exception {
         givenARestaurant();
@@ -453,9 +368,6 @@ class RestaurantControllerTests {
         assertThat(html).contains("01/02/2025").contains("26/01/2027");
     }
 
-    /**
-     * A collaborator who is coming is shown as such: the assignment has not started yet.
-     */
     @Test
     void showsTheCollaboratorsWhoAreComing() throws Exception {
         givenARestaurant();
@@ -471,10 +383,6 @@ class RestaurantControllerTests {
         assertThat(html).contains("à partir du").contains("27/02/2027");
     }
 
-    /**
-     * The acceptance criteria ask for the assignment to be created from the restaurant: the
-     * detail offers the button that opens the form.
-     */
     @Test
     void offersTheAssignmentButtonOnTheDetail() throws Exception {
         givenARestaurant();
@@ -485,9 +393,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("href=\"/restaurants/1/assignments/new\"")));
     }
 
-    /**
-     * The team is filtered by job position, by collaborator name and by start date.
-     */
     @Test
     void offersTheFiltersOfTheTeam() throws Exception {
         givenARestaurant();
@@ -501,10 +406,6 @@ class RestaurantControllerTests {
         assertThat(html).doesNotContain("Réinitialiser le filtre Depuis le");
     }
 
-    /**
-     * The criterion of the function is a choice among the functions: the panel offers them in a
-     * list, and the one that is applied is the one that is selected.
-     */
     @Test
     void offersTheFunctionsOfTheTeamInAList() throws Exception {
         givenARestaurant();
@@ -519,9 +420,6 @@ class RestaurantControllerTests {
         assertThat(html).doesNotContainPattern("<option value=\"Équipier polyvalent\"[^>]*selected");
     }
 
-    /**
-     * The first option of the list drops the criterion: the team holds every function again.
-     */
     @Test
     void offersTheChoiceThatDropsTheCriterionOfTheFunction() throws Exception {
         givenARestaurant();
@@ -532,15 +430,6 @@ class RestaurantControllerTests {
         assertThat(html).containsPattern("<option value=\"\">— Toutes les fonctions —</option>");
     }
 
-    /**
-     * Dropping one criterion of the team keeps the other ones.
-     */
-    /**
-     * Dropping one criterion of the team keeps the other ones.
-     *
-     * <p>The criterion of the function is a choice among the functions: it is dropped by the first
-     * option of the list, and not by a link of its own. The global reset drops every criterion.
-     */
     @Test
     void theResetLinkOfTheTeamDropsOnlyThatCriterion() throws Exception {
         givenARestaurant();
@@ -556,10 +445,6 @@ class RestaurantControllerTests {
                         Matchers.containsString("href=\"/restaurants/1\"")));
     }
 
-    /**
-     * The first field of the panel takes the focus, so that the user can type without clicking
-     * the field first.
-     */
     @Test
     void focusesTheFirstFieldOfTheTeamPanel() throws Exception {
         givenARestaurant();
@@ -582,10 +467,6 @@ class RestaurantControllerTests {
                 .andExpect(content().string(Matchers.containsString("Annuler")));
     }
 
-    /**
-     * The first field of the form takes the focus, so that the user can type without clicking
-     * the field first. The other fields do not.
-     */
     @Test
     void focusesTheFirstFieldOfTheCreationForm() throws Exception {
         String html = mockMvc.perform(get("/restaurants/new"))
@@ -602,10 +483,10 @@ class RestaurantControllerTests {
         String html = mockMvc.perform(get("/restaurants/new"))
                 .andReturn().getResponse().getContentAsString();
 
-        assertInputIsNotWrapped(html, "name");
-        assertInputIsNotWrapped(html, "address");
-        assertInputIsNotWrapped(html, "postalCode");
-        assertInputIsNotWrapped(html, "city");
+        FormAssertions.assertFieldIsNotWrapped(html, "name");
+        FormAssertions.assertFieldIsNotWrapped(html, "address");
+        FormAssertions.assertFieldIsNotWrapped(html, "postalCode");
+        FormAssertions.assertFieldIsNotWrapped(html, "city");
     }
 
     @Test
@@ -624,10 +505,6 @@ class RestaurantControllerTests {
         verify(restaurantService).create("WacDO Lyon - Presqu'Île", "4 Place Bellecour", "69002", "Lyon");
     }
 
-    /**
-     * The name, the address, the postal code and the city are mandatory: the form is displayed
-     * again, with the reason of the refusal.
-     */
     @Test
     void refusesToCreateARestaurantWithoutAMandatoryField() throws Exception {
         String html = render(post("/restaurants").with(csrf())
@@ -655,9 +532,6 @@ class RestaurantControllerTests {
         assertThat(html).contains("Un restaurant porte déjà le nom");
     }
 
-    /**
-     * After a creation, the listing confirms it.
-     */
     @Test
     void confirmsTheCreationOnTheListing() throws Exception {
         givenRestaurants("WacDO Paris - Bastille");
@@ -668,36 +542,6 @@ class RestaurantControllerTests {
         assertThat(html).contains("Le restaurant « WacDO Lyon - Presqu'Île » a été créé.");
     }
 
-    /**
-     * Asserts that the label and the input of the field are siblings: nothing may open an
-     * element between them.
-     *
-     * @param html the rendered page
-     * @param name the identifier of the field
-     */
-    private static void assertInputIsNotWrapped(String html, String name) {
-        Matcher labelTag = Pattern.compile("<label[^>]*for=\"" + name + "\"[^>]*>.*?</label>", Pattern.DOTALL)
-                .matcher(html);
-        Matcher inputTag = Pattern.compile("<input[^>]*id=\"" + name + "\"[^>]*>").matcher(html);
-
-        assertThat(labelTag.find()).isTrue();
-        assertThat(inputTag.find()).isTrue();
-
-        // Nothing may open an element between the label and the input.
-        String between = html.substring(labelTag.end(), inputTag.start());
-        assertThat(between).doesNotContain("<");
-    }
-
-    /**
-     * The rendered page, with the HTML entities resolved.
-     *
-     * <p>Thymeleaf escapes the accented characters of an attribute value into named entities,
-     * so the assertions read what the browser reads.
-     *
-     * @param request the request to render
-     * @return the rendered page
-     * @throws Exception when the request fails
-     */
     private String render(MockHttpServletRequestBuilder request) throws Exception {
         return HtmlUtils.htmlUnescape(mockMvc.perform(request)
                 .andReturn().getResponse().getContentAsString());
