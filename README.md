@@ -1,6 +1,6 @@
 # WacDO
 
-Application de gestion du personnel et des affectations de la enseigne de restauration
+Application de gestion du personnel et des affectations de l'enseigne de restauration imaginaire
 WacDO. Projet de validation Spring Boot.
 
 - **Démonstration** : <https://wacdo.exitvert.net>
@@ -16,13 +16,13 @@ WacDO. Projet de validation Spring Boot.
 |---|---|
 | Restaurants | Liste paginée, filtrable par nom, code postal et ville |
 | Collaborateurs | Liste paginée, filtrable par nom, prénom et email |
-| Fonctions | Liste paginée des intitulés des fonctions, filtrable par intitulé, avec création et modification |
+| Fonctions | Liste paginée des fonctions, filtrable par intitulé, avec création et modification |
 | Affectations | Affectation d'un collaborateur sur une fonction et un restaurant, de sa date de début à sa date de fin |
 
 Les filtres et les tris ignorent la casse et les accents : « orleans » trouve les restaurants
-d'Orléans, « chloe » trouve Chloé Girard, et les listes sont triées à la française. L'intitulé
-d'une fonction est unique à la casse et aux accents près : « equipier polyvalent » désigne
-déjà « Équipier polyvalent ».
+d'Orléans, « chloe » trouve Chloé GIRARD, et les listes sont triées à la française. L'intitulé
+d'une fonction est unique sans tenir compte de la casse ni des accents : « equipier polyvalent »
+désigne déjà « Équipier polyvalent ».
 
 Les données ne sont jamais supprimées physiquement : une ligne porte un `deleted_at` et reste
 visible dans l'historique des affectations.
@@ -35,23 +35,23 @@ visible dans l'historique des affectations.
 |---|---|---|
 | Framework | Spring Boot 4.1.2 (Java 21) | Spring MVC, Thymeleaf et Spring Data JPA |
 | Base de données | H2 (dev) / PostgreSQL 16 (prod) | Un seul schéma SQL pour les deux environnements |
-| Persistance | Spring Data JPA + Hibernate 7 | Repositories et requêtes de pagination générées |
+| Persistance | Spring Data JPA + Hibernate 7 | Repositories et requêtes de pagination générés automatiquement |
 | Schéma | Flyway 12 | Le schéma est versionné en SQL, jamais créé par l'ORM |
 | Interface | Thymeleaf + Tailwind (CDN) | Pages HTML rendues côté serveur, sans JavaScript métier |
-| Sécurité | BCrypt (`spring-security-crypto`) | Hachage des mots de passe et authentification par email et mot de passe |
-| Supervision | Spring Boot Actuator | `/actuator/health` (public, pour le conteneur et le reverse proxy) et `/actuator/info` (administrateurs) |
-| Logs | Logback (via Spring Boot) | Sortie console et fichier tourné chaque jour, conservé 7 jours en dev et 14 jours en prod |
+| Sécurité | BCrypt (`spring-security-crypto`) | Authentification par formulaire, rôles et CSRF ; hachage BCrypt des mots de passe |
+| Supervision | Spring Boot Actuator | `/actuator/health` public ; `info`, `loggers` et `caches` réservés aux administrateurs |
+| Logs | Logback (via Spring Boot) | Sortie console et fichier à rotation quotidienne, conservé 7 jours en dev et 14 jours en prod |
 | Build | Gradle 9.8.2 | Wrapper fourni, build reproductible |
 | Couverture | JaCoCo | Rapport de couverture des tests, en HTML et XML |
 
-Le détail des choix et leur justification se trouvent dans
+Les choix et leur justification sont détaillés dans
 [`documentation/architecture.md`](documentation/architecture.md).
 
 ---
 
 ## Démarrage en local
 
-Prérequis : un JDK 21. Rien d'autre — ni PostgreSQL, ni serveur web externe.
+Prérequis : un JDK 21. Aucun autre outil à installer : ni PostgreSQL, ni serveur web externe.
 
 ```bash
 ./gradlew bootRun
@@ -67,20 +67,22 @@ démonstration est rechargé automatiquement.
 
 | Collaborateur | Email | Mot de passe | Rôle |
 |---|---|---|---|
-| Ronald McRoy | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
-| Alice Laitue | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
-| Pierre Patate | `pierre.patate@wacdo.fr` | — | Collaborateur (disponible) |
-| Julie Frite | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
+| Ronald MCROY | `ronald.mcroy@wacdo.fr` | `wacdo` | Administrateur |
+| Alice LAITUE | `alice.laitue@wacdo.fr` | `collaborateur` | Collaborateur |
+| Pierre PATATE | `pierre.patate@wacdo.fr` | — | Collaborateur (disponible) |
+| Julie FRITE | `julie.frite@wacdo.fr` | `collaborateur` | Collaborateur |
 
 24 restaurants, 3 fonctions, 15 collaborateurs et 24 affectations (13 en cours, 3 planifiées et 8
 dans l'historique) sont insérés par `src/main/resources/data-dev.sql`.
 
-Les 24 restaurants et les 15 collaborateurs ne sont pas un hasard : les listes sont paginées
-par 10, il faut donc plusieurs pages pour que la pagination soit visible et testable.
+Les 24 restaurants et les 15 collaborateurs n'ont pas été choisis au hasard : les listes sont
+paginées à 10 éléments par page, il faut donc plusieurs pages pour que la pagination soit
+visible et testable.
 
-Les 3 affectations planifiées sont les rotations préparées en avance : Alice LAITUE et Julie
+Les 3 affectations planifiées sont des rotations préparées à l'avance : Alice LAITUE et Julie
 FRITE ont un compte et montrent la section « Affectations à venir » de l'écran *Mes
-affectations*, et Sylvie VACQUIN montre l'état sur le roster du restaurant.
+affectations*, et Sylvie VACQUIN apparaît dans l'équipe en poste du restaurant avec l'état
+« à venir ».
 
 ### Console H2
 
@@ -92,7 +94,8 @@ Disponible sur <http://localhost:8081/h2-console> en développement uniquement.
 ### Logs
 
 Les logs sont écrits **sur la console et dans un fichier**, dans tous les profils. Le fichier
-tourne **chaque jour** : une archive compressée par jour, conservée 7 jours en développement.
+est renouvelé **chaque jour** : une archive compressée par jour, conservée 7 jours en
+développement et 14 jours en production.
 
 ```bash
 tail -f logs/wacdo.log                # le fichier courant
@@ -117,7 +120,7 @@ paquet. Le profil `dev` montre le SQL, ses paramètres et la chaîne de sécurit
 ./gradlew bootRun --args='--logging.level.org.hibernate.SQL=DEBUG'
 ```
 
-Pour changer un niveau **sans redémarrer**, l'endpoint `loggers` de l'actuator est réservé aux
+Pour changer un niveau **sans redémarrer**, l'endpoint `loggers` d'Actuator est réservé aux
 administrateurs :
 
 ```bash
@@ -127,7 +130,7 @@ curl -s -b cookies.txt -X POST -H "Content-Type: application/json" \
      http://localhost:8081/actuator/loggers/org.hibernate.SQL
 ```
 
-Le mécanisme complet, et le piège de la casse des noms de logger, sont décrits dans
+Le mécanisme complet, avec le piège de la casse des noms de logger, est décrit dans
 [`documentation/architecture.md`](documentation/architecture.md).
 
 ---
@@ -162,7 +165,8 @@ src/main/java/net/exitvert/wacdo/
 ├── repositories/             repositories Spring Data + Specifications
 ├── services/                 couche métier (@Service)
 ├── controllers/              contrôleurs MVC (@Controller)
-└── views/                    aides à la construction des vues (FilterPanel)
+├── views/                    aides à la construction des vues (FilterPanel)
+└── configurations/           sécurité, cache et horloge de l'application
 
 src/main/resources/
 ├── application.properties            configuration commune
@@ -177,14 +181,15 @@ config/checkstyle/checkstyle.xml    règles de style vérifiées par le build
 documentation/
 ├── architecture.md          architecture et justification des dépendances
 ├── backlog-trace.md         état d'avancement des 19 user stories
+├── presentation/            soutenance (reveal.js)
 └── reference/               spécification d'origine (seul le diagramme de classes est mis à jour)
 
 .editorconfig                conventions d'indentation pour les éditeurs
 LICENSE                      licence MIT du code source
 ```
 
-L'application suit un découpage en trois couches, où les dépendances ne vont que dans un seul
-sens :
+L'application suit un découpage en trois couches, où les dépendances entre couches ne vont que
+dans un seul sens :
 
 ```
 controllers (@Controller)  →  services (@Service)  →  repositories (Spring Data)  →  base de données
@@ -218,17 +223,23 @@ Le profil se change avec `SPRING_PROFILES_ACTIVE=prod`.
 
 ---
 
-## Exécution avec PostgreSQL
+## Déploiement
+
+Pour un essai local :
 
 ```bash
 docker compose up --build
 ```
 
-Le fichier `docker-compose.yml` lance un PostgreSQL 16 et l'application dans un conteneur.
-C'est le chemin de référence : **la méthode d'hébergement de production n'est pas encore
-arrêtée**, ce fichier sert de base à adapter.
+Le fichier `docker-compose.yml` lance une instance PostgreSQL 16 et l'application dans des
+conteneurs.
 
-Manuellement :
+L'application est déployée sur Google Cloud : l'image Docker est construite par Cloud Build et
+exécutée sur Cloud Run, avec une base PostgreSQL 16 sur Cloud SQL et le domaine
+`wacdo.exitvert.net`. L'infrastructure est décrite avec Pulumi dans le dépôt `google-cloud` ;
+son script `scripts/deploy_wacdo.sh` construit l'image et déploie une nouvelle révision.
+
+Manuellement, contre un PostgreSQL local :
 
 ```bash
 DB_URL=jdbc:postgresql://localhost:5432/wacdo DB_USERNAME=wacdo DB_PASSWORD=wacdo \
