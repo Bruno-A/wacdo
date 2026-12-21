@@ -66,7 +66,7 @@
                     </a>
                 </footer>
                 <aside class="notes">
-                    0:00 — Bonjour, je m’appelle Bruno Arliguy. Je présente aujourd’hui le challenge WacDO,
+                    0:00 — Bonjour, je présente aujourd’hui le challenge WacDO,
                     réalisé pendant la formation Développement Framework Java Spring Boot de Coursenia,
                     la plateforme pédagogique de Global Digital University. En dix minutes : le challenge,
                     les choix techniques, la qualité et le déploiement, puis ce que j’ai appris.
@@ -78,7 +78,7 @@
                 <header class="page__head">
                     <div>
                         <p class="page__eyebrow">Démarrage</p>
-                        <h2 class="page__title">Deux objectifs, un même challenge</h2>
+                        <h2 class="page__title">Deux objectifs</h2>
                     </div>
                     <img class="page__logo" src="assets/logo.svg" alt="" width="54" height="54">
                 </header>
@@ -108,14 +108,14 @@
                         </article>
                     </div>
                     <p class="callout">Le challenge WacDO sert de terrain d’expérimentation :
-                        une application réelle, complète, testée et déployée.</p>
+                        une application testée et déployée.</p>
                 </div>
                 <aside class="notes">
-                    0:15 — Cette formation poursuivait deux objectifs. Le premier était de découvrir
-                    Spring Boot en construisant une application complète, du contrôleur jusqu’au déploiement.
-                    Le second était de découvrir les agents de code basés sur l’IA sur un projet réel :
-                    pour le code, les tests et la documentation. Le challenge WacDO m’a permis de mener
-                    les deux en même temps.
+                    0:15 — Avec cette formation je poursuivais deux objectifs :
+                    <ul><li>Le premier était de découvrir Spring Boot en construisant une application complète, ce que proposait la formation Coursenia avec le projet fil rouge.</li>
+                    <li>Le second était de découvrir les agents de code basés sur l’IA sur un projet réel :
+                        pour le code, les tests et la documentation.</li></ul>
+                    Le challenge WacDO m’a permis de mener les deux en même temps.
                 </aside>
             </section>
 
@@ -133,7 +133,7 @@
                         <div>
                             <p class="lead">Une application web pour le réseau de restaurants WacDO :
                                 restaurants, collaborateurs, fonctions et affectations, avec l’historique
-                                et les rotations à venir.</p>
+                                et les rotations à venir. L’accès est sécurisé par une authentification par mot de passe.</p>
                             <div class="accounts">
                                 <div class="account">
                                     <span class="account__role">Admin</span>
@@ -251,10 +251,13 @@
                         le suivi est dans <code>documentation/backlog-trace.md</code>.</p>
                 </div>
                 <aside class="notes">
-                    2:25 — Le backlog compte dix-neuf user stories : treize Must Have et six Should Have.
-                    Dix-sept sont terminées et présentées ici, regroupées par thème. Les deux restantes
-                    sont les suppressions logiques, les stories 18 et 19. Chaque story a ses critères
-                    d’acceptation dans le backlog, et le suivi est dans documentation/backlog-trace.md.
+                    2:25 — Création d'un backlog en suivant la méthode Moscow. 19 user stories : 13 Must Have et 6 Should Have.
+                    <hr/>
+                    Chaque story a ses critères d’acceptation dans le backlog, et le suivi est dans documentation/backlog-trace.md.
+                    <ul><li>Must have (M) : indispensables</li>
+                        <li>Should have (S) : importantes</li>
+                        <li>Could have (C) : bonus utiles si la capacité le permet</li>
+                        <li>Won't have (W) : explicitement exclues de cette itération/release</li></ul>
                 </aside>
             </section>
 
@@ -340,20 +343,19 @@
                         <ul class="ticks">
                             <li>Les données sont des relations : un collaborateur, un restaurant, une fonction,
                                 une affectation.</li>
-                            <li>Les critères du backlog sont relationnels : <code>deleted_at IS NULL</code>,
-                                jointures, anti-jonction, pagination.</li>
-                            <li>Filtres, tris, comptages et pagination s’exécutent en base, jamais en mémoire.</li>
-                            <li>Écritures transactionnelles, et un seul schéma Flyway pour H2 et PostgreSQL.</li>
+                            <li>Filtres, tris, comptages et pagination s’exécutent en base.</li>
+                            <li>Un schéma Flyway pour H2 et PostgreSQL.</li>
                         </ul>
                     </article>
                 </div>
                 <aside class="notes">
-                    3:10 — La plateforme est Spring Boot 4.1.2 avec Java 21 et Gradle. En développement,
-                    l’application tourne sur H2 en mémoire avec un jeu de démonstration ; en production,
-                    sur PostgreSQL 16 hébergé dans Cloud SQL, sans changer le code. Le choix d’une base
-                    relationnelle vient des données elles-mêmes : tout est relation entre collaborateurs,
-                    restaurants, fonctions et affectations. Les critères du backlog sont d’ailleurs écrits
-                    en SQL, et filtres, tris et pagination restent exécutés par la base.
+                    3:10 —
+                    <ul><li>La plateforme est Spring Boot 4.1.2 avec Java 21 et Gradle.</li>
+                        <li>En développement, l’application tourne sur H2 en mémoire avec un jeu de démonstration</li>
+                        <li>En production, sur PostgreSQL 16 hébergé dans Cloud SQL, sans changer le code.</li>
+                        <li>Le choix d’une base relationnelle vient des données elles-mêmes : tout est relation entre collaborateurs,
+                            restaurants, fonctions et affectations.</li>
+                        <li>CSRF : Cross-Site Request Forgery (en français : falsification de requête inter-sites).</li></ul>
                 </aside>
             </section>
 
@@ -362,7 +364,7 @@
                 <header class="page__head">
                     <div>
                         <p class="page__eyebrow">Architecture</p>
-                        <h2 class="page__title">Trois couches, une seule direction</h2>
+                        <h2 class="page__title">Trois couches</h2>
                     </div>
                     <img class="page__logo" src="assets/logo.svg" alt="" width="54" height="54">
                 </header>
@@ -425,15 +427,14 @@ public String list(@RequestParam(required = false) String name,
 }</code></pre>
                         </div>
                     </div>
-                    <p class="callout">Les règles au même endroit · testables sans HTTP · réutilisées par
-                        la recherche, la fiche restaurant et la fiche collaborateur.</p>
+                    <p class="callout">Les règles au même endroit · testables sans HTTP.</p>
                 </div>
                 <aside class="notes">
-                    3:40 — L’application est découpée en trois couches, et la dépendance ne va que dans un sens.
-                    Le contrôleur lit la requête, appelle un service et choisit la vue : il ne contient aucune règle.
-                    Le service porte les règles, compose les Specifications et la pagination, dans une transaction.
-                    Le repository exécute la requête. Ce découpage met les règles au même endroit, les rend testables
-                    sans HTTP et permet de les réutiliser sur plusieurs écrans.
+                    3:40 —
+                    <ul><li>L’application est découpée en trois couches, et la dépendance ne va que dans un sens.</li>
+                        <li>Le contrôleur lit la requête, appelle un service et choisit la vue : il ne contient aucune règle.</li>
+                        <li>Le service porte les règles, compose les Specifications et la pagination, dans une transaction.</li>
+                        <li>Le repository exécute la requête. Ce découpage met les règles au même endroit, les rend testables sans HTTP et permet de les réutiliser plus facilement.</li></ul>
                 </aside>
             </section>
 
@@ -509,12 +510,14 @@ public String list(@RequestParam(required = false) String name,
                         (developmentOnly) et les starters de test modulaires de Spring Boot 4.</p>
                 </div>
                 <aside class="notes">
-                    4:20 — Chaque dépendance répond à un besoin précis du backlog. Les starters Spring Boot
-                    regroupent les bibliothèques cohérentes : webmvc et Thymeleaf pour les écrans, Data JPA
-                    pour la persistance, Validation pour les formulaires, Security pour l’authentification,
-                    Actuator et Cache pour l’exploitation. Flyway et le driver PostgreSQL sont ajoutés pour
-                    le schéma et la production. En Spring Boot 4, les starters sont modulaires, par exemple
-                    spring-boot-starter-webmvc et les starters de test séparés.
+                    4:20 — Les starters Spring Boot permettent de récupérer les dépendances cohérentes nécessaires pour mettre en place le projet.
+                    <ul><li>webmvc et Thymeleaf pour les écrans,</li>
+                        <li>Data JPA pour la persistance,</li>
+                        <li>Validation pour les formulaires,</li>
+                        <li>Security pour l’authentification,</li>
+                        <li>Actuator et Cache pour l’exploitation</li>
+                        </ul>
+                    Flyway et le driver PostgreSQL sont ajoutés pour le schéma et la production.
                 </aside>
             </section>
 
@@ -542,8 +545,8 @@ public String list(@RequestParam(required = false) String name,
                             </li>
                             <li class="card reason">
                                 <span class="reason__num">3</span>
-                                <div><strong><code>ddl-auto=validate</code> protège la production.</strong>
-                                    Une entité qui dérive des migrations fait échouer le démarrage.</div>
+                                <div><strong><code>ddl-auto=validate</code> protège la cohérence.</strong>
+                                    Une entité JPA qui dérive des migrations SQL fait échouer le démarrage.</div>
                             </li>
                             <li class="card reason">
                                 <span class="reason__num">4</span>
@@ -636,12 +639,14 @@ spring.sql.init.mode=never</code></pre>
                         H2 est embarqué, Flyway migre le schéma et le jeu de démonstration est chargé.</p>
                 </div>
                 <aside class="notes">
-                    5:35 — Les tests sont répartis en trois niveaux. Cinquante tests unitaires, sans Spring,
-                    couvrent la logique pure : état d’une affectation, pliage des accents, construction des URL.
-                    Cent soixante-dix-neuf tests de tranche web chargent un contrôleur à la fois avec @WebMvcTest
-                    et des services mockés par @MockitoBean. Enfin, deux cent quarante-deux tests d’intégration
-                    chargent le contexte réel avec H2, Flyway et les données de démonstration, y compris la
-                    sécurité et le cache. Au total, 471 tests, tous lanceables sans service externe.
+                    5:35 — Les tests sont répartis en trois niveaux.
+                    <ul><li>50 tests unitaires, sans Spring,
+                            couvrent la logique pure : état d’une affectation, pliage des accents, construction des URL.</li>
+                        <li>179 tests de tranche web chargent un contrôleur à la fois avec @WebMvcTest
+                            et des services mockés par @MockitoBean.</li>
+                        <li>242 tests d’intégration chargent le contexte réel avec H2, Flyway et les données de démonstration, y compris la
+                            sécurité et le cache.</li></ul>
+                    Au total, 471 tests, tous lanceables sans service externe.
                 </aside>
             </section>
 
@@ -669,7 +674,7 @@ spring.sql.init.mode=never</code></pre>
                                     par <code>!isAfter(date)</code>.</li>
                                 <li>Lancer le test dans le terminal intégré de NetBeans :
                                     <code>./gradlew test --tests "net.exitvert.wacdo.models.AssignmentStateTests"</code></li>
-                                <li>Le test échoue ; on restaure avec <code>git restore</code>.</li>
+                                <li>Le test échoue.</li>
                             </ol>
                             <p class="small-note">Rapport HTML : <code>build/reports/jacoco/test/html/index.html</code>
                                 · seuil vérifié par <code>jacocoTestCoverageVerification</code>.</p>
@@ -699,11 +704,14 @@ spring.sql.init.mode=never</code></pre>
                 </div>
                 <aside class="notes">
                     6:10 — JaCoCo mesure la couverture : 99 % des lignes et 98 % des branches, pour un seuil
-                    minimum de 90 % qui fait échouer le build s’il n’est pas atteint. Je fais maintenant la
-                    modification que nous avons prévue : dans Assignment.stateOn, je remplace isBefore par
-                    !isAfter. Une affectation qui se termine le jour même devient « terminée » au lieu d’« en
-                    cours ». Je lance le test depuis le terminal de NetBeans : anAssignmentThatEndsTodayIsStillOnGoing
-                    échoue avec expected ONGOING but was ENDED. Je restaure le fichier avec git restore.
+                    minimum de 90 % qui fait échouer le build s’il n’est pas atteint.
+                    <hr/>
+                    Vérifier la validité des tests : introduire une erreur dans la détermination de l'état d'une affectation :
+                    <ul><li>Dans Assignment.stateOn, j'ai remplacé isBefore par !isAfter.</li>
+                        <li>Une affectation qui se termine le jour même devient « terminée » au lieu d’« en cours ».</li>
+                        <li>Je lance le test depuis le terminal de NetBeans : anAssignmentThatEndsTodayIsStillOnGoing
+                            échoue avec expected ONGOING but was ENDED.</li>
+                        <li>Je restaure le fichier avec git restore.</li></ul>
                 </aside>
             </section>
 
@@ -960,12 +968,13 @@ pulumi refresh --yes</code></pre>
                     <p class="callout">Du backlog au déploiement : un projet réel, testé et en ligne.</p>
                 </div>
                 <aside class="notes">
-                    8:45 — Ce que je retiens, c’est d’abord la facilité de démarrer un projet Spring avec Spring Boot :
-                    l’auto-configuration et les starters donnent un projet cohérent très vite. Ensuite, la
-                    structuration en couches et les tests donnent un projet homogène et fiable. Le framework est
-                    riche : chaque besoin du backlog a trouvé une solution standard. Enfin, les agents de code IA
-                    ont été utiles pour le code, les tests et la documentation ; je gardais la décision et la
-                    vérification à chaque étape.
+                    8:45 — Ce que je retiens :
+                    <ul><li>la facilité de démarrer un projet Spring avec Spring Boot :
+                        <ul><li>l’auto-configuration et les starters donnent un projet cohérent très vite.</li></ul></li>
+                        <li>La structuration en couches et les tests donnent un projet homogène et fiable.</li>
+                        <li>Le framework est riche : chaque besoin du backlog a trouvé une solution standard, pas eu besoin de chercher des dépendances compliquées. Mais le besoin traité est simple</li>
+                        <li>Enfin, les agents de code IA ont été utiles pour le code, les tests et la documentation ; je gardais la décision et la vérification à chaque étape.</li>
+                    </ul>
                 </aside>
             </section>
 
